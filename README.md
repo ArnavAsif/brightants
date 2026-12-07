@@ -1,12 +1,23 @@
 # BrightAnts — Agency Website
 
-Premium agency website built with Next.js 14, TypeScript, Tailwind CSS, Framer Motion, Prisma, and SQLite.
+Design and development overflow support website and CMS built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Framer Motion, Supabase, and NextAuth.
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router), React 19, TypeScript
+- **Styling & Motion:** Tailwind CSS v3, Framer Motion
+- **Database:** Supabase (PostgreSQL via `@supabase/supabase-js` & `@supabase/ssr`)
+- **Authentication:** NextAuth v4 (Credentials provider, JWT sessions, `bcryptjs`)
+- **Rich Text & Media:** TipTap editor, Sharp (image validation & WebP optimization)
+- **Forms & Email:** React Hook Form, Zod, Nodemailer (optional SMTP)
 
 ---
 
 ## Quick Start
 
-### 1. Clone or extract the project
+### 1. Clone and enter the project
 
 ```bash
 cd brightants
@@ -20,25 +31,23 @@ npm install
 
 ### 3. Set up environment variables
 
-```bash
-cp .env.example .env
-```
-
-Edit `.env` and fill in your values:
+Create `.env.local` (or copy from `.env.example` if present locally):
 
 ```env
-# Database (SQLite by default — no setup needed)
-DATABASE_URL="file:./dev.db"
+# Supabase
+NEXT_PUBLIC_SUPABASE_URL="https://your-project-ref.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="your-supabase-anon-key"
+SUPABASE_SERVICE_ROLE_KEY="your-supabase-service-role-key"
 
 # NextAuth — generate a secret with: openssl rand -base64 32
-NEXTAUTH_SECRET="your-secret-here"
+NEXTAUTH_SECRET="generate-a-secure-random-string-here"
 NEXTAUTH_URL="http://localhost:3000"
 
-# Admin credentials (used during seeding)
+# Admin Credentials (used during seeding)
 ADMIN_EMAIL="admin@brightants.com"
-ADMIN_PASSWORD="YourSecurePassword123!"
+ADMIN_PASSWORD="ChangeMe123!"
 
-# Email (optional — forms still save to DB without this)
+# Email (SMTP — optional; inquiries still save to Supabase without this)
 SMTP_HOST="smtp.gmail.com"
 SMTP_PORT="587"
 SMTP_SECURE="false"
@@ -46,13 +55,21 @@ SMTP_USER="your@gmail.com"
 SMTP_PASS="your-app-password"
 SMTP_FROM="BrightAnts <hello@brightants.com>"
 ADMIN_EMAIL_NOTIFY="hello@brightants.com"
+
+# Site URL (for metadata & production)
+NEXT_PUBLIC_SITE_URL="https://brightants.com"
 ```
 
-### 4. Set up the database
+> **Note:** All `.env*` files (including `.env.local` and `.env.example`) are ignored by Git.
+
+### 4. Set up the Supabase database
+
+1. Open your Supabase project's **SQL Editor**.
+2. Run the contents of [`supabase/schema.sql`](supabase/schema.sql) to create all tables (`users`, `inquiries`, `blog_posts`, `page_contents`, `site_settings`, `portfolio_items`), indexes, and `updated_at` triggers.
+3. Seed the admin user and starter content:
 
 ```bash
-npm run db:push    # Create database schema
-npm run db:seed    # Seed with admin user and sample data
+npm run db:seed
 ```
 
 ### 5. Run the development server
@@ -61,60 +78,79 @@ npm run db:seed    # Seed with admin user and sample data
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the site.
-Open [http://localhost:3000/admin](http://localhost:3000/admin) for the admin panel.
+- Public site: [http://localhost:3000](http://localhost:3000)
+- Admin panel: [http://localhost:3000/admin](http://localhost:3000/admin)
 
 ---
 
 ## Admin Login
 
-After seeding, log in at `/admin/login` with:
-- **Email:** value of `ADMIN_EMAIL` in your `.env`
-- **Password:** value of `ADMIN_PASSWORD` in your `.env`
+After running `npm run db:seed`, sign in at `/admin/login` using:
+
+- **Email:** `ADMIN_EMAIL` from `.env.local` (defaults to `admin@brightants.com`)
+- **Password:** `ADMIN_PASSWORD` from `.env.local` (defaults to `ChangeMe123!`)
 
 ---
 
 ## Project Structure
 
-```
+```text
 brightants/
-├── prisma/
-│   ├── schema.prisma      # Database schema
-│   └── seed.ts            # Database seeder
 ├── public/
-│   └── uploads/           # User-uploaded images
+│   └── uploads/                     # Uploaded images (gitignored except .gitkeep)
+├── supabase/
+│   ├── schema.sql                   # PostgreSQL schema, indexes, and triggers
+│   └── seed.ts                      # Database seeder (run via npm run db:seed)
 ├── src/
+│   ├── proxy.ts                     # Route protection (/admin) & Supabase session refresh
 │   ├── app/
-│   │   ├── page.tsx               # Homepage
-│   │   ├── services/page.tsx      # Services page
-│   │   ├── about/page.tsx         # About page
+│   │   ├── layout.tsx               # Root layout, metadata, Figtree & Roboto fonts
+│   │   ├── globals.css              # Global styles
+│   │   ├── page.tsx                 # Homepage
+│   │   ├── services/page.tsx        # Services page
+│   │   ├── pricing/page.tsx         # Pricing plans, project rates & FAQ
+│   │   ├── work/
+│   │   │   ├── page.tsx             # Portfolio index
+│   │   │   ├── WorkPageClient.tsx   # Client filtering & portfolio grid
+│   │   │   └── [slug]/page.tsx      # Case study detail page
+│   │   ├── about/page.tsx           # About page
 │   │   ├── blog/
-│   │   │   ├── page.tsx           # Blog index
-│   │   │   └── [slug]/page.tsx    # Blog post
-│   │   ├── contact/page.tsx       # Contact page
-│   │   ├── admin/                 # Admin panel (auth-protected)
-│   │   │   ├── page.tsx           # Dashboard
-│   │   │   ├── login/page.tsx     # Login
-│   │   │   ├── inquiries/         # Contact form submissions
-│   │   │   ├── blog/              # Blog CRUD
-│   │   │   └── settings/page.tsx  # Site settings
+│   │   │   ├── page.tsx             # Blog index
+│   │   │   └── [slug]/page.tsx      # Blog article page
+│   │   ├── contact/page.tsx         # Contact form & FAQ
+│   │   ├── admin/
+│   │   │   ├── layout.tsx           # Admin shell & session provider
+│   │   │   ├── page.tsx             # Dashboard overview
+│   │   │   ├── login/page.tsx       # Admin login
+│   │   │   ├── inquiries/           # Inquiry inbox & detail view
+│   │   │   ├── portfolio/           # Portfolio CRUD
+│   │   │   ├── blog/                # Blog CMS CRUD
+│   │   │   ├── pages/               # Per-page CMS editors (home, services, about, contact)
+│   │   │   └── settings/page.tsx    # Site settings
 │   │   └── api/
-│   │       ├── auth/              # NextAuth
-│   │       ├── contact/           # Contact form endpoint
-│   │       ├── blog/              # Blog API
-│   │       └── admin/             # Admin APIs
+│   │       ├── auth/[...nextauth]/  # NextAuth endpoint
+│   │       ├── contact/             # Public contact submission endpoint
+│   │       ├── blog/                # Blog API
+│   │       ├── portfolio/           # Portfolio API
+│   │       └── admin/               # Admin APIs (inquiries, overview, page-content, settings, upload)
 │   ├── components/
-│   │   ├── layout/       # Header, Footer
-│   │   ├── home/         # Homepage section components
-│   │   ├── shared/       # ContactForm, Button, Animations
-│   │   └── admin/        # AdminSidebar, RichTextEditor
+│   │   ├── layout/                  # Header, Footer
+│   │   ├── home/                    # Hero, Portfolio, Services, WhyUs, Process, Testimonials, TrustedPartners, Availability, HomepageCTA, Marquee
+│   │   ├── shared/                  # ContactForm, CTAButton, Button, Logo, AnimatedText, AbstractArt
+│   │   └── admin/                   # AdminLayoutClient, AdminSidebar, CommandPalette, PageCMSEditor, RichTextEditor
 │   ├── lib/
-│   │   ├── db.ts          # Prisma client
-│   │   ├── auth.ts        # NextAuth config
-│   │   ├── email.ts       # Nodemailer
-│   │   └── utils.ts       # Utilities
-│   └── types/
-│       └── index.ts       # TypeScript types
+│   │   ├── supabase.ts              # Supabase admin client & config checks
+│   │   ├── db.ts                    # Data access helpers
+│   │   ├── auth.ts                  # NextAuth configuration
+│   │   ├── admin-api.ts             # Admin API auth & response helpers
+│   │   ├── email.ts                 # Nodemailer helpers
+│   │   └── utils.ts                 # Shared utilities
+│   ├── types/
+│   │   └── index.ts                 # TypeScript types
+│   └── utils/supabase/              # Supabase SSR client, server, and middleware helpers
+├── next.config.js                   # Image config & security headers
+├── tailwind.config.ts               # Dark theme tokens & typography
+└── package.json
 ```
 
 ---
@@ -123,180 +159,95 @@ brightants/
 
 | Page | Route | Description |
 |------|-------|-------------|
-| Homepage | `/` | Hero, services, process, testimonials, contact form |
-| Services | `/services` | Full services breakdown with deliverables |
-| About | `/about` | Story, values, team approach |
-| Blog | `/blog` | Article index |
-| Blog Post | `/blog/[slug]` | Individual article |
-| Contact | `/contact` | Contact form + FAQ |
-| Admin Login | `/admin/login` | Secure login |
-| Dashboard | `/admin` | Overview & stats |
-| Inquiries | `/admin/inquiries` | Form submissions |
-| Blog CMS | `/admin/blog` | Create/edit/delete posts |
-| Settings | `/admin/settings` | Site content & SEO |
-
----
-
-## Admin Features
-
-- **Dashboard** — inquiry count, post stats, recent submissions
-- **Inquiries** — view, status management (new/read/replied/archived), internal notes, reply via email
-- **Blog** — rich text editor (TipTap), draft/publish workflow, SEO fields, slug management
-- **Settings** — site name, contact info, homepage content, SEO defaults, social links
+| Homepage | `/` | Hero, portfolio highlights, services, process, testimonials, partners, CTA |
+| Services | `/services` | Full services breakdown and deliverables |
+| Pricing | `/pricing` | Monthly/annual retainer plans, project-based pricing, and FAQ |
+| Work | `/work` | Filterable portfolio showcase |
+| Case Study | `/work/[slug]` | Individual project challenge, solution, and visuals |
+| About | `/about` | Agency story, approach, and values |
+| Blog | `/blog` | Published articles index |
+| Blog Post | `/blog/[slug]` | Individual blog article |
+| Contact | `/contact` | Contact form and FAQ |
+| Admin Login | `/admin/login` | Admin authentication |
+| Dashboard | `/admin` | Overview metrics and quick status |
+| Inquiries | `/admin/inquiries` | View, filter, annotate, and manage contact inquiries |
+| Portfolio CMS | `/admin/portfolio` | Create, edit, reorder, and publish portfolio items |
+| Blog CMS | `/admin/blog` | TipTap rich text editor, draft/publish workflow, SEO metadata |
+| Site Pages CMS | `/admin/pages` | Edit content for Home, Services, About, and Contact pages |
+| Settings | `/admin/settings` | Global site configuration |
 
 ---
 
 ## Design System
 
-**Colors**
-- Background: `#F5F4EF` (warm parchment)
-- Text: `#0F0F0E` (near black)
-- Accent: `#C6FF00` (electric lime)
-- Dark: `#111110` (pitch black — hero, footer)
-- Muted: `#8A8880`
-- Border: `#E0DED7`
-
-**Fonts**
-- Display: Cormorant Garamond (serif, editorial)
-- Body/UI: Inter (clean, modern)
-
-**Animation library:** Framer Motion
-- Scroll-reveal on all sections
-- Staggered list animations
-- Smooth page transitions
-- Marquee for service names
-
----
-
-## Email Setup
-
-Email is optional — form submissions always save to the database.
-
-For Gmail:
-1. Enable 2FA on your Google account
-2. Create an App Password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)
-3. Use that password as `SMTP_PASS`
-
-For production, consider [Resend](https://resend.com), [SendGrid](https://sendgrid.com), or [Mailgun](https://mailgun.com).
-
----
-
-## Deployment
-
-### Option 1: Vercel (Recommended)
-
-```bash
-npm install -g vercel
-vercel
-```
-
-Set all `.env` variables in the Vercel dashboard. For production database, switch to PostgreSQL:
-
-```
-DATABASE_URL="postgresql://user:password@host:5432/brightants"
-```
-
-Update `prisma/schema.prisma` provider to `postgresql`.
-
-### Option 2: VPS / Shared Hosting (Node.js)
-
-```bash
-# Build
-npm run build
-
-# Start production server
-npm start
-
-# Or use PM2 for process management
-npm install -g pm2
-pm2 start npm --name "brightants" -- start
-pm2 save
-pm2 startup
-```
-
-Set up a reverse proxy (Nginx/Apache) pointing to port 3000.
-
-### Option 3: Docker
-
-```dockerfile
-FROM node:20-alpine
-WORKDIR /app
-COPY . .
-RUN npm install
-RUN npm run build
-EXPOSE 3000
-CMD ["npm", "start"]
-```
-
-```bash
-docker build -t brightants .
-docker run -p 3000:3000 --env-file .env brightants
-```
-
----
-
-## Switching to PostgreSQL
-
-1. Change `prisma/schema.prisma`:
-   ```prisma
-   datasource db {
-     provider = "postgresql"
-     url      = env("DATABASE_URL")
-   }
-   ```
-
-2. Update `DATABASE_URL` in `.env`
-
-3. Re-run migrations:
-   ```bash
-   npm run db:push
-   npm run db:seed
-   ```
+- **Colors** (`tailwind.config.ts`):
+  - Base / Dark: `#1a191c`
+  - Surface: `#201f23` · Card: `#252329` · Elevated: `#2c2a32`
+  - Brand Blue: `#1A56C8` (`#4A7DE8` light)
+  - Brand Red: `#E8231A` (`#F04840` light)
+  - Text: `#F0EFFF` · Secondary: `#A8A6B8` · Muted: `#6A6878`
+- **Typography** (`src/app/layout.tsx`):
+  - Display / Headings: **Figtree** (`--font-figtree`)
+  - Body / UI: **Roboto** (`--font-roboto`)
+- **Animations:** Framer Motion + Tailwind custom keyframes (`marquee`, `float`)
 
 ---
 
 ## Development Commands
 
 ```bash
-npm run dev          # Start dev server (http://localhost:3000)
-npm run build        # Production build
-npm run start        # Start production server
-npm run lint         # Run ESLint
-npm run db:push      # Apply schema to database
-npm run db:studio    # Open Prisma Studio (database GUI)
-npm run db:seed      # Seed database with admin + sample data
+npm run dev       # Start development server (http://localhost:3000)
+npm run build     # Create production build
+npm run start     # Start production server
+npm run lint      # Run ESLint on src/
+npm run db:seed   # Seed Supabase database via tsx supabase/seed.ts
 ```
 
 ---
 
-## Customisation
+## Email Setup
 
-### Update brand colors
-Edit `tailwind.config.ts` → `theme.extend.colors`
+Email delivery is optional — contact form submissions are always saved to Supabase even if SMTP is not configured.
 
-### Update homepage copy
-The hero headline, subline, and section copy can be updated either:
-- Directly in the component files under `src/components/home/`
-- Via the Settings page in the admin panel (for hero content)
+For Gmail SMTP:
+1. Enable 2-Step Verification on your Google account.
+2. Generate an App Password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
+3. Set `SMTP_USER` and `SMTP_PASS` in `.env.local`.
 
-### Add new blog posts
-1. Log into `/admin`
-2. Go to Blog → New post
-3. Write in the rich text editor, add SEO fields, publish
+For production, consider a transactional provider such as Resend, SendGrid, or Mailgun.
 
-### Update contact email
-Set `ADMIN_EMAIL_NOTIFY` in `.env` to receive form notifications.
+---
+
+## Deployment
+
+### Vercel (Recommended)
+
+1. Push your repository to GitHub/GitLab/Bitbucket and import it in Vercel.
+2. Add all required environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_SITE_URL`, and optional SMTP vars) in the Vercel dashboard.
+3. Deploy — `npm run build` runs automatically.
+
+### VPS / Node.js
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+You can run it behind Nginx/Caddy using PM2:
+
+```bash
+pm2 start npm --name "brightants" -- start
+pm2 save
+```
 
 ---
 
 ## Security
 
-- Admin routes protected by NextAuth session middleware
-- Passwords hashed with bcrypt (12 rounds)
-- Contact form has honeypot spam protection + Zod validation
-- API routes validate session before any write operation
-- File uploads restricted to images, max 5MB
-
----
-
-Built with ❤️ for BrightAnts.
+- Admin routes (`/admin/*`) are protected in [`src/proxy.ts`](src/proxy.ts) using NextAuth JWT middleware (`role === 'admin'`).
+- Admin API routes enforce session verification via `requireAdminSession()`.
+- Passwords are hashed with `bcryptjs` (12 salt rounds) with timing-safe dummy comparison on unknown emails.
+- Contact submissions use Zod schema validation and a honeypot spam field.
+- Image uploads (`/api/admin/upload`) are limited to 5MB, verified and re-encoded with `sharp` (JPEG, PNG, WebP, GIF) to strip metadata and resize oversized images.
+- Security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `no-store` on `/admin/*`) are configured in [`next.config.js`](next.config.js).
