@@ -6,6 +6,7 @@ import StarterKit from '@tiptap/starter-kit'
 import Image from '@tiptap/extension-image'
 import Link from '@tiptap/extension-link'
 import { cn } from '@/lib/utils'
+import { uploadAdminImage } from '@/lib/admin-upload'
 
 interface RichTextEditorProps {
   content: string
@@ -61,17 +62,8 @@ export default function RichTextEditor({
     setUploadingImg(true)
     setUploadErr('')
     try {
-      const formData = new FormData()
-      formData.append('file', file)
-      const res = await fetch('/api/admin/upload', {
-        method: 'POST',
-        body: formData,
-      })
-      const data = await res.json()
-      if (!res.ok || !data?.data?.url) {
-        throw new Error(data.error || 'Image upload failed')
-      }
-      editor.chain().focus().setImage({ src: data.data.url }).run()
+      const url = await uploadAdminImage(file)
+      editor.chain().focus().setImage({ src: url }).run()
     } catch (err) {
       setUploadErr(err instanceof Error ? err.message : 'Image upload failed')
     } finally {

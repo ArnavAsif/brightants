@@ -153,3 +153,14 @@ drop policy if exists "Public can read site settings" on public.site_settings;
 create policy "Public can read site settings"
   on public.site_settings for select
   using (true);
+
+-- Public storage bucket for admin image uploads
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'uploads',
+  'uploads',
+  true,
+  10485760,
+  array['image/webp', 'image/gif', 'image/jpeg', 'image/png']
+)
+on conflict (id) do nothing;

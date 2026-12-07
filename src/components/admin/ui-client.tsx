@@ -2,6 +2,7 @@
 
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { uploadAdminImage } from '@/lib/admin-upload'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'warning'
 export type ButtonSize = 'sm' | 'md'
@@ -225,7 +226,7 @@ export function ImageUploadField({
   label = 'Cover image',
   value,
   onChange,
-  hint = 'JPG, PNG, WebP, or GIF up to 5MB. Automatically optimized to WebP.',
+  hint = 'JPG, PNG, WebP, or GIF up to 10MB. Automatically optimized to WebP.',
 }: {
   label?: string
   value: string
@@ -241,17 +242,8 @@ export function ImageUploadField({
     setUploading(true)
     setError('')
     try {
-      const formData = new FormData()
-      formData.append('file', file)
-      const res = await fetch('/api/admin/upload', {
-        method: 'POST',
-        body: formData,
-      })
-      const data = await res.json()
-      if (!res.ok || !data?.data?.url) {
-        throw new Error(data.error || 'Upload failed')
-      }
-      onChange(data.data.url)
+      const url = await uploadAdminImage(file)
+      onChange(url)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed')
     } finally {
@@ -317,7 +309,7 @@ export function ImageUploadField({
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="/uploads/... or https://..."
+          placeholder="https://... or /uploads/..."
           className={cn(clientInputClass, 'py-2 text-xs font-mono')}
         />
         <AdminButton

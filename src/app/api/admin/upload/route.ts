@@ -1,16 +1,79 @@
 import { NextRequest } from 'next/server'
 import { randomUUID } from 'crypto'
-import { writeFile, mkdir } from 'fs/promises'
-import { join, resolve, sep } from 'path'
 import sharp from 'sharp'
 import { adminError, adminJson, requireAdminSession } from '@/lib/admin-api'
+import { getSupabaseAdmin, isSupabaseConfigured } from '@/lib/supabase'
 
-const MAX_BYTES = 5 * 1024 * 1024 // 5MB
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
+
+const MAX_BYTES = 10 * 1024 * 1024 // 10MB
 const ALLOWED_FORMATS = new Set(['jpeg', 'png', 'webp', 'gif'])
+const UPLOAD_BUCKET = process.env.SUPABASE_STORAGE_BUCKET?.trim() || 'uploads'
+
+function isBucketNotFoundError(error: { message?: string; statusCode?: string | number }) {
+  const msg = (error.message || '').toLowerCase()
+  return (
+    msg.includes('bucket not found') ||
+    msg.includes('does not exist') ||
+    String(error.statusCode) === '404'
+  )
+}
+
+async function uploadToSupabaseStorage(
+  filename: string,
+  buffer: Buffer,
+  contentType: string
+) {
+  const supabase = getSupabaseAdmin()
+
+  const attemptUpload = () =>
+    supabase.storage.from(UPLOAD_BUCKET).upload(filename, buffer, {
+      contentType,
+      cacheControl: '31536000',
+      upsert: false,
+    })
+
+  let { error } = await attemptUpload()
+
+  if (error && isBucketNotFoundError(error)) {
+    const { error: createErr } = await supabase.storage.createBucket(
+      UPLOAD_BUCKET,
+      {
+        public: true,
+        fileSizeLimit: MAX_BYTES,
+        allowedMimeTypes: ['image/webp', 'image/gif', 'image/jpeg', 'image/png'],
+      }
+    )
+    if (createErr && !createErr.message.toLowerCase().includes('already exists')) {
+      throw createErr
+    }
+    const retry = await attemptUpload()
+    error = retry.error
+  }
+
+  if (error) {
+    throw error
+  }
+
+  const { data } = supabase.storage.from(UPLOAD_BUCKET).getPublicUrl(filename)
+  if (!data?.publicUrl) {
+    throw new Error('Failed to generate public URL for uploaded image')
+  }
+
+  return data.publicUrl
+}
 
 export async function POST(req: NextRequest) {
   const { response } = await requireAdminSession()
   if (response) return response
+
+  if (!isSupabaseConfigured()) {
+    return adminError(
+      'Storage is not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.',
+      503
+    )
+  }
 
   try {
     const formData = await req.formData()
@@ -21,7 +84,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (file.size === 0 || file.size > MAX_BYTES) {
-      return adminError('Image must be between 1 byte and 5MB', 400)
+      return adminError('Image must be between 1 byte and 10MB', 400)
     }
 
     const inputBuffer = Buffer.from(await file.arrayBuffer())
@@ -40,6 +103,7 @@ export async function POST(req: NextRequest) {
 
     const isAnimatedGif = metadata.format === 'gif' && (metadata.pages ?? 1) > 1
     const outputExt = isAnimatedGif ? 'gif' : 'webp'
+    const contentType = isAnimatedGif ? 'image/gif' : 'image/webp'
 
     const outputBuffer = isAnimatedGif
       ? await sharp(inputBuffer, { animated: true, limitInputPixels: 40_000_000 })
@@ -52,20 +116,12 @@ export async function POST(req: NextRequest) {
           .toBuffer()
 
     const filename = `${randomUUID()}.${outputExt}`
-    const uploadDir = resolve(process.cwd(), 'public', 'uploads')
-    const targetPath = resolve(join(uploadDir, filename))
-
-    if (!targetPath.startsWith(uploadDir + sep)) {
-      return adminError('Invalid upload path', 400)
-    }
-
-    await mkdir(uploadDir, { recursive: true })
-    await writeFile(targetPath, outputBuffer)
+    const publicUrl = await uploadToSupabaseStorage(filename, outputBuffer, contentType)
 
     return adminJson({
       success: true,
       data: {
-        url: `/uploads/${filename}`,
+        url: publicUrl,
         width: metadata.width ?? null,
         height: metadata.height ?? null,
         size: outputBuffer.length,
@@ -73,6 +129,10 @@ export async function POST(req: NextRequest) {
     })
   } catch (error) {
     console.error('Upload error:', error)
-    return adminError('Upload failed', 500)
+    const message =
+      error instanceof Error && error.message
+        ? `Upload failed: ${error.message}`
+        : 'Upload failed'
+    return adminError(message, 500)
   }
 }

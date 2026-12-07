@@ -39,7 +39,7 @@ const team = [
     name: 'Jordan L.',
     role: 'CRO Specialist',
     accent: '#1A56C8',
-    photo: 'https://i.pravatar.cc/600?img=69',
+    photo: 'https://i.ibb.co.com/s9qbGM6K/image-png-5c57df48.jpg',
     linkedin: 'https://linkedin.com/in/jordanl-brightants',
     bio: 'Conversion rate optimisation lead with a background in behavioural psychology and data-driven test design.',
   },

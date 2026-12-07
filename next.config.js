@@ -7,6 +7,9 @@ const nextConfig = {
     ],
   },
   serverExternalPackages: ['bcryptjs', 'sharp'],
+  experimental: {
+    proxyClientMaxBodySize: '12mb',
+  },
   async headers() {
     return [
       {
