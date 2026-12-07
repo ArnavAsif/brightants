@@ -44,7 +44,6 @@ const marqueeItems = [
   'WordPress Development', 'Landing Pages', 'Design Systems', 'SaaS Product Design',
   'UI Design', 'White-label Delivery', 'Expert Retainers', 'Global Time Zones',
 ]
-const marqueeRepeated = [...marqueeItems, ...marqueeItems, ...marqueeItems, ...marqueeItems, ...marqueeItems]
 
 export default function Hero() {
   const ref = useRef<HTMLDivElement>(null)
@@ -169,15 +168,19 @@ export default function Hero() {
       <div className="h-10 md:h-14" style={{ background: '#1a191c' }} />
 
       {/* ── Single marquee ribbon ── */}
-      <div className="relative overflow-hidden" style={{ background: '#201f23', borderTop: '1px solid rgba(255,255,255,0.06)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+      <div className="relative overflow-hidden select-none" style={{ background: '#201f23', borderTop: '1px solid rgba(255,255,255,0.06)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
         <div className="absolute left-0 top-0 bottom-0 w-24 z-10 pointer-events-none" style={{ background: 'linear-gradient(to right, #201f23, transparent)' }} />
         <div className="absolute right-0 top-0 bottom-0 w-24 z-10 pointer-events-none" style={{ background: 'linear-gradient(to left, #201f23, transparent)' }} />
-        <div className="flex whitespace-nowrap py-4 select-none" style={{ animation: 'marquee 55s linear infinite' }}>
-          {marqueeRepeated.map((item, i) => (
-            <span key={i} className="inline-flex items-center">
-              <span className="type-label text-[#5A5868] px-6">{item}</span>
-              <span className="inline-block flex-shrink-0 opacity-40" style={{ width: 2, height: 14, background: i % 2 === 0 ? 'linear-gradient(to bottom, #1A56C8, #4A7DE8)' : 'linear-gradient(to bottom, #E8231A, #F04840)', transform: 'skewX(-12deg)', borderRadius: 1 }} />
-            </span>
+        <div className="marquee-wrapper py-4">
+          {[0, 1, 2].map((copyIdx) => (
+            <div key={copyIdx} className="marquee-track" aria-hidden={copyIdx > 0}>
+              {marqueeItems.map((item, i) => (
+                <span key={`${copyIdx}-${i}`} className="inline-flex items-center">
+                  <span className="type-label text-[#5A5868] px-6">{item}</span>
+                  <span className="inline-block flex-shrink-0 opacity-40" style={{ width: 2, height: 14, background: i % 2 === 0 ? 'linear-gradient(to bottom, #1A56C8, #4A7DE8)' : 'linear-gradient(to bottom, #E8231A, #F04840)', transform: 'skewX(-12deg)', borderRadius: 1 }} />
+                </span>
+              ))}
+            </div>
           ))}
         </div>
       </div>
@@ -283,22 +286,20 @@ function AntHeroVisual() {
         style={{ border: '1px solid rgba(232,35,26,0.12)', borderStyle: 'dashed' }}
       />
 
-      {/* Wide soft glow — covers the full image including transparent edges */}
+      {/* Wide soft glow — radial falloff without expensive GPU filter blur */}
       <div
-        className="absolute z-0 pointer-events-none w-[320px] h-[300px] sm:w-[480px] sm:h-[460px] lg:w-[660px] lg:h-[640px]"
+        className="absolute z-0 pointer-events-none w-[360px] h-[340px] sm:w-[540px] sm:h-[520px] lg:w-[740px] lg:h-[720px]"
         style={{
           borderRadius: '50%',
-          background: 'radial-gradient(ellipse, rgba(26,86,200,0.38) 0%, rgba(232,35,26,0.18) 45%, transparent 72%)',
-          filter: 'blur(52px)',
+          background: 'radial-gradient(ellipse, rgba(26,86,200,0.28) 0%, rgba(232,35,26,0.12) 40%, transparent 70%)',
         }}
       />
       {/* Tighter core glow for depth */}
       <div
-        className="absolute z-0 pointer-events-none w-[210px] h-[210px] sm:w-[300px] sm:h-[300px] lg:w-[400px] lg:h-[400px]"
+        className="absolute z-0 pointer-events-none w-[240px] h-[240px] sm:w-[340px] sm:h-[340px] lg:w-[460px] lg:h-[460px]"
         style={{
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(26,86,200,0.28) 0%, transparent 70%)',
-          filter: 'blur(32px)',
+          background: 'radial-gradient(circle, rgba(26,86,200,0.22) 0%, transparent 68%)',
         }}
       />
 
@@ -327,10 +328,10 @@ function AntHeroVisual() {
           transition={{ duration: tool.anim.duration, repeat: Infinity, ease: 'easeInOut', delay: tool.anim.delay }}
           className={`absolute flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 rounded-full px-2.5 py-1.5 sm:px-3 sm:py-1.5 lg:px-3.5 lg:py-2 border z-20 pointer-events-none ${tool.posClass}`}
           style={{
-            background: 'rgba(15,14,18,0.84)',
+            background: 'rgba(15,14,18,0.92)',
             borderColor: `${tool.color}48`,
-            backdropFilter: 'blur(10px)',
             boxShadow: '0 6px 20px rgba(0,0,0,0.32)',
+            willChange: 'transform',
           }}
         >
           <span
