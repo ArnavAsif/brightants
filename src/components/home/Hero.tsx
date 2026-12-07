@@ -6,6 +6,19 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import CTAButton from '@/components/shared/CTAButton'
+import {
+  FigmaIcon,
+  ReactIcon,
+  NextjsIcon,
+  TailwindIcon,
+  ShopifyIcon,
+  GitHubIcon,
+  WebflowIcon,
+  FramerIcon,
+  AdobeCCIcon,
+  WordPressIcon,
+  TypeScriptIcon,
+} from '@/components/shared/BrandIcons'
 
 function LineReveal({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
   return (
@@ -180,125 +193,69 @@ const floatingToolPills: Array<{
 }> = [
   {
     name: 'Figma', color: '#F24E1E',
-    pos: { top: '5%', left: '3%' },
+    pos: { top: '2%', left: '2%' },
     anim: { y: [0, -9, 0], duration: 4.2, delay: 0 },
-    icon: (
-      <svg width="14" height="21" viewBox="0 0 32 48" fill="currentColor">
-        <rect x="0" y="0" width="16" height="16" rx="8"/>
-        <rect x="16" y="0" width="16" height="16" rx="8" opacity="0.7"/>
-        <rect x="0" y="16" width="16" height="16"/>
-        <circle cx="24" cy="24" r="8"/>
-        <rect x="0" y="32" width="16" height="16" rx="8" opacity="0.45"/>
-      </svg>
-    ),
+    icon: <FigmaIcon size={22} />,
   },
   {
     name: 'React', color: '#61DAFB',
-    pos: { top: '2%', right: '4%' },
+    pos: { top: '2%', right: '3%' },
     anim: { y: [0, -7, 0], duration: 3.8, delay: 0.7 },
-    icon: (
-      <svg width="20" height="18" viewBox="0 0 40 36" fill="none">
-        <ellipse cx="20" cy="18" rx="19" ry="7" stroke="currentColor" strokeWidth="1.5"/>
-        <ellipse cx="20" cy="18" rx="19" ry="7" stroke="currentColor" strokeWidth="1.5" transform="rotate(60 20 18)"/>
-        <ellipse cx="20" cy="18" rx="19" ry="7" stroke="currentColor" strokeWidth="1.5" transform="rotate(120 20 18)"/>
-        <circle cx="20" cy="18" r="3" fill="currentColor"/>
-      </svg>
-    ),
+    icon: <ReactIcon size={23} />,
   },
   {
     name: 'Next.js', color: '#ffffff',
-    pos: { top: '32%', right: '0%' },
+    pos: { top: '31%', right: '0%' },
     anim: { y: [0, 8, 0], duration: 4.8, delay: 1.3 },
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
-        <circle cx="9" cy="9" r="9" opacity="0.15"/>
-        <path d="M4.5 13V5h1.5l5 7V5H13v8h-1.5L6 6v7H4.5z"/>
-      </svg>
-    ),
+    icon: <NextjsIcon size={22} />,
   },
   {
-    name: 'Tailwind', color: '#06B6D4',
-    pos: { top: '20%', left: '0%' },
+    name: 'Tailwind', color: '#38BDF8',
+    pos: { top: '24%', left: '0%' },
     anim: { y: [0, -8, 0], duration: 4.5, delay: 0.4 },
-    icon: (
-      <svg width="20" height="12" viewBox="0 0 54 33" fill="currentColor">
-        <path d="M27 0C19.8 0 15.3 3.6 13.5 10.8c2.7-3.6 5.85-4.95 9.45-4.05 2.054.513 3.522 2.004 5.147 3.653C30.744 13.09 33.808 16.2 40.5 16.2c7.2 0 11.7-3.6 13.5-10.8-2.7 3.6-5.85 4.95-9.45 4.05-2.054-.513-3.522-2.004-5.147-3.653C36.756 3.11 33.692 0 27 0zM13.5 16.2C6.3 16.2 1.8 19.8 0 27c2.7-3.6 5.85-4.95 9.45-4.05 2.054.514 3.522 2.004 5.147 3.653C17.244 29.29 20.308 32.4 27 32.4c7.2 0 11.7-3.6 13.5-10.8-2.7 3.6-5.85 4.95-9.45 4.05-2.054-.513-3.522-2.004-5.147-3.653C23.256 19.31 20.192 16.2 13.5 16.2z"/>
-      </svg>
-    ),
+    icon: <TailwindIcon size={23} />,
   },
   {
-    name: 'Shopify', color: '#96BF48',
-    pos: { bottom: '20%', left: '4%' },
+    name: 'Shopify', color: '#95BF46',
+    pos: { bottom: '18%', left: '4%' },
     anim: { y: [0, 9, 0], duration: 5.2, delay: 1.8 },
-    icon: (
-      <svg width="16" height="18" viewBox="0 0 36 36" fill="currentColor">
-        <path d="M29 10.5c-.1-.7-.7-1.1-1.2-1.1-.5 0-3.5-.2-3.5-.2s-2.3-2.3-2.6-2.6c-.3-.3-.8-.2-1 0l-1.4 4.4S18 11 17 11c-5.4 0-8 5.4-8 10.7 0 3.5 1.7 5.3 3.8 5.3 1.1 0 2.6-.5 3.6-1.4l.5 1.4 4.6-1.2s2.8-7.5 2.9-7.6c.1-.1 4.7-6.8 4.7-6.8.2-.3.1-.6-.1-.9z"/>
-      </svg>
-    ),
+    icon: <ShopifyIcon size={22} />,
   },
   {
     name: 'GitHub', color: '#e6edf3',
-    pos: { top: '54%', right: '2%' },
+    pos: { top: '53%', right: '2%' },
     anim: { y: [0, -6, 0], duration: 4.0, delay: 0.9 },
-    icon: (
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.1.83-.26.83-.57v-2c-3.34.73-4.04-1.6-4.04-1.6-.54-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.48 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.68.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/>
-      </svg>
-    ),
+    icon: <GitHubIcon size={21} />,
   },
   {
-    name: 'Webflow', color: '#4353FF',
-    pos: { bottom: '5%', right: '4%' },
+    name: 'Webflow', color: '#146EF5',
+    pos: { bottom: '4%', right: '3%' },
     anim: { y: [0, 7, 0], duration: 4.6, delay: 2.1 },
-    icon: (
-      <svg width="22" height="15" viewBox="0 0 44 30" fill="currentColor">
-        <path d="M32 0l-8 20-4-12-4 12L8 0H0l8 30 8-18 4 12 4-12 8 18 8-30z"/>
-      </svg>
-    ),
+    icon: <WebflowIcon size={23} />,
   },
   {
     name: 'Framer', color: '#0055FF',
-    pos: { top: '12%', left: '12%' },
+    pos: { top: '13%', left: '14%' },
     anim: { y: [0, -10, 0], duration: 3.6, delay: 1.5 },
-    icon: (
-      <svg width="14" height="18" viewBox="0 0 32 42" fill="currentColor">
-        <path d="M0 42V22l16 20z" opacity="0.55"/>
-        <path d="M16 42V22l16 20z" opacity="0.85"/>
-        <path d="M0 22l16-22 16 22z"/>
-      </svg>
-    ),
+    icon: <FramerIcon size={22} />,
   },
   {
-    name: 'Adobe CC', color: '#FF0000',
-    pos: { bottom: '5%', left: '12%' },
+    name: 'Adobe CC', color: '#EB1000',
+    pos: { bottom: '3%', left: '13%' },
     anim: { y: [0, 8, 0], duration: 5.5, delay: 0.2 },
-    icon: (
-      <svg width="18" height="16" viewBox="0 0 36 32" fill="currentColor">
-        <path d="M0 0h14l22 32H22L0 0zm36 0H22L0 32h14L36 0z"/>
-      </svg>
-    ),
+    icon: <AdobeCCIcon size={22} />,
   },
   {
     name: 'WordPress', color: '#21759B',
-    pos: { top: '68%', left: '0%' },
+    pos: { top: '63%', left: '0%' },
     anim: { y: [0, -7, 0], duration: 4.3, delay: 2.8 },
-    icon: (
-      <svg width="17" height="17" viewBox="0 0 36 36" fill="currentColor">
-        <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.5"/>
-        <path d="M5.3 15.5L10.7 30A14 14 0 0 0 5.3 15.5zm7.7-4.5c.9 0 1.7-.1 1.7-.1.8-.1.7-1.2-.1-1.2 0 0-2.4.2-3.9.2-1.4 0-3.8-.2-3.8-.2-.8 0-.9 1.2-.1 1.2 0 0 .7.1 1.5.1l2.2 6L8.3 24l-4.9-14.5A13 13 0 0 1 18 5a13 13 0 0 1 9.5 4.1l-.2-.1c-1.4 0-2.4 1.2-2.4 2.5 0 1.2.7 2.2 1.4 3.3.6.9 1.2 2.1 1.2 3.8 0 1.2-.4 2.6-1.2 4.4L25 27l-5.3-15.3 2.5-.7zm.5 14.5L18 31A13 13 0 0 1 8.5 27l5.5-16 5 14.5zm5.4-1L22 31a13 13 0 0 0 7.7-12l-5 9.7-.8.8z" opacity="0.9"/>
-      </svg>
-    ),
+    icon: <WordPressIcon size={22} />,
   },
   {
     name: 'TypeScript', color: '#3178C6',
-    pos: { bottom: '30%', right: '0%' },
+    pos: { bottom: '27%', right: '0%' },
     anim: { y: [0, 6, 0], duration: 4.9, delay: 1.0 },
-    icon: (
-      <svg width="17" height="17" viewBox="0 0 17 17" fill="currentColor">
-        <rect width="17" height="17" rx="2" opacity="0.2"/>
-        <path d="M2.5 8.5H7V10H5.5v4H4V10H2.5V8.5zm5.5 3c.1.7.6 1.1 1.4 1.1.7 0 1.1-.4 1.1-.9 0-.6-.5-.8-1.2-1-.9-.3-1.8-.7-1.8-1.9 0-1.2 1-1.9 2.2-1.9 1.2 0 2.1.7 2.2 1.8h-1.4c-.1-.5-.4-.8-1-.8-.5 0-.8.3-.8.7 0 .5.5.7 1.2 1 1 .3 1.8.9 1.8 2 0 1.2-1 2-2.5 2-1.4 0-2.3-.8-2.4-2H8z"/>
-      </svg>
-    ),
+    icon: <TypeScriptIcon size={21} />,
   },
 ]
 
@@ -367,12 +324,13 @@ function AntHeroVisual() {
           key={tool.name}
           animate={{ y: tool.anim.y }}
           transition={{ duration: tool.anim.duration, repeat: Infinity, ease: 'easeInOut', delay: tool.anim.delay }}
-          className="absolute flex items-center gap-2 rounded-full px-3 py-1.5 border z-20 pointer-events-none"
+          className="absolute flex items-center gap-2.5 rounded-full px-3.5 py-2 border z-20 pointer-events-none"
           style={{
             ...tool.pos,
-            background: 'rgba(15,14,18,0.82)',
-            borderColor: `${tool.color}40`,
+            background: 'rgba(15,14,18,0.84)',
+            borderColor: `${tool.color}48`,
             backdropFilter: 'blur(10px)',
+            boxShadow: '0 6px 20px rgba(0,0,0,0.32)',
           }}
         >
           <span style={{ color: tool.color, display: 'flex', alignItems: 'center', flexShrink: 0 }}>
@@ -380,7 +338,7 @@ function AntHeroVisual() {
           </span>
           <span
             className="font-heading font-semibold text-white"
-            style={{ fontSize: '0.68rem', letterSpacing: '-0.01em', whiteSpace: 'nowrap' }}
+            style={{ fontSize: '0.82rem', letterSpacing: '-0.01em', whiteSpace: 'nowrap' }}
           >
             {tool.name}
           </span>
