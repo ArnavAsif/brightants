@@ -24,14 +24,14 @@ export default function WhyUs() {
           <div className="lg:col-span-4 lg:sticky lg:top-28">
             <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}>
               <span className="type-label mb-4 block">Why BrightAnts</span>
-              <h2 className="font-heading font-bold text-white mb-6" style={{ fontSize: 'clamp(2rem, 4vw, 3.5rem)', lineHeight: 1.0, letterSpacing: '-0.03em' }}>
+              <h2 className="type-section-title text-white mb-6">
                 The agency
                 <br />
                 <span style={{ background: 'linear-gradient(135deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
                   behind agencies.
                 </span>
               </h2>
-              <p className="text-[#A8A6B8] text-sm leading-relaxed">
+              <p className="text-[#A8A6B8] type-body">
                 We understand exactly what agencies need — because we&apos;ve built for the world&apos;s best. Reliable, quiet, and exceptional.
               </p>
 
@@ -56,12 +56,12 @@ export default function WhyUs() {
                 className="bg-[#201f23] p-5 sm:p-7 group hover:bg-[#252329] transition-colors duration-300"
               >
                 <div className="flex items-start gap-4">
-                  <span className="text-xs font-bold font-heading tracking-widest flex-shrink-0 mt-1" style={{ background: i % 2 === 0 ? 'linear-gradient(135deg,#1A56C8,#4A7DE8)' : 'linear-gradient(135deg,#E8231A,#F04840)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
+                  <span className="text-[14px] font-bold font-heading tracking-widest flex-shrink-0 mt-1" style={{ background: i % 2 === 0 ? 'linear-gradient(135deg,#1A56C8,#4A7DE8)' : 'linear-gradient(135deg,#E8231A,#F04840)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
                     {r.n}
                   </span>
                   <div>
-                    <h3 className="font-heading font-semibold text-white text-base mb-2 leading-tight group-hover:text-white transition-colors" style={{ letterSpacing: '-0.01em' }}>{r.title}</h3>
-                    <p className="text-[#A8A6B8] text-sm leading-relaxed">{r.body}</p>
+                    <h3 className="type-card-title text-white mb-2">{r.title}</h3>
+                    <p className="text-[#A8A6B8] type-body">{r.body}</p>
                   </div>
                 </div>
               </motion.div>

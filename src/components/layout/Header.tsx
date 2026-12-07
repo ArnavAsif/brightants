@@ -54,7 +54,7 @@ export default function Header() {
                 <Link
                   key={href}
                   href={href}
-                  className={`relative px-2.5 lg:px-4 py-2 text-sm font-medium rounded-md transition-all duration-300 group whitespace-nowrap ${
+                  className={`relative px-2.5 lg:px-4 py-2 text-[14px] lg:text-[16px] font-medium rounded-md transition-all duration-300 group whitespace-nowrap ${
                     active ? 'text-white' : 'text-[#A8A6B8] hover:text-white'
                   }`}
                 >
@@ -77,7 +77,7 @@ export default function Header() {
           <div className="hidden md:flex items-center gap-3 flex-shrink-0">
             <Link
               href="/contact"
-              className="relative inline-flex items-center gap-2 text-sm font-semibold px-4 lg:px-5 py-2.5 rounded-md overflow-hidden group whitespace-nowrap"
+              className="relative inline-flex items-center gap-2 text-[14px] lg:text-[16px] font-semibold px-4 lg:px-5 py-2.5 rounded-md overflow-hidden group whitespace-nowrap"
               style={{ fontFamily: 'var(--font-figtree)' }}
             >
               {/* Gradient background */}
@@ -139,7 +139,7 @@ export default function Header() {
             <div className="mt-auto">
               <Link
                 href="/contact"
-                className="relative flex items-center justify-center gap-2 text-base font-semibold py-4 rounded-xl overflow-hidden"
+                className="relative flex items-center justify-center gap-2 text-[16px] font-semibold py-4 rounded-xl overflow-hidden"
                 style={{ fontFamily: 'var(--font-figtree)' }}
               >
                 <span className="absolute inset-0 bg-gradient-to-r from-[#1A56C8] to-[#E8231A]" />

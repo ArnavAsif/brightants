@@ -50,16 +50,13 @@ export default function TrustedPartners() {
           className="text-center mb-14"
         >
           <span className="type-label block mb-4">Our trusted partners</span>
-          <h2
-            className="font-heading font-bold text-white"
-            style={{ fontSize: 'clamp(1.75rem, 4vw, 3.5rem)', lineHeight: 1.0, letterSpacing: '-0.03em' }}
-          >
+          <h2 className="type-section-title text-white">
             The tools we{' '}
             <span style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
               master.
             </span>
           </h2>
-          <p className="text-[#A8A6B8] text-base mt-4 max-w-lg mx-auto leading-relaxed">
+          <p className="text-[#A8A6B8] type-lead mt-4 max-w-xl mx-auto">
             From pixel-perfect design to production-ready code — we work fluently across the tools your team already uses.
           </p>
         </motion.div>
@@ -100,16 +97,16 @@ export default function TrustedPartners() {
 
               {/* Name */}
               <p
-                className="font-heading font-bold text-white text-center leading-tight mb-1"
-                style={{ fontSize: '0.95rem', letterSpacing: '-0.01em' }}
+                className="font-heading font-bold text-white text-center leading-tight mb-1 text-[16px] sm:text-[18px]"
+                style={{ letterSpacing: '-0.01em' }}
               >
                 {tool.name}
               </p>
 
               {/* Category */}
               <p
-                className="text-center text-xs"
-                style={{ color: '#5A5868', fontFamily: 'var(--font-figtree)', letterSpacing: '0.03em' }}
+                className="text-center text-[12px] sm:text-[14px]"
+                style={{ color: '#828094', fontFamily: 'var(--font-figtree)', letterSpacing: '0.02em' }}
               >
                 {tool.category}
               </p>

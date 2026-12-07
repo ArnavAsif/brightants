@@ -20,7 +20,7 @@ export default function Footer() {
           {/* Brand col */}
           <div className="lg:col-span-4">
             <Logo size="md" asLink={false} className="mb-5" />
-            <p className="text-[#6A6878] text-sm leading-relaxed mb-6 max-w-xs">
+            <p className="text-[#8E8C9E] type-body-sm leading-relaxed mb-6 max-w-xs">
               Expert design & development overflow for agencies and product teams worldwide. Delivered in 24 hours.
             </p>
             {/* Availability badge */}
@@ -29,7 +29,7 @@ export default function Footer() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-60" style={{ background: '#1A56C8' }} />
                 <span className="relative inline-flex h-2 w-2 rounded-full" style={{ background: '#1A56C8' }} />
               </span>
-              <span className="text-xs font-medium" style={{ color: '#8AAFF0' }}>Taking new projects now</span>
+              <span className="text-[14px] font-medium" style={{ color: '#8AAFF0' }}>Taking new projects now</span>
             </div>
           </div>
 
@@ -39,7 +39,7 @@ export default function Footer() {
             <ul className="space-y-3">
               {services.map(s => (
                 <li key={s}>
-                  <Link href="/services" className="text-sm text-[#6A6878] hover:text-white transition-colors duration-200">{s}</Link>
+                  <Link href="/services" className="text-[14px] lg:text-[16px] text-[#8E8C9E] hover:text-white transition-colors duration-200">{s}</Link>
                 </li>
               ))}
             </ul>
@@ -51,7 +51,7 @@ export default function Footer() {
             <ul className="space-y-3">
               {nav.map(n => (
                 <li key={n}>
-                  <Link href={`/${n.toLowerCase()}`} className="text-sm text-[#6A6878] hover:text-white transition-colors duration-200">{n}</Link>
+                  <Link href={`/${n.toLowerCase()}`} className="text-[14px] lg:text-[16px] text-[#8E8C9E] hover:text-white transition-colors duration-200">{n}</Link>
                 </li>
               ))}
             </ul>
@@ -62,20 +62,20 @@ export default function Footer() {
             <p className="type-label mb-5">Contact</p>
             <ul className="space-y-3">
               <li>
-                <a href="mailto:hello@brightants.com" className="text-sm text-[#6A6878] hover:text-white transition-colors duration-200">
+                <a href="mailto:hello@brightants.com" className="text-[14px] lg:text-[16px] text-[#8E8C9E] hover:text-white transition-colors duration-200">
                   hello@brightants.com
                 </a>
               </li>
-              <li className="text-sm text-[#6A6878]">Instant response</li>
-              <li className="text-sm text-[#6A6878]">Mon–Fri · All time zones</li>
+              <li className="text-[14px] lg:text-[16px] text-[#8E8C9E]">Instant response</li>
+              <li className="text-[14px] lg:text-[16px] text-[#8E8C9E]">Mon–Fri · All time zones</li>
             </ul>
           </div>
         </div>
 
         {/* Bottom bar */}
         <div className="pt-8 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-[#6A6878]">© {new Date().getFullYear()} BrightAnts. All rights reserved.</p>
-          <div className="flex items-center gap-1 text-xs text-[#6A6878]">
+          <p className="text-[14px] text-[#7A7888]">© {new Date().getFullYear()} BrightAnts. All rights reserved.</p>
+          <div className="flex items-center gap-1 text-[14px] text-[#7A7888]">
             <span>Made with</span>
             {/* Mini slash logo motif */}
             <span className="inline-flex gap-0.5 mx-1">
@@ -85,8 +85,8 @@ export default function Footer() {
             <span>by BrightAnts</span>
           </div>
           <div className="flex gap-5">
-            <Link href="/privacy" className="text-xs text-[#6A6878] hover:text-white transition-colors">Privacy</Link>
-            <Link href="/terms" className="text-xs text-[#6A6878] hover:text-white transition-colors">Terms</Link>
+            <Link href="/privacy" className="text-[14px] text-[#7A7888] hover:text-white transition-colors">Privacy</Link>
+            <Link href="/terms" className="text-[14px] text-[#7A7888] hover:text-white transition-colors">Terms</Link>
           </div>
         </div>
       </div>

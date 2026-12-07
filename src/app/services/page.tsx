@@ -102,10 +102,7 @@ export default function ServicesPage() {
           <div className="container-site" style={{ position: 'relative' }}>
             <div className="max-w-3xl">
               <span className="type-label mb-6 block" style={{ color: '#A8A6B8' }}>What we offer</span>
-              <h1
-                className="font-heading font-bold mb-8"
-                style={{ fontSize: 'clamp(2.5rem, 6vw, 5rem)', lineHeight: 1.0, letterSpacing: '-0.025em', color: '#F0EFFF' }}
-              >
+              <h1 className="type-hero mb-8" style={{ color: '#F0EFFF' }}>
                 <span style={{
                   background: 'linear-gradient(90deg, #1A56C8, #E8231A)',
                   WebkitBackgroundClip: 'text',
@@ -114,7 +111,7 @@ export default function ServicesPage() {
                 }}>Full-service</span>{' '}design
                 <br />& development.
               </h1>
-              <p style={{ color: '#A8A6B8', fontSize: '1.125rem', lineHeight: 1.7 }} className="max-w-2xl">
+              <p style={{ color: '#A8A6B8' }} className="type-lead max-w-2xl">
                 Expert designers and developers across every discipline your agency needs.
               </p>
             </div>
@@ -156,15 +153,12 @@ export default function ServicesPage() {
                     >
                       {svc.n}
                     </span>
-                    <h2
-                      className="font-heading font-bold"
-                      style={{ fontSize: 'clamp(1.25rem, 2vw, 1.625rem)', lineHeight: 1.2, letterSpacing: '-0.02em', color: '#F0EFFF' }}
-                    >
+                    <h2 className="type-card-title" style={{ color: '#F0EFFF' }}>
                       {svc.name}
                     </h2>
                   </div>
 
-                  <p style={{ color: '#A8A6B8', fontSize: '0.9375rem', lineHeight: 1.7 }} className="mb-5 sm:pl-8">
+                  <p style={{ color: '#A8A6B8' }} className="type-body mb-5 sm:pl-8">
                     {svc.description}
                   </p>
 
@@ -173,13 +167,13 @@ export default function ServicesPage() {
                       <span
                         key={tag}
                         style={{
-                          fontSize: '0.6875rem',
+                          fontSize: '12px',
                           fontWeight: 500,
-                          padding: '0.25rem 0.625rem',
-                          borderRadius: '4px',
-                          border: '1px solid rgba(255,255,255,0.07)',
-                          color: '#6A6878',
-                          letterSpacing: '0.05em',
+                          padding: '0.3rem 0.7rem',
+                          borderRadius: '6px',
+                          border: '1px solid rgba(255,255,255,0.09)',
+                          color: '#9A98AA',
+                          letterSpacing: '0.04em',
                           textTransform: 'uppercase',
                         }}
                       >
@@ -198,10 +192,7 @@ export default function ServicesPage() {
           <div className="container-site">
             <div className="mb-14">
               <span className="type-label mb-4 block" style={{ color: '#A8A6B8' }}>Our process</span>
-              <h2
-                className="font-heading font-bold"
-                style={{ fontSize: 'clamp(1.75rem, 3.5vw, 3rem)', lineHeight: 1.1, letterSpacing: '-0.025em', color: '#F0EFFF' }}
-              >
+              <h2 className="type-section-title" style={{ color: '#F0EFFF' }}>
                 How we work with agencies
               </h2>
             </div>
@@ -246,13 +237,10 @@ export default function ServicesPage() {
                     >
                       {step.step}
                     </div>
-                    <h3
-                      className="font-heading font-semibold mb-3"
-                      style={{ fontSize: '1.25rem', color: '#F0EFFF', letterSpacing: '-0.01em' }}
-                    >
+                    <h3 className="type-card-title mb-3" style={{ color: '#F0EFFF' }}>
                       {step.title}
                     </h3>
-                    <p style={{ color: '#A8A6B8', fontSize: '0.9375rem', lineHeight: 1.7 }}>
+                    <p style={{ color: '#A8A6B8' }} className="type-body">
                       {step.description}
                     </p>
                   </div>
@@ -279,13 +267,10 @@ export default function ServicesPage() {
               className="md:flex-row md:items-center md:justify-between"
             >
               <div>
-                <h2
-                  className="font-heading font-bold mb-3"
-                  style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.75rem)', lineHeight: 1.1, letterSpacing: '-0.025em', color: '#F0EFFF' }}
-                >
+                <h2 className="type-sub-title mb-3" style={{ color: '#F0EFFF' }}>
                   Ready to start your next project?
                 </h2>
-                <p style={{ color: '#A8A6B8', fontSize: '1rem' }}>
+                <p style={{ color: '#A8A6B8' }} className="type-body">
                   Tell us what you need. We&apos;ll get back to you instantly.
                 </p>
               </div>

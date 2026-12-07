@@ -65,15 +65,15 @@ export default function ContactForm({ variant = 'light', className }: ContactFor
 
   // Dark variant: uses card bg with proper border
   const inputBase = cn(
-    'w-full px-4 py-3 text-sm rounded-md outline-none transition-all duration-200',
+    'w-full px-4 py-3.5 text-[16px] rounded-lg outline-none transition-all duration-200',
     isDark
       ? 'bg-[#27252c] border border-[rgba(255,255,255,0.08)] text-text placeholder:text-text-muted focus:border-lime focus:ring-1 focus:ring-lime/20'
       : 'bg-white border border-[#DDDBD3] text-[#0E0E0D] placeholder:text-[#908E88] focus:border-[#0E0E0D]',
   )
 
   const labelBase = cn(
-    'block text-[11px] font-medium uppercase tracking-widest mb-2',
-    isDark ? 'text-text-muted' : 'text-[#908E88]'
+    'block text-[12px] font-semibold uppercase tracking-wider mb-2',
+    isDark ? 'text-[#9A98AA]' : 'text-[#908E88]'
   )
 
   const errorClass = 'text-red-400 text-xs mt-1'

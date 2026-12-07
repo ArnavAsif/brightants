@@ -55,10 +55,7 @@ export default function ContactPage() {
 
           <div className="container-site" style={{ position: 'relative' }}>
             <span className="type-label mb-6 block" style={{ color: '#A8A6B8' }}>Get in touch</span>
-            <h1
-              className="font-heading font-bold mb-8"
-              style={{ fontSize: 'clamp(2.75rem, 7vw, 6rem)', lineHeight: 0.95, letterSpacing: '-0.03em', color: '#F0EFFF' }}
-            >
+            <h1 className="type-hero mb-8" style={{ color: '#F0EFFF' }}>
               Let&apos;s build something
               <br />
               <span style={{
@@ -68,7 +65,7 @@ export default function ContactPage() {
                 backgroundClip: 'text',
               }}>great together.</span>
             </h1>
-            <p style={{ color: '#A8A6B8', fontSize: '1.125rem', lineHeight: 1.7, maxWidth: '32rem' }}>
+            <p className="type-lead max-w-lg" style={{ color: '#A8A6B8' }}>
               Fill in the form and we&apos;ll get back to you instantly. No sales call required — just tell us what you need.
             </p>
           </div>
@@ -117,7 +114,7 @@ export default function ContactPage() {
                     }}
                   >
                     <p className="type-label mb-2" style={{ color: '#6A6878' }}>Availability</p>
-                    <p style={{ color: '#A8A6B8', fontSize: '0.9rem', lineHeight: 1.65 }}>
+                    <p style={{ color: '#A8A6B8', fontSize: '14px', lineHeight: 1.65 }}>
                       Remote-first · Global time zones
                       <br />Mon–Fri active, weekends available for urgent requests
                     </p>
@@ -137,11 +134,11 @@ export default function ContactPage() {
                         >
                           <summary
                             style={{
-                              padding: '0.875rem 0',
+                              padding: '0.95rem 0',
                               listStyle: 'none',
                               cursor: 'pointer',
                               color: '#F0EFFF',
-                              fontSize: '0.9rem',
+                              fontSize: '16px',
                               fontWeight: 500,
                               display: 'flex',
                               justifyContent: 'space-between',
@@ -151,9 +148,9 @@ export default function ContactPage() {
                             }}
                           >
                             {faq.q}
-                            <span style={{ color: '#6A6878', fontSize: '1.1rem', flexShrink: 0, transition: 'transform 0.2s' }}>+</span>
+                            <span style={{ color: '#8E8C9E', fontSize: '18px', flexShrink: 0, transition: 'transform 0.2s' }}>+</span>
                           </summary>
-                          <p style={{ color: '#A8A6B8', fontSize: '0.875rem', lineHeight: 1.7, paddingBottom: '0.875rem' }}>
+                          <p className="type-body-sm pb-4" style={{ color: '#A8A6B8' }}>
                             {faq.a}
                           </p>
                         </details>
@@ -184,13 +181,10 @@ export default function ContactPage() {
               className="md:flex-row md:items-center md:justify-between"
             >
               <div>
-                <p
-                  className="font-heading font-semibold"
-                  style={{ fontSize: 'clamp(1.25rem, 2.5vw, 1.75rem)', color: '#F0EFFF', letterSpacing: '-0.015em', marginBottom: '0.375rem' }}
-                >
+                <p className="type-sub-title mb-1.5" style={{ color: '#F0EFFF' }}>
                   Working with an agency?
                 </p>
-                <p style={{ color: '#A8A6B8', fontSize: '0.9375rem' }}>
+                <p className="type-body" style={{ color: '#A8A6B8' }}>
                   We specialise in white-label support. Let&apos;s talk about how we can plug in.
                 </p>
               </div>

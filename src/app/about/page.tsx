@@ -95,10 +95,7 @@ export default function AboutPage() {
 
           <div className="container-site" style={{ position: 'relative' }}>
             <span className="type-label mb-6 block" style={{ color: '#A8A6B8' }}>Our story</span>
-            <h1
-              className="font-heading font-bold mb-8"
-              style={{ fontSize: 'clamp(2.75rem, 7vw, 6rem)', lineHeight: 0.95, letterSpacing: '-0.03em', color: '#F0EFFF' }}
-            >
+            <h1 className="type-hero mb-8" style={{ color: '#F0EFFF' }}>
               The agency{' '}
               <br />
               <span style={{
@@ -108,7 +105,7 @@ export default function AboutPage() {
                 backgroundClip: 'text',
               }}>built for agencies.</span>
             </h1>
-            <p style={{ color: '#A8A6B8', fontSize: '1.125rem', lineHeight: 1.7, maxWidth: '36rem' }}>
+            <p className="type-lead max-w-xl" style={{ color: '#A8A6B8' }}>
               A remote-first team of expert designers and developers — built from day one to be the most reliable partner an agency can have.
             </p>
           </div>
@@ -131,8 +128,8 @@ export default function AboutPage() {
                   }}
                 />
                 <blockquote
-                  className="font-heading font-bold pl-8"
-                  style={{ fontSize: 'clamp(1.5rem, 3vw, 2.5rem)', lineHeight: 1.2, letterSpacing: '-0.025em', color: '#F0EFFF' }}
+                  className="font-heading font-bold pl-8 text-[24px] md:text-[32px] lg:text-[40px]"
+                  style={{ lineHeight: 1.2, letterSpacing: '-0.025em', color: '#F0EFFF' }}
                 >
                   &ldquo;Agencies needed a partner they could actually trust with their client work.&rdquo;
                 </blockquote>
@@ -152,13 +149,13 @@ export default function AboutPage() {
 
               {/* Right: paragraphs */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                <p style={{ color: '#A8A6B8', lineHeight: 1.75, fontSize: '0.9375rem' }}>
+                <p className="type-body" style={{ color: '#A8A6B8' }}>
                   BrightAnts started when its founders kept seeing the same problem: great agencies turning down work because they were at capacity — or worse, taking on work and overstretching their teams, hurting quality and burning people out.
                 </p>
-                <p style={{ color: '#A8A6B8', lineHeight: 1.75, fontSize: '0.9375rem' }}>
+                <p className="type-body" style={{ color: '#A8A6B8' }}>
                   The solution wasn&apos;t more freelancers. What agencies needed was a partner — a team that behaved like an extension of their own studio, with the reliability of an in-house hire and the flexibility of a contractor.
                 </p>
-                <p style={{ color: '#A8A6B8', lineHeight: 1.75, fontSize: '0.9375rem' }}>
+                <p className="type-body" style={{ color: '#A8A6B8' }}>
                   We&apos;re a small, expert team who&apos;ve spent years inside agencies and startups. We know how briefs work, how timelines compress, and how to deliver work that survives client review.
                 </p>
               </div>
@@ -180,9 +177,8 @@ export default function AboutPage() {
                   }`}
                 >
                   <div
-                    className="font-heading font-bold"
+                    className="font-heading font-bold text-[36px] md:text-[48px] lg:text-[56px]"
                     style={{
-                      fontSize: 'clamp(2rem, 4vw, 3.5rem)',
                       lineHeight: 1,
                       letterSpacing: '-0.03em',
                       background: `linear-gradient(90deg, ${stat.accent}, ${stat.accent === '#1A56C8' ? '#4A7DE8' : '#F04840'})`,
@@ -194,7 +190,7 @@ export default function AboutPage() {
                   >
                     {stat.value}
                   </div>
-                  <div style={{ color: '#6A6878', fontSize: '0.8125rem', letterSpacing: '0.05em', textTransform: 'uppercase', fontWeight: 500 }}>
+                  <div className="text-[12px] sm:text-[14px]" style={{ color: '#8E8C9E', letterSpacing: '0.05em', textTransform: 'uppercase', fontWeight: 500 }}>
                     {stat.label}
                   </div>
                 </div>
@@ -208,10 +204,7 @@ export default function AboutPage() {
           <div className="container-site">
             <div className="mb-14">
               <span className="type-label mb-4 block" style={{ color: '#A8A6B8' }}>The team</span>
-              <h2
-                className="font-heading font-bold"
-                style={{ fontSize: 'clamp(1.75rem, 3.5vw, 3rem)', lineHeight: 1.1, letterSpacing: '-0.025em', color: '#F0EFFF' }}
-              >
+              <h2 className="type-section-title" style={{ color: '#F0EFFF' }}>
                 Expert. Remote. Reliable.
               </h2>
             </div>
@@ -296,10 +289,10 @@ export default function AboutPage() {
                         </svg>
                       </a>
                     </div>
-                    <p style={{ color: member.accent, fontSize: '0.75rem', fontWeight: 600, marginBottom: '0.75rem', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                    <p style={{ color: member.accent, fontSize: '12px', fontWeight: 600, marginBottom: '0.75rem', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
                       {member.role}
                     </p>
-                    <p style={{ color: '#A8A6B8', fontSize: '0.875rem', lineHeight: 1.65 }}>
+                    <p className="type-body-sm" style={{ color: '#A8A6B8' }}>
                       {member.bio}
                     </p>
                   </div>
@@ -314,10 +307,7 @@ export default function AboutPage() {
           <div className="container-site">
             <div className="mb-14">
               <span className="type-label mb-4 block" style={{ color: '#A8A6B8' }}>How we operate</span>
-              <h2
-                className="font-heading font-bold"
-                style={{ fontSize: 'clamp(1.75rem, 3.5vw, 3rem)', lineHeight: 1.1, letterSpacing: '-0.025em', color: '#F0EFFF' }}
-              >
+              <h2 className="type-section-title" style={{ color: '#F0EFFF' }}>
                 What we stand for
               </h2>
             </div>
@@ -336,20 +326,17 @@ export default function AboutPage() {
                   <div
                     className="font-heading font-bold mb-4"
                     style={{
-                      fontSize: '0.75rem',
+                      fontSize: '14px',
                       letterSpacing: '0.1em',
                       color: value.accent,
                     }}
                   >
                     {value.n}
                   </div>
-                  <h3
-                    className="font-heading font-semibold mb-3"
-                    style={{ fontSize: '1.25rem', color: '#F0EFFF', letterSpacing: '-0.01em' }}
-                  >
+                  <h3 className="type-card-title mb-3" style={{ color: '#F0EFFF' }}>
                     {value.title}
                   </h3>
-                  <p style={{ color: '#A8A6B8', fontSize: '0.9375rem', lineHeight: 1.7 }}>
+                  <p className="type-body" style={{ color: '#A8A6B8' }}>
                     {value.body}
                   </p>
                 </div>
@@ -374,10 +361,7 @@ export default function AboutPage() {
               }}
               className="md:flex-row md:items-center md:justify-between"
             >
-              <h2
-                className="font-heading font-bold"
-                style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.75rem)', lineHeight: 1.1, letterSpacing: '-0.025em', color: '#F0EFFF' }}
-              >
+              <h2 className="type-sub-title" style={{ color: '#F0EFFF' }}>
                 Sound like the right fit?
               </h2>
 

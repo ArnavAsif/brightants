@@ -31,7 +31,7 @@ export default function Testimonials() {
           className="mb-10 md:mb-16"
         >
           <span className="type-label block mb-4">Client feedback</span>
-          <h2 className="font-heading font-bold text-white" style={{ fontSize: 'clamp(2rem, 4.5vw, 4rem)', lineHeight: 1.0, letterSpacing: '-0.03em' }}>
+          <h2 className="type-section-title text-white">
             What our clients{' '}
             <span style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
               say.
@@ -46,9 +46,8 @@ export default function Testimonials() {
           <div className="lg:col-span-7">
             {/* Giant decorative opening mark */}
             <div
-              className="font-heading font-black leading-none select-none mb-2"
+              className="font-heading font-black leading-none select-none mb-2 text-[80px] md:text-[112px] lg:text-[136px]"
               style={{
-                fontSize: 'clamp(5rem, 12vw, 9rem)',
                 lineHeight: 0.8,
                 background: 'linear-gradient(135deg, #1A56C8, #E8231A)',
                 WebkitBackgroundClip: 'text',
@@ -71,8 +70,8 @@ export default function Testimonials() {
               >
                 {/* Quote — large, no border, no bg */}
                 <p
-                  className="font-heading font-semibold text-white leading-snug"
-                  style={{ fontSize: 'clamp(1.35rem, 3.2vw, 2.5rem)', letterSpacing: '-0.025em', lineHeight: 1.3 }}
+                  className="font-heading font-semibold text-white leading-snug text-[22px] md:text-[28px] lg:text-[36px]"
+                  style={{ letterSpacing: '-0.025em', lineHeight: 1.32 }}
                 >
                   {t.quote}
                 </p>
@@ -80,21 +79,20 @@ export default function Testimonials() {
                 {/* Author — bare, below quote */}
                 <div className="mt-10 flex items-center gap-4">
                   <div
-                    className="w-13 h-13 rounded-full flex-shrink-0 flex items-center justify-center font-heading font-bold text-white"
+                    className="rounded-full flex-shrink-0 flex items-center justify-center font-heading font-bold text-white text-[14px]"
                     style={{
                       width: 52, height: 52,
                       background: `linear-gradient(135deg, ${t.color}, ${t.gradEnd})`,
-                      fontSize: '0.9rem',
                       letterSpacing: '0.04em',
                     }}
                   >
                     {t.initials}
                   </div>
                   <div>
-                    <p className="font-heading font-semibold text-white" style={{ fontSize: '1rem', letterSpacing: '-0.01em' }}>
+                    <p className="font-heading font-semibold text-white text-[16px] sm:text-[18px]" style={{ letterSpacing: '-0.01em' }}>
                       {t.author}
                     </p>
-                    <p style={{ color: '#6A6878', fontSize: '0.8125rem', marginTop: '0.2rem' }}>
+                    <p className="text-[14px] mt-0.5" style={{ color: '#8E8C9E' }}>
                       {t.role}
                     </p>
                   </div>
@@ -138,14 +136,13 @@ export default function Testimonials() {
                   <div className="flex items-center gap-3">
                     {/* Avatar */}
                     <div
-                      className="flex-shrink-0 rounded-full flex items-center justify-center font-heading font-bold text-white transition-all duration-300"
+                      className="flex-shrink-0 rounded-full flex items-center justify-center font-heading font-bold text-white transition-all duration-300 text-[14px]"
                       style={{
                         width: isActive ? 44 : 38,
                         height: isActive ? 44 : 38,
                         background: isActive
                           ? `linear-gradient(135deg, ${item.color}, ${item.gradEnd})`
                           : 'rgba(255,255,255,0.07)',
-                        fontSize: '0.8rem',
                         letterSpacing: '0.03em',
                         color: isActive ? '#fff' : '#6A6878',
                       }}
@@ -156,14 +153,14 @@ export default function Testimonials() {
                     {/* Name + role */}
                     <div className="flex-1 min-w-0">
                       <p
-                        className="font-heading font-semibold leading-tight transition-colors duration-200 truncate"
-                        style={{ fontSize: '0.9rem', color: isActive ? '#F0EFFF' : '#A8A6B8', letterSpacing: '-0.01em' }}
+                        className="font-heading font-semibold leading-tight transition-colors duration-200 truncate text-[16px]"
+                        style={{ color: isActive ? '#F0EFFF' : '#A8A6B8', letterSpacing: '-0.01em' }}
                       >
                         {item.author}
                       </p>
                       <p
-                        className="text-xs mt-0.5 truncate"
-                        style={{ color: isActive ? '#6A6878' : '#4A4856' }}
+                        className="text-[14px] mt-0.5 truncate"
+                        style={{ color: isActive ? '#8E8C9E' : '#6A6878' }}
                       >
                         {item.role}
                       </p>
@@ -184,8 +181,8 @@ export default function Testimonials() {
                   {/* Preview snippet — only on inactive cards */}
                   {!isActive && (
                     <p
-                      className="text-xs leading-relaxed mt-2.5 line-clamp-2"
-                      style={{ color: '#4A4856' }}
+                      className="text-[14px] leading-relaxed mt-2.5 line-clamp-2"
+                      style={{ color: '#7A7888' }}
                     >
                       {item.quote}
                     </p>

@@ -16,9 +16,9 @@ export default function Process() {
       <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px pointer-events-none opacity-10" style={{ background: 'linear-gradient(90deg, transparent, #1A56C8, #E8231A, transparent)' }} aria-hidden />
 
       <div className="container-site">
-        <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }} className="text-center mb-16">
+        <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }} className="text-center mb-12 md:mb-16">
           <span className="type-label mb-4 block">How it works</span>
-          <h2 className="font-heading font-bold text-white" style={{ fontSize: 'clamp(2rem, 4.5vw, 4rem)', lineHeight: 1.0, letterSpacing: '-0.03em' }}>
+          <h2 className="type-section-title text-white">
             From brief to{' '}
             <span style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
               delivered
@@ -55,8 +55,8 @@ export default function Process() {
                   </div>
                 </div>
 
-                <h3 className="font-heading font-bold text-white text-lg mb-3" style={{ letterSpacing: '-0.02em' }}>{s.title}</h3>
-                <p className="text-[#A8A6B8] text-sm leading-relaxed">{s.body}</p>
+                <h3 className="type-card-title text-white mb-3">{s.title}</h3>
+                <p className="text-[#A8A6B8] type-body">{s.body}</p>
               </motion.div>
             ))}
           </div>

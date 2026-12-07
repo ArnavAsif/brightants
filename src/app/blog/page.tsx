@@ -47,10 +47,7 @@ export default async function BlogPage() {
 
           <div className="container-site" style={{ position: 'relative' }}>
             <span className="type-label mb-6 block" style={{ color: '#A8A6B8' }}>Perspectives</span>
-            <h1
-              className="font-heading font-bold mb-8"
-              style={{ fontSize: 'clamp(2.75rem, 7vw, 6rem)', lineHeight: 0.95, letterSpacing: '-0.03em', color: '#F0EFFF' }}
-            >
+            <h1 className="type-hero mb-8" style={{ color: '#F0EFFF' }}>
               Notes on craft
               <br />
               <span style={{
@@ -60,7 +57,7 @@ export default async function BlogPage() {
                 backgroundClip: 'text',
               }}>&amp; practice.</span>
             </h1>
-            <p style={{ color: '#A8A6B8', fontSize: '1.125rem', lineHeight: 1.7, maxWidth: '36rem' }}>
+            <p className="type-lead max-w-xl" style={{ color: '#A8A6B8' }}>
               Thinking out loud on design, development, and building digital products that actually perform.
             </p>
           </div>
@@ -71,7 +68,7 @@ export default async function BlogPage() {
           <div className="container-site">
             {posts.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '5rem 0' }}>
-                <p style={{ color: '#6A6878', fontSize: '1.0625rem' }}>No posts yet. Check back soon.</p>
+                <p style={{ color: '#8E8C9E', fontSize: '18px' }}>No posts yet. Check back soon.</p>
               </div>
             ) : (
               <div>
@@ -87,7 +84,7 @@ export default async function BlogPage() {
                               display: 'inline-block',
                               backgroundColor: `${categoryAccent(0)}22`,
                               color: categoryAccent(0),
-                              fontSize: '0.6875rem',
+                              fontSize: '12px',
                               fontWeight: 600,
                               letterSpacing: '0.08em',
                               textTransform: 'uppercase',
@@ -100,25 +97,16 @@ export default async function BlogPage() {
                             {featured.category} · {featured.readTime} min read
                           </span>
 
-                          <h2
-                            className="font-heading font-bold mb-4"
-                            style={{
-                              fontSize: 'clamp(1.75rem, 3.5vw, 3rem)',
-                              lineHeight: 1.1,
-                              letterSpacing: '-0.025em',
-                              color: '#F0EFFF',
-                              transition: 'color 0.3s',
-                            }}
-                          >
+                          <h2 className="type-sub-title mb-4" style={{ color: '#F0EFFF', transition: 'color 0.3s' }}>
                             {featured.title}
                           </h2>
-                          <p style={{ color: '#A8A6B8', lineHeight: 1.75, marginBottom: '1.5rem', fontSize: '1rem' }}>
+                          <p className="type-body mb-6" style={{ color: '#A8A6B8' }}>
                             {featured.excerpt}
                           </p>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                            <span style={{ color: '#6A6878', fontSize: '0.8125rem' }}>{featured.author}</span>
-                            <span style={{ color: '#6A6878' }}>·</span>
-                            <span style={{ color: '#6A6878', fontSize: '0.8125rem' }}>
+                            <span style={{ color: '#8E8C9E', fontSize: '14px' }}>{featured.author}</span>
+                            <span style={{ color: '#8E8C9E' }}>·</span>
+                            <span style={{ color: '#8E8C9E', fontSize: '14px' }}>
                               {featured.publishedAt ? formatDateShort(featured.publishedAt) : ''}
                             </span>
                           </div>
@@ -218,7 +206,7 @@ export default async function BlogPage() {
                               display: 'inline-block',
                               backgroundColor: `${accent}22`,
                               color: accent,
-                              fontSize: '0.6875rem',
+                              fontSize: '12px',
                               fontWeight: 600,
                               letterSpacing: '0.08em',
                               textTransform: 'uppercase',
@@ -231,25 +219,14 @@ export default async function BlogPage() {
                             {post.category} · {post.readTime} min
                           </span>
 
-                          <h3
-                            className="font-heading font-semibold mb-3"
-                            style={{
-                              fontSize: '1.125rem',
-                              lineHeight: 1.3,
-                              letterSpacing: '-0.015em',
-                              color: '#F0EFFF',
-                              transition: 'color 0.25s',
-                            }}
-                          >
+                          <h3 className="type-card-title mb-3" style={{ color: '#F0EFFF', transition: 'color 0.25s' }}>
                             {post.title}
                           </h3>
 
                           <p
+                            className="type-body-sm mb-5"
                             style={{
                               color: '#A8A6B8',
-                              fontSize: '0.9rem',
-                              lineHeight: 1.7,
-                              marginBottom: '1.25rem',
                               display: '-webkit-box',
                               WebkitLineClamp: 3,
                               WebkitBoxOrient: 'vertical',
@@ -259,7 +236,7 @@ export default async function BlogPage() {
                             {post.excerpt}
                           </p>
 
-                          <span style={{ color: '#6A6878', fontSize: '0.8125rem', transition: 'color 0.25s' }}>
+                          <span style={{ color: '#8E8C9E', fontSize: '14px', transition: 'color 0.25s' }}>
                             {post.publishedAt ? formatDateShort(post.publishedAt) : ''}
                           </span>
                           </div>

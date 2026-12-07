@@ -107,14 +107,14 @@ function CheckIcon({ included }: { included: boolean }) {
   return included ? (
     <span
       className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center font-bold"
-      style={{ background: '#ffffff', color: '#1a191c', fontSize: '0.6rem', lineHeight: 1 }}
+      style={{ background: '#ffffff', color: '#1a191c', fontSize: '12px', lineHeight: 1 }}
     >
       ✓
     </span>
   ) : (
     <span
       className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center"
-      style={{ background: 'rgba(255,255,255,0.07)', color: '#3A3848', fontSize: '0.75rem' }}
+      style={{ background: 'rgba(255,255,255,0.07)', color: '#3A3848', fontSize: '12px' }}
     >
       –
     </span>
@@ -140,16 +140,13 @@ export default function PricingPage() {
 
           <div className="container-site relative text-center">
             <span className="type-label block mb-6" style={{ color: '#A8A6B8' }}>Pricing</span>
-            <h1
-              className="font-heading font-bold mb-6"
-              style={{ fontSize: 'clamp(2.75rem, 7vw, 6rem)', lineHeight: 0.95, letterSpacing: '-0.03em', color: '#F0EFFF' }}
-            >
+            <h1 className="type-hero mb-6" style={{ color: '#F0EFFF' }}>
               No surprises.{' '}
               <span style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
                 No hidden fees.
               </span>
             </h1>
-            <p className="text-[#A8A6B8] text-lg leading-relaxed max-w-xl mx-auto mb-10">
+            <p className="text-[#A8A6B8] type-lead max-w-xl mx-auto mb-10">
               Retainer plans built for agencies who need reliable, expert-level output every month — with the flexibility to scale.
             </p>
 
@@ -250,14 +247,14 @@ export default function PricingPage() {
                         <span className="text-xs font-semibold" style={{ color: plan.color === 'blue' ? '#8AAFF0' : isGrad ? '#8AAFF0' : '#F78880', fontFamily: 'var(--font-figtree)' }}>{plan.hours}</span>
                       </div>
 
-                      <p className="text-[#A8A6B8] text-sm leading-relaxed mb-8">{plan.description}</p>
+                      <p className="text-[#A8A6B8] type-body-sm mb-8">{plan.description}</p>
 
                       {/* Features */}
                       <ul className="space-y-3 mb-10 flex-1">
                         {plan.features.map((f) => (
                           <li key={f.text} className="flex items-start gap-3">
                             <CheckIcon included={f.included} />
-                            <span className="text-sm leading-relaxed" style={{ color: f.included ? '#C8C6D4' : '#4A4856' }}>{f.text}</span>
+                            <span className="text-[14px] sm:text-[16px] leading-relaxed" style={{ color: f.included ? '#D4D2E0' : '#585668' }}>{f.text}</span>
                           </li>
                         ))}
                       </ul>
@@ -295,25 +292,22 @@ export default function PricingPage() {
                 <div className="flex-1">
                   <span className="type-label block mb-3" style={{ color: '#8AAFF0' }}>Enterprise & custom</span>
                   <h3
-                    className="font-heading font-bold mb-3"
+                    className="type-sub-title mb-3"
                     style={{
-                      fontSize: 'clamp(1.5rem, 3vw, 2.25rem)',
-                      letterSpacing: '-0.025em',
                       background: 'linear-gradient(90deg, #F0EFFF, #A8A6B8)',
                       WebkitBackgroundClip: 'text',
                       WebkitTextFillColor: 'transparent',
                       backgroundClip: 'text',
-                      lineHeight: 1.1,
                     }}
                   >
                     Need something custom?
                   </h3>
-                  <p className="text-[#A8A6B8] text-sm leading-relaxed max-w-lg">
+                  <p className="text-[#A8A6B8] type-body max-w-lg">
                     Multi-team setups, dedicated resource blocks, agency partnerships, or bespoke retainer structures — we can build a plan around how you actually work.
                   </p>
                   <div className="flex flex-wrap gap-x-6 gap-y-2 mt-5">
                     {['Volume discounts', 'Dedicated resource', 'White-glove onboarding', 'Custom SLA'].map((tag) => (
-                      <span key={tag} className="flex items-center gap-1.5 text-xs" style={{ color: '#8AAFF0' }}>
+                      <span key={tag} className="flex items-center gap-1.5 text-[14px]" style={{ color: '#8AAFF0' }}>
                         <span className="w-1 h-1 rounded-full bg-[#1A56C8]" />
                         {tag}
                       </span>
@@ -333,10 +327,10 @@ export default function PricingPage() {
           <div className="container-site">
             <div className="mb-12">
               <span className="type-label block mb-4" style={{ color: '#A8A6B8' }}>One-off projects</span>
-              <h2 className="font-heading font-bold text-white" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 3rem)', lineHeight: 1.1, letterSpacing: '-0.025em' }}>
+              <h2 className="type-section-title text-white">
                 Project-based pricing
               </h2>
-              <p className="text-[#A8A6B8] text-base mt-3 max-w-xl">
+              <p className="text-[#A8A6B8] type-lead mt-3 max-w-xl">
                 Not ready for a retainer? We take on individual projects too. All prices are from-rates — final scoping confirmed before any work begins.
               </p>
             </div>
@@ -349,15 +343,15 @@ export default function PricingPage() {
                   style={{ background: '#252329', borderColor: 'rgba(255,255,255,0.07)' }}
                 >
                   <div className="flex items-start justify-between gap-4 mb-4">
-                    <div className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold font-heading" style={{ background: i % 2 === 0 ? 'rgba(26,86,200,0.15)' : 'rgba(232,35,26,0.15)', color: i % 2 === 0 ? '#8AAFF0' : '#F78880' }}>
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center text-[14px] font-bold font-heading" style={{ background: i % 2 === 0 ? 'rgba(26,86,200,0.15)' : 'rgba(232,35,26,0.15)', color: i % 2 === 0 ? '#8AAFF0' : '#F78880' }}>
                       {String(i + 1).padStart(2, '0')}
                     </div>
-                    <span className="text-xs px-2.5 py-1 rounded-full" style={{ background: 'rgba(255,255,255,0.05)', color: '#6A6878' }}>
+                    <span className="text-[14px] px-2.5 py-1 rounded-full" style={{ background: 'rgba(255,255,255,0.06)', color: '#9A98AA' }}>
                       {item.timeline}
                     </span>
                   </div>
-                  <h3 className="font-heading font-semibold text-white mb-2" style={{ fontSize: '1rem', letterSpacing: '-0.01em' }}>{item.service}</h3>
-                  <p className="font-heading font-bold" style={{ fontSize: '1.375rem', letterSpacing: '-0.02em', background: i % 2 === 0 ? 'linear-gradient(90deg, #1A56C8, #4A7DE8)' : 'linear-gradient(90deg, #E8231A, #F04840)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
+                  <h3 className="font-heading font-semibold text-white mb-2 text-[18px]" style={{ letterSpacing: '-0.01em' }}>{item.service}</h3>
+                  <p className="font-heading font-bold text-[22px]" style={{ letterSpacing: '-0.02em', background: i % 2 === 0 ? 'linear-gradient(90deg, #1A56C8, #4A7DE8)' : 'linear-gradient(90deg, #E8231A, #F04840)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
                     From {item.from}
                   </p>
                 </div>
@@ -372,7 +366,7 @@ export default function PricingPage() {
             <div className="max-w-2xl mx-auto">
               <div className="text-center mb-14">
                 <span className="type-label block mb-4" style={{ color: '#A8A6B8' }}>FAQ</span>
-                <h2 className="font-heading font-bold text-white" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 3rem)', lineHeight: 1.1, letterSpacing: '-0.025em' }}>
+                <h2 className="type-section-title text-white">
                   Pricing questions
                 </h2>
               </div>
@@ -385,7 +379,7 @@ export default function PricingPage() {
                       className="w-full text-left py-5 flex items-center justify-between gap-4 group"
                       style={{ fontFamily: 'var(--font-figtree)' }}
                     >
-                      <span className="font-semibold text-white group-hover:text-[#8AAFF0] transition-colors duration-200" style={{ fontSize: '0.9375rem' }}>
+                      <span className="font-semibold text-white group-hover:text-[#8AAFF0] transition-colors duration-200 text-[16px] sm:text-[18px]">
                         {faq.q}
                       </span>
                       <span
@@ -401,7 +395,7 @@ export default function PricingPage() {
                       </span>
                     </button>
                     {openFaq === i && (
-                      <p className="text-[#A8A6B8] text-sm leading-relaxed pb-5">
+                      <p className="text-[#A8A6B8] type-body pb-5">
                         {faq.a}
                       </p>
                     )}
@@ -437,11 +431,9 @@ export default function PricingPage() {
 
             {/* Giant heading */}
             <h2
-              className="font-heading font-bold mb-6"
+              className="type-hero mb-6"
               style={{
-                fontSize: 'clamp(2.5rem, 6vw, 5.5rem)',
                 lineHeight: 1.05,
-                letterSpacing: '-0.04em',
                 paddingBottom: '0.15em',
                 background: 'linear-gradient(120deg, #F0EFFF 0%, #F0EFFF 40%, #8AAFF0 70%, #F78880 100%)',
                 WebkitBackgroundClip: 'text',
@@ -452,7 +444,7 @@ export default function PricingPage() {
               Ready to get started?
             </h2>
 
-            <p className="text-[#A8A6B8] text-lg leading-relaxed max-w-lg mx-auto mb-10">
+            <p className="text-[#A8A6B8] type-lead max-w-lg mx-auto mb-10">
               Tell us about your agency and what you need. We&apos;ll confirm which plan fits and kick off within 24 hours.
             </p>
 
@@ -469,8 +461,8 @@ export default function PricingPage() {
                 { icon: '↺', label: 'Cancel anytime' },
               ].map((chip) => (
                 <div key={chip.label} className="flex items-center gap-2.5">
-                  <span className="text-base">{chip.icon}</span>
-                  <span className="text-sm font-medium" style={{ color: '#6A6878' }}>{chip.label}</span>
+                  <span className="text-[16px]">{chip.icon}</span>
+                  <span className="text-[14px] sm:text-[16px] font-medium" style={{ color: '#8E8C9E' }}>{chip.label}</span>
                 </div>
               ))}
             </div>

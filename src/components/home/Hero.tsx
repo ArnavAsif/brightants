@@ -82,7 +82,7 @@ export default function Hero() {
             {/* Pre-label */}
             <motion.div initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2, duration: 0.7 }} className="flex items-center gap-3 mb-6 sm:mb-8">
               <span
-                className="inline-flex items-center gap-2.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium border"
+                className="inline-flex items-center gap-2.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-[14px] font-medium border"
                 style={{ borderColor: 'rgba(26,86,200,0.4)', background: 'rgba(26,86,200,0.08)', color: '#8AAFF0', fontFamily: 'var(--font-figtree)' }}
               >
                 <span className="w-2 h-2 rounded-full bg-[#1A56C8]" />
@@ -93,19 +93,19 @@ export default function Hero() {
             {/* Headline */}
             <div className="mb-6 sm:mb-8 space-y-1">
               <LineReveal delay={0.3}>
-                <h1 className="font-heading font-extrabold text-white" style={{ fontSize: 'clamp(2.5rem, 6vw, 5.5rem)', lineHeight: 0.95, letterSpacing: '-0.035em' }}>
+                <h1 className="type-hero text-white">
                   Expert work.
                 </h1>
               </LineReveal>
               <LineReveal delay={0.42}>
-                <h1 className="font-heading font-extrabold" style={{ fontSize: 'clamp(2.5rem, 6vw, 5.5rem)', lineHeight: 0.95, letterSpacing: '-0.035em', background: 'linear-gradient(90deg, #1A56C8 0%, #4A7DE8 50%, #E8231A 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
+                <h1 className="type-hero" style={{ background: 'linear-gradient(90deg, #1A56C8 0%, #4A7DE8 50%, #E8231A 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
                   Shipped fast.
                 </h1>
               </LineReveal>
             </div>
 
             {/* Subline */}
-            <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75, duration: 0.7 }} className="text-[#A8A6B8] text-[1rem] sm:text-lg leading-relaxed max-w-lg mb-8 sm:mb-10">
+            <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75, duration: 0.7 }} className="text-[#A8A6B8] type-lead max-w-lg mb-8 sm:mb-10">
               Expert design &amp; development overflow for agencies and product teams. Delivered in 24 hours. White-labelled. No fluff.
             </motion.p>
 
@@ -151,12 +151,12 @@ export default function Hero() {
                 }`}
               >
                 <div
-                  className="font-heading font-black text-white mb-2 transition-transform duration-300 group-hover:scale-105"
-                  style={{ fontSize: 'clamp(2rem, 4.5vw, 3.8rem)', lineHeight: 1, letterSpacing: '-0.04em' }}
+                  className="font-heading font-black text-white mb-2 transition-transform duration-300 group-hover:scale-105 text-[36px] md:text-[48px] lg:text-[60px]"
+                  style={{ lineHeight: 1, letterSpacing: '-0.04em' }}
                 >
                   {s.value}
                 </div>
-                <div className="text-[11px] sm:text-xs font-semibold uppercase tracking-widest" style={{ color: i % 2 === 0 ? '#8AAFF0' : '#F78880', fontFamily: 'var(--font-figtree)' }}>
+                <div className="text-[12px] sm:text-[14px] font-semibold uppercase tracking-widest" style={{ color: i % 2 === 0 ? '#8AAFF0' : '#F78880', fontFamily: 'var(--font-figtree)' }}>
                   {s.label}
                 </div>
               </div>
@@ -340,7 +340,7 @@ function AntHeroVisual() {
             {tool.icon}
           </span>
           <span
-            className="font-heading font-semibold text-white text-[0.72rem] sm:text-[0.8rem] lg:text-[0.82rem] whitespace-nowrap"
+            className="font-heading font-semibold text-white text-[12px] sm:text-[14px] whitespace-nowrap"
             style={{ letterSpacing: '-0.01em' }}
           >
             {tool.name}

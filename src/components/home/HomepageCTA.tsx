@@ -83,8 +83,7 @@ export default function HomepageCTA() {
           </motion.span>
           <motion.h2
             initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
-            className="font-heading font-bold text-white"
-            style={{ fontSize: 'clamp(2.5rem, 5vw, 4.5rem)', lineHeight: 0.95, letterSpacing: '-0.035em' }}
+            className="type-section-title text-white"
           >
             Every project.{' '}
             <span style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
@@ -93,7 +92,7 @@ export default function HomepageCTA() {
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}
-            className="text-[#A8A6B8] text-lg mt-5 max-w-xl mx-auto"
+            className="text-[#A8A6B8] type-lead mt-5 max-w-xl mx-auto"
           >
             Six non-negotiables we bring to every single brief. Tap any card to read more.
           </motion.p>
@@ -134,7 +133,7 @@ export default function HomepageCTA() {
 
                 {/* Large watermark number */}
                 <div
-                  className="absolute top-3 right-4 sm:top-4 sm:right-5 font-heading font-black select-none pointer-events-none transition-all duration-500 text-[3.5rem] sm:text-[5rem]"
+                  className="absolute top-3 right-4 sm:top-4 sm:right-5 font-heading font-black select-none pointer-events-none transition-all duration-500 text-[56px] sm:text-[80px]"
                   style={{
                     lineHeight: 1,
                     letterSpacing: '-0.06em',
@@ -161,14 +160,11 @@ export default function HomepageCTA() {
                       {p.icon}
                     </div>
                     <div>
-                      <h3
-                        className="font-heading font-bold text-white leading-tight transition-colors duration-300"
-                        style={{ fontSize: '1.2rem', letterSpacing: '-0.025em' }}
-                      >
+                      <h3 className="type-card-title text-white transition-colors duration-300">
                         {p.title}
                       </h3>
                       <p
-                        className="text-sm mt-0.5 font-medium"
+                        className="text-[14px] sm:text-[16px] mt-0.5 font-medium"
                         style={{
                           background: grad,
                           WebkitBackgroundClip: 'text',
@@ -189,7 +185,7 @@ export default function HomepageCTA() {
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
                         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                        className="text-[#A8A6B8] text-sm leading-relaxed overflow-hidden"
+                        className="text-[#A8A6B8] type-body overflow-hidden"
                       >
                         {p.body}
                       </motion.p>
@@ -198,12 +194,12 @@ export default function HomepageCTA() {
 
                   {/* "Tap to read" hint */}
                   {!isExpanded && (
-                    <p className="text-xs mt-3" style={{ color: p.color === 'blue' ? 'rgba(138,175,240,0.5)' : 'rgba(247,136,128,0.5)' }}>
+                    <p className="text-[14px] mt-3" style={{ color: p.color === 'blue' ? 'rgba(138,175,240,0.65)' : 'rgba(247,136,128,0.65)' }}>
                       Tap to read more ↓
                     </p>
                   )}
                   {isExpanded && (
-                    <p className="text-xs mt-4" style={{ color: p.color === 'blue' ? 'rgba(138,175,240,0.5)' : 'rgba(247,136,128,0.5)' }}>
+                    <p className="text-[14px] mt-4" style={{ color: p.color === 'blue' ? 'rgba(138,175,240,0.65)' : 'rgba(247,136,128,0.65)' }}>
                       Tap to close ↑
                     </p>
                   )}

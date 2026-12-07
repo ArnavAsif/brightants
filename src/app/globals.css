@@ -93,27 +93,49 @@ body::before {
 ::-webkit-scrollbar-thumb { background: var(--blue-mid); border-radius: 2px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--blue-light); }
 
-/* ─── Typography ──────────────────────────────────────────── */
+/* ─── Typography (solid even-px scale, zero decimals) ─────── */
+.type-hero,
 .heading-xl {
   font-family: var(--font-figtree), system-ui, sans-serif;
-  font-size: clamp(3rem, 8vw, 7.5rem);
+  font-size: 40px;
   font-weight: 800;
-  line-height: 0.95;
+  line-height: 1.05;
   letter-spacing: -0.035em;
 }
+.type-section-title,
 .heading-lg {
   font-family: var(--font-figtree), system-ui, sans-serif;
-  font-size: clamp(2rem, 5vw, 4.5rem);
-  font-weight: 700;
-  line-height: 1.0;
-  letter-spacing: -0.03em;
-}
-.heading-md {
-  font-family: var(--font-figtree), system-ui, sans-serif;
-  font-size: clamp(1.5rem, 3vw, 2.75rem);
+  font-size: 32px;
   font-weight: 700;
   line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.type-sub-title,
+.heading-md {
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
   letter-spacing: -0.025em;
+}
+.type-card-title {
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.type-lead {
+  font-size: 16px;
+  line-height: 1.65;
+}
+.type-body {
+  font-size: 16px;
+  line-height: 1.68;
+}
+.type-body-sm {
+  font-size: 14px;
+  line-height: 1.55;
 }
 .font-heading {
   font-family: var(--font-figtree), system-ui, sans-serif;
@@ -121,11 +143,33 @@ body::before {
 
 /* Label — all caps eyebrow */
 .type-label {
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--text-muted);
+}
+
+@media (min-width: 768px) {
+  .type-hero,
+  .heading-xl { font-size: 56px; line-height: 1.02; }
+  .type-section-title,
+  .heading-lg { font-size: 44px; }
+  .type-sub-title,
+  .heading-md { font-size: 32px; }
+  .type-lead  { font-size: 18px; }
+  .type-label { font-size: 14px; }
+}
+
+@media (min-width: 1024px) {
+  .type-hero,
+  .heading-xl { font-size: 80px; line-height: 0.98; }
+  .type-section-title,
+  .heading-lg { font-size: 56px; line-height: 1.06; }
+  .type-sub-title,
+  .heading-md { font-size: 36px; }
+  .type-card-title { font-size: 22px; }
+  .type-lead  { font-size: 20px; }
 }
 
 /* ─── Gradient text utility ───────────────────────────────── */
@@ -234,25 +278,31 @@ body::before {
 /* ─── Blog prose ──────────────────────────────────────────── */
 .prose-brightants {
   color: var(--text);
-  max-width: 66ch;
+  max-width: 68ch;
+  font-size: 16px;
 }
 .prose-brightants h2 {
   font-family: var(--font-figtree), system-ui, sans-serif;
-  font-size: clamp(1.625rem, 3vw, 2.5rem);
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.025em;
-  line-height: 1.1;
+  line-height: 1.15;
   margin-top: 3rem;
   margin-bottom: 1rem;
   color: var(--text);
 }
 .prose-brightants h3 {
   font-family: var(--font-figtree), system-ui, sans-serif;
-  font-size: 1.125rem;
+  font-size: 20px;
   font-weight: 600;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
   color: var(--text);
+}
+@media (min-width: 768px) {
+  .prose-brightants    { font-size: 18px; }
+  .prose-brightants h2 { font-size: 36px; }
+  .prose-brightants h3 { font-size: 24px; }
 }
 .prose-brightants p   { margin-bottom: 1.5rem; line-height: 1.8; color: var(--text-secondary); }
 .prose-brightants ul,
@@ -266,7 +316,7 @@ body::before {
   padding: 0.5rem 0 0.5rem 1.5rem;
   margin: 2.5rem 0;
   font-family: var(--font-figtree), system-ui, sans-serif;
-  font-size: 1.4rem;
+  font-size: 22px;
   font-style: italic;
   letter-spacing: -0.01em;
   color: var(--text);

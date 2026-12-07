@@ -66,8 +66,8 @@ function QuickContactForm() {
     background: 'rgba(255,255,255,0.04)',
     border: '1px solid rgba(255,255,255,0.09)',
     borderRadius: 10,
-    padding: '0.7rem 0.9rem',
-    fontSize: '0.875rem',
+    padding: '0.75rem 0.95rem',
+    fontSize: '16px',
     color: '#F0EFFF',
     outline: 'none',
     fontFamily: 'var(--font-roboto)',
@@ -75,7 +75,7 @@ function QuickContactForm() {
   }
 
   const Label = ({ children }: { children: string }) => (
-    <p className="text-[0.7rem] font-semibold text-[#6A6878] mb-1.5 ml-0.5 uppercase tracking-widest">
+    <p className="text-[12px] font-semibold text-[#8E8C9E] mb-1.5 ml-0.5 uppercase tracking-wider">
       {children}
     </p>
   )
@@ -134,7 +134,7 @@ function QuickContactForm() {
       <button
         type="submit"
         disabled={status === 'sending'}
-        className="relative w-full py-3.5 rounded-xl text-sm font-semibold text-white overflow-hidden group disabled:opacity-60"
+        className="relative w-full py-3.5 rounded-xl text-[16px] font-semibold text-white overflow-hidden group disabled:opacity-60"
         style={{ fontFamily: 'var(--font-figtree)' }}
       >
         <span className="absolute inset-0" style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)' }} />
@@ -142,7 +142,7 @@ function QuickContactForm() {
         <span className="relative">{status === 'sending' ? 'Sending…' : 'Send message →'}</span>
       </button>
 
-      <p className="text-center text-[#6A6878] text-xs">Instant response · No commitment required</p>
+      <p className="text-center text-[#828094] text-[14px]">Instant response · No commitment required</p>
     </form>
   )
 }
@@ -173,16 +173,13 @@ export default function Availability() {
               <span className="type-label" style={{ color: '#8AAFF0' }}>Available now</span>
             </div>
 
-            <h2
-              className="font-heading font-bold text-white mb-4"
-              style={{ fontSize: 'clamp(2rem, 4.5vw, 3.75rem)', lineHeight: 1.0, letterSpacing: '-0.03em' }}
-            >
+            <h2 className="type-section-title text-white mb-4">
               Ready to start{' '}
               <span style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
                 this week.
               </span>
             </h2>
-            <p className="text-[#A8A6B8] text-base leading-relaxed mb-10 max-w-md">
+            <p className="text-[#A8A6B8] type-lead mb-10 max-w-md">
               We keep capacity open for new briefs. Fill the form — you&apos;ll hear from us in minutes.
             </p>
 
@@ -213,10 +210,10 @@ export default function Availability() {
                     >
                       {b.icon}
                     </div>
-                    <p className="font-heading font-bold text-white text-sm mb-0.5" style={{ letterSpacing: '-0.01em' }}>
+                    <p className="font-heading font-bold text-white text-[16px] mb-1" style={{ letterSpacing: '-0.01em' }}>
                       {b.title}
                     </p>
-                    <p className="text-xs" style={{ color: labelC }}>{b.desc}</p>
+                    <p className="text-[14px]" style={{ color: labelC }}>{b.desc}</p>
                   </motion.div>
                 )
               })}
@@ -233,10 +230,10 @@ export default function Availability() {
           >
             <div className="rounded-2xl p-5 sm:p-7 border" style={{ background: '#201f23', borderColor: 'rgba(255,255,255,0.07)' }}>
               <div className="h-[2px] rounded-full mb-5" style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)' }} />
-              <h3 className="font-heading font-bold text-white text-lg mb-1" style={{ letterSpacing: '-0.02em' }}>
+              <h3 className="type-card-title text-white mb-1.5">
                 Tell us about your project
               </h3>
-              <p className="text-[#6A6878] text-sm mb-5">No commitment. No sales call. Instant reply.</p>
+              <p className="text-[#8E8C9E] type-body-sm mb-5">No commitment. No sales call. Instant reply.</p>
               <QuickContactForm />
             </div>
           </motion.div>

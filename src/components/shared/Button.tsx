@@ -29,9 +29,9 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     }
 
     const sizes = {
-      sm: 'text-xs px-4 py-2 rounded-md',
-      md: 'text-sm px-6 py-3 rounded-md',
-      lg: 'text-base px-8 py-4 rounded-md',
+      sm: 'text-[12px] px-4 py-2 rounded-md',
+      md: 'text-[14px] px-6 py-3 rounded-md',
+      lg: 'text-[16px] px-8 py-4 rounded-md',
     }
 
     return (

@@ -77,7 +77,7 @@ export default async function WorkDetailPage({ params }: Props) {
           <div className="absolute bottom-0 left-0 right-0">
             <div className="container-site pb-12">
               <span className="type-label text-[#8AAFF0] mb-4 block">{item.category}</span>
-              <h1 className="font-heading font-bold text-text mb-2" style={{ fontSize: 'clamp(2rem, 5vw, 4rem)', lineHeight: 1.1, letterSpacing: '-0.02em' }}>
+              <h1 className="type-section-title text-text mb-2">
                 {item.title}
               </h1>
               <p className="text-text-secondary text-lg">{item.client}</p>
@@ -101,15 +101,15 @@ export default async function WorkDetailPage({ params }: Props) {
                 {(item.challenge || item.solution) && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
                     {item.challenge && (
-                      <div className="bg-surface rounded-xl p-8 border border-white/[0.07]">
-                        <h2 className="font-heading font-semibold text-lg text-[#8AAFF0] mb-4">The Challenge</h2>
-                        <p className="text-text-secondary text-sm leading-relaxed">{item.challenge}</p>
+                      <div className="bg-surface rounded-xl p-6 sm:p-8 border border-white/[0.07]">
+                        <h2 className="type-card-title text-[#8AAFF0] mb-4">The Challenge</h2>
+                        <p className="text-text-secondary type-body">{item.challenge}</p>
                       </div>
                     )}
                     {item.solution && (
-                      <div className="bg-surface rounded-xl p-8 border border-white/[0.07]">
-                        <h2 className="font-heading font-semibold text-lg text-[#8AAFF0] mb-4">Our Solution</h2>
-                        <p className="text-text-secondary text-sm leading-relaxed">{item.solution}</p>
+                      <div className="bg-surface rounded-xl p-6 sm:p-8 border border-white/[0.07]">
+                        <h2 className="type-card-title text-[#8AAFF0] mb-4">Our Solution</h2>
+                        <p className="text-text-secondary type-body">{item.solution}</p>
                       </div>
                     )}
                   </div>
@@ -137,17 +137,17 @@ export default async function WorkDetailPage({ params }: Props) {
                     <div className="space-y-4">
                       <div>
                         <p className="type-label mb-1">Client</p>
-                        <p className="text-text-secondary text-sm">{item.client}</p>
+                        <p className="text-text-secondary type-body-sm">{item.client}</p>
                       </div>
                       <div>
                         <p className="type-label mb-1">Category</p>
-                        <p className="text-text-secondary text-sm">{item.category}</p>
+                        <p className="text-text-secondary type-body-sm">{item.category}</p>
                       </div>
                       <div>
                         <p className="type-label mb-3">Tags</p>
                         <div className="flex flex-wrap gap-1.5">
                           {tags.map((tag) => (
-                            <span key={tag} className="text-2xs font-medium px-2.5 py-1 rounded-sm border border-white/[0.07] text-text-muted">
+                            <span key={tag} className="text-[12px] font-medium px-2.5 py-1 rounded-md border border-white/[0.08] text-[#9A98AA]">
                               {tag}
                             </span>
                           ))}
@@ -158,12 +158,11 @@ export default async function WorkDetailPage({ params }: Props) {
 
                   {/* CTA */}
                   <div className="bg-[#1A56C8]/5 border border-[#1A56C8]/20 rounded-xl p-6">
-                    <p className="font-heading font-semibold text-text mb-2">Interested in similar work?</p>
-                    <p className="text-text-secondary text-sm mb-4">Let&apos;s talk about your project.</p>
+                    <p className="font-heading font-semibold text-[18px] text-text mb-2">Interested in similar work?</p>
+                    <p className="text-text-secondary type-body-sm mb-4">Let&apos;s talk about your project.</p>
                     <Link
                       href="/contact"
-                      className="inline-flex items-center gap-2 bg-[#1A56C8] text-base text-sm font-semibold px-5 py-2.5 rounded-md hover:bg-[#1A56C8]-dark transition-colors duration-300 w-full justify-center"
-                      style={{ color: '#1a191c' }}
+                      className="inline-flex items-center gap-2 bg-[#1A56C8] text-white text-[14px] sm:text-[16px] font-semibold px-5 py-3 rounded-lg hover:bg-[#1244A0] transition-colors duration-300 w-full justify-center"
                     >
                       Let&apos;s talk →
                     </Link>
@@ -220,8 +219,7 @@ export default async function WorkDetailPage({ params }: Props) {
             </h2>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 bg-[#1A56C8] text-base text-sm font-semibold px-8 py-4 rounded-md hover:bg-[#1A56C8]-dark transition-colors duration-300"
-              style={{ color: '#1a191c' }}
+              className="inline-flex items-center gap-2 bg-[#1A56C8] text-white text-[16px] font-semibold px-8 py-4 rounded-xl hover:bg-[#1244A0] transition-colors duration-300"
             >
               Start a conversation
             </Link>

@@ -11,9 +11,9 @@ interface CTAButtonProps {
 }
 
 const sizes = {
-  sm:  'px-4 sm:px-5 py-2.5 text-sm rounded-lg',
-  md:  'px-6 sm:px-7 py-3 sm:py-3.5 text-sm rounded-xl',
-  lg:  'px-7 sm:px-10 py-3.5 sm:py-4 text-sm sm:text-[1rem] rounded-xl',
+  sm:  'px-4 sm:px-5 py-2.5 text-[14px] rounded-lg',
+  md:  'px-6 sm:px-7 py-3 sm:py-3.5 text-[14px] sm:text-[16px] rounded-xl',
+  lg:  'px-7 sm:px-9 py-3.5 sm:py-4 text-[16px] rounded-xl',
 }
 
 /** Primary: blue→red gradient, hover reverses.  Secondary: ghost border. */

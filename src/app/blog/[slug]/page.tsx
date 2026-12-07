@@ -83,10 +83,7 @@ export default async function BlogPostPage({ params }: Props) {
                 </span>
                 <span className="text-xs text-text-muted">{post.readTime} min read</span>
               </div>
-              <h1
-                className="font-heading font-bold text-text mb-6"
-                style={{ fontSize: 'clamp(2rem, 5vw, 4rem)', lineHeight: 1.1, letterSpacing: '-0.025em' }}
-              >
+              <h1 className="type-section-title text-text mb-6">
                 {post.title}
               </h1>
               <p className="text-lg text-text-secondary leading-relaxed mb-8">
@@ -154,13 +151,12 @@ export default async function BlogPostPage({ params }: Props) {
         {/* CTA */}
         <section className="section bg-base border-t border-white/[0.07]">
           <div className="container-site flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-            <h2 className="font-heading font-bold text-text" style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', lineHeight: 1.1, letterSpacing: '-0.02em' }}>
+            <h2 className="type-sub-title text-text">
               Want to work with us?
             </h2>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 bg-[#1A56C8] text-base text-sm font-semibold px-7 py-3.5 rounded-md hover:bg-[#1A56C8]-dark transition-colors flex-shrink-0"
-              style={{ color: '#1a191c' }}
+              className="inline-flex items-center gap-2 bg-[#1A56C8] text-white text-[16px] font-semibold px-7 py-3.5 rounded-xl hover:bg-[#1244A0] transition-colors flex-shrink-0"
             >
               Start a project →
             </Link>

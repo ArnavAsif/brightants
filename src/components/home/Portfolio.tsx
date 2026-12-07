@@ -47,7 +47,7 @@ export default function Portfolio({ items }: PortfolioSectionProps) {
             className="md:col-span-7"
           >
             <span className="type-label mb-5 block">Selected work</span>
-            <h2 className="heading-lg font-heading text-text">
+            <h2 className="type-section-title text-text">
               Crafted with intention.
             </h2>
           </motion.div>
@@ -60,7 +60,7 @@ export default function Portfolio({ items }: PortfolioSectionProps) {
           >
             <Link
               href="/work"
-              className="link-line text-sm font-medium text-[#8AAFF0] hover:text-[#8AAFF0]-dark transition-colors duration-300"
+              className="link-line text-[14px] sm:text-[16px] font-medium text-[#8AAFF0] hover:text-[#8AAFF0]-dark transition-colors duration-300"
             >
               View all work →
             </Link>
@@ -102,7 +102,7 @@ export default function Portfolio({ items }: PortfolioSectionProps) {
                       {/* Overlay on hover */}
                       <div className="absolute inset-0 bg-base/60 opacity-0 group-hover:opacity-100 transition-opacity duration-400 flex items-center justify-center">
                         <div className="w-10 h-10 rounded-full bg-[#1A56C8] flex items-center justify-center">
-                          <span className="text-base font-bold">↗</span>
+                          <span className="text-white text-[16px] font-bold">↗</span>
                         </div>
                       </div>
                     </div>
@@ -113,19 +113,19 @@ export default function Portfolio({ items }: PortfolioSectionProps) {
                       <span className="type-label text-[#8AAFF0] mb-3 block">{item.category}</span>
 
                       {/* Title */}
-                      <h3 className="font-heading font-semibold text-lg text-text group-hover:text-[#8AAFF0] transition-colors duration-300 mb-1 leading-tight">
+                      <h3 className="type-card-title text-text group-hover:text-[#8AAFF0] transition-colors duration-300 mb-1.5">
                         {item.title}
                       </h3>
 
                       {/* Client */}
-                      <p className="text-sm text-text-muted mb-4">{item.client}</p>
+                      <p className="type-body-sm text-text-muted mb-4">{item.client}</p>
 
                       {/* Tags */}
                       <div className="flex flex-wrap gap-1.5">
                         {tags.slice(0, 3).map((tag) => (
                           <span
                             key={tag}
-                            className="text-2xs font-medium px-2.5 py-1 rounded-sm border border-white/[0.07] text-text-muted"
+                            className="text-[12px] font-medium px-2.5 py-1 rounded-md border border-white/[0.08] text-[#9A98AA]"
                           >
                             {tag}
                           </span>
