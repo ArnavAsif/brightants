@@ -1,8 +1,6 @@
 'use client'
 
 import { useRef } from 'react'
-import type { CSSProperties } from 'react'
-import Link from 'next/link'
 import Image from 'next/image'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import CTAButton from '@/components/shared/CTAButton'
@@ -51,11 +49,11 @@ const marqueeRepeated = [...marqueeItems, ...marqueeItems, ...marqueeItems, ...m
 export default function Hero() {
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const y       = useTransform(scrollYProgress, [0, 1], ['0%', '14%'])
-  const opacity = useTransform(scrollYProgress, [0, 0.55], [1, 0])
+  const y       = useTransform(scrollYProgress, [0, 1], ['0%', '8%'])
+  const opacity = useTransform(scrollYProgress, [0.4, 0.98], [1, 0])
 
   return (
-    <section ref={ref} className="relative bg-[#1a191c] flex flex-col">
+    <section ref={ref} className="relative bg-[#1a191c] flex flex-col overflow-x-clip">
 
       {/* ── Background — own overflow-hidden so glows can bleed outside ── */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden>
@@ -74,17 +72,17 @@ export default function Hero() {
       {/* ── Hero content ── */}
       <motion.div
         style={{ y, opacity }}
-        className="relative z-10 flex-1 container-site pb-0 pt-16 md:pt-20"
+        className="relative z-10 flex-1 container-site pb-0 pt-24 sm:pt-28 lg:pt-20"
       >
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center min-h-[88vh]">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-6 items-center lg:min-h-[88vh]">
 
           {/* Left column */}
           <div className="lg:col-span-6 xl:col-span-6 flex flex-col justify-center">
 
             {/* Pre-label */}
-            <motion.div initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2, duration: 0.7 }} className="flex items-center gap-3 mb-8">
+            <motion.div initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2, duration: 0.7 }} className="flex items-center gap-3 mb-6 sm:mb-8">
               <span
-                className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full text-sm font-medium border"
+                className="inline-flex items-center gap-2.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium border"
                 style={{ borderColor: 'rgba(26,86,200,0.4)', background: 'rgba(26,86,200,0.08)', color: '#8AAFF0', fontFamily: 'var(--font-figtree)' }}
               >
                 <span className="w-2 h-2 rounded-full bg-[#1A56C8]" />
@@ -93,37 +91,37 @@ export default function Hero() {
             </motion.div>
 
             {/* Headline */}
-            <div className="mb-8 space-y-1">
+            <div className="mb-6 sm:mb-8 space-y-1">
               <LineReveal delay={0.3}>
-                <h1 className="font-heading font-extrabold text-white" style={{ fontSize: 'clamp(2.8rem, 6vw, 5.5rem)', lineHeight: 0.95, letterSpacing: '-0.035em' }}>
+                <h1 className="font-heading font-extrabold text-white" style={{ fontSize: 'clamp(2.5rem, 6vw, 5.5rem)', lineHeight: 0.95, letterSpacing: '-0.035em' }}>
                   Expert work.
                 </h1>
               </LineReveal>
               <LineReveal delay={0.42}>
-                <h1 className="font-heading font-extrabold" style={{ fontSize: 'clamp(2.8rem, 6vw, 5.5rem)', lineHeight: 0.95, letterSpacing: '-0.035em', background: 'linear-gradient(90deg, #1A56C8 0%, #4A7DE8 50%, #E8231A 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
+                <h1 className="font-heading font-extrabold" style={{ fontSize: 'clamp(2.5rem, 6vw, 5.5rem)', lineHeight: 0.95, letterSpacing: '-0.035em', background: 'linear-gradient(90deg, #1A56C8 0%, #4A7DE8 50%, #E8231A 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
                   Shipped fast.
                 </h1>
               </LineReveal>
             </div>
 
             {/* Subline */}
-            <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75, duration: 0.7 }} className="text-[#A8A6B8] text-lg leading-relaxed max-w-lg mb-10">
+            <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75, duration: 0.7 }} className="text-[#A8A6B8] text-[1rem] sm:text-lg leading-relaxed max-w-lg mb-8 sm:mb-10">
               Expert design &amp; development overflow for agencies and product teams. Delivered in 24 hours. White-labelled. No fluff.
             </motion.p>
 
             {/* CTAs */}
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.7 }} className="flex flex-wrap gap-4 items-center">
-              <CTAButton href="/contact" size="lg">Start a project →</CTAButton>
-              <CTAButton href="/work" size="lg" variant="secondary">View our work</CTAButton>
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.7 }} className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 sm:items-center">
+              <CTAButton href="/contact" size="lg" className="w-full sm:w-auto">Start a project →</CTAButton>
+              <CTAButton href="/work" size="lg" variant="secondary" className="w-full sm:w-auto">View our work</CTAButton>
             </motion.div>
           </div>
 
-          {/* Right column — ant image + decorations */}
+          {/* Right column — ant image + decorations (visible on all screen sizes) */}
           <motion.div
-            initial={{ opacity: 0, x: 40, scale: 0.96 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ delay: 0.45, duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6 xl:col-span-6 hidden lg:block"
+            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ delay: 0.45, duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-6 xl:col-span-6 mt-2 lg:mt-0"
           >
             <AntHeroVisual />
           </motion.div>
@@ -131,7 +129,7 @@ export default function Hero() {
       </motion.div>
 
       {/* ── Breathing space ── */}
-      <div className="h-10 md:h-14" />
+      <div className="h-12 md:h-14" />
 
       {/* ── Stats bar ── */}
       <motion.div
@@ -142,16 +140,23 @@ export default function Hero() {
         style={{ borderColor: 'rgba(255,255,255,0.07)', background: 'rgba(255,255,255,0.02)' }}
       >
         <div className="container-site">
-          <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-white/[0.06]">
+          <div className="grid grid-cols-2 md:grid-cols-4">
             {stats.map((s, i) => (
-              <div key={s.label} className="py-8 px-6 text-center group cursor-default">
+              <div
+                key={s.label}
+                className={`py-6 px-3 sm:py-8 sm:px-6 text-center group cursor-default border-white/[0.06] ${
+                  i % 2 === 0 ? 'border-r' : 'md:border-r'
+                } ${i < 2 ? 'border-b md:border-b-0' : ''} ${
+                  i === stats.length - 1 ? 'md:border-r-0' : ''
+                }`}
+              >
                 <div
                   className="font-heading font-black text-white mb-2 transition-transform duration-300 group-hover:scale-105"
-                  style={{ fontSize: 'clamp(2.4rem, 4.5vw, 3.8rem)', lineHeight: 1, letterSpacing: '-0.04em' }}
+                  style={{ fontSize: 'clamp(2rem, 4.5vw, 3.8rem)', lineHeight: 1, letterSpacing: '-0.04em' }}
                 >
                   {s.value}
                 </div>
-                <div className="text-xs font-semibold uppercase tracking-widest" style={{ color: i % 2 === 0 ? '#8AAFF0' : '#F78880', fontFamily: 'var(--font-figtree)' }}>
+                <div className="text-[11px] sm:text-xs font-semibold uppercase tracking-widest" style={{ color: i % 2 === 0 ? '#8AAFF0' : '#F78880', fontFamily: 'var(--font-figtree)' }}>
                   {s.label}
                 </div>
               </div>
@@ -187,73 +192,73 @@ export default function Hero() {
 const floatingToolPills: Array<{
   name: string
   color: string
-  pos: CSSProperties
+  posClass: string
   anim: { y: number[]; duration: number; delay: number }
   icon: React.ReactNode
 }> = [
   {
     name: 'Figma', color: '#F24E1E',
-    pos: { top: '2%', left: '2%' },
+    posClass: 'top-[0%] left-[0%] sm:top-[2%] sm:left-[4%] lg:top-[2%] lg:left-[2%]',
     anim: { y: [0, -9, 0], duration: 4.2, delay: 0 },
     icon: <FigmaIcon size={22} />,
   },
   {
     name: 'React', color: '#61DAFB',
-    pos: { top: '2%', right: '3%' },
+    posClass: 'top-[0%] right-[0%] sm:top-[2%] sm:right-[4%] lg:top-[2%] lg:right-[3%]',
     anim: { y: [0, -7, 0], duration: 3.8, delay: 0.7 },
     icon: <ReactIcon size={23} />,
   },
   {
     name: 'Next.js', color: '#ffffff',
-    pos: { top: '31%', right: '0%' },
+    posClass: 'top-[15%] right-[0%] sm:top-[26%] sm:right-[2%] lg:top-[31%] lg:right-[0%]',
     anim: { y: [0, 8, 0], duration: 4.8, delay: 1.3 },
     icon: <NextjsIcon size={22} />,
   },
   {
     name: 'Tailwind', color: '#38BDF8',
-    pos: { top: '24%', left: '0%' },
+    posClass: 'top-[15%] left-[0%] sm:top-[24%] sm:left-[2%] lg:top-[24%] lg:left-[0%]',
     anim: { y: [0, -8, 0], duration: 4.5, delay: 0.4 },
     icon: <TailwindIcon size={23} />,
   },
   {
     name: 'Shopify', color: '#95BF46',
-    pos: { bottom: '18%', left: '4%' },
+    posClass: 'bottom-[15%] left-[0%] sm:bottom-[18%] sm:left-[4%] lg:bottom-[18%] lg:left-[4%]',
     anim: { y: [0, 9, 0], duration: 5.2, delay: 1.8 },
     icon: <ShopifyIcon size={22} />,
   },
   {
     name: 'GitHub', color: '#e6edf3',
-    pos: { top: '53%', right: '2%' },
+    posClass: 'top-[57%] right-[0%] sm:top-[53%] sm:right-[3%] lg:top-[53%] lg:right-[2%]',
     anim: { y: [0, -6, 0], duration: 4.0, delay: 0.9 },
     icon: <GitHubIcon size={21} />,
   },
   {
     name: 'Webflow', color: '#146EF5',
-    pos: { bottom: '4%', right: '3%' },
+    posClass: 'bottom-[0%] right-[4%] sm:bottom-[3%] sm:right-[6%] lg:bottom-[4%] lg:right-[3%]',
     anim: { y: [0, 7, 0], duration: 4.6, delay: 2.1 },
     icon: <WebflowIcon size={23} />,
   },
   {
     name: 'Framer', color: '#0055FF',
-    pos: { top: '13%', left: '14%' },
+    posClass: 'top-[0%] left-[37%] sm:top-[12%] sm:left-[16%] lg:top-[13%] lg:left-[14%]',
     anim: { y: [0, -10, 0], duration: 3.6, delay: 1.5 },
     icon: <FramerIcon size={22} />,
   },
   {
     name: 'Adobe CC', color: '#EB1000',
-    pos: { bottom: '3%', left: '13%' },
+    posClass: 'bottom-[0%] left-[4%] sm:bottom-[3%] sm:left-[12%] lg:bottom-[3%] lg:left-[13%]',
     anim: { y: [0, 8, 0], duration: 5.5, delay: 0.2 },
     icon: <AdobeCCIcon size={22} />,
   },
   {
     name: 'WordPress', color: '#21759B',
-    pos: { top: '63%', left: '0%' },
+    posClass: 'top-[60%] left-[0%] sm:top-[60%] sm:left-[1%] lg:top-[63%] lg:left-[0%]',
     anim: { y: [0, -7, 0], duration: 4.3, delay: 2.8 },
     icon: <WordPressIcon size={22} />,
   },
   {
     name: 'TypeScript', color: '#3178C6',
-    pos: { bottom: '27%', right: '0%' },
+    posClass: 'bottom-[15%] right-[0%] sm:bottom-[22%] sm:right-[1%] lg:bottom-[27%] lg:right-[0%]',
     anim: { y: [0, 6, 0], duration: 4.9, delay: 1.0 },
     icon: <TypeScriptIcon size={21} />,
   },
@@ -262,28 +267,26 @@ const floatingToolPills: Array<{
 /* ── Ant Hero Visual ── */
 function AntHeroVisual() {
   return (
-    <div className="relative w-full flex items-center justify-center" style={{ minHeight: 600 }}>
+    <div className="relative w-full max-w-[440px] sm:max-w-[560px] lg:max-w-none mx-auto flex items-center justify-center min-h-[395px] sm:min-h-[490px] lg:min-h-[600px]">
 
       {/* Rotating orbit rings */}
       <motion.div
         animate={{ rotate: 360 }}
         transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
-        className="absolute w-[540px] h-[540px] rounded-full pointer-events-none"
+        className="absolute w-[280px] h-[280px] sm:w-[410px] sm:h-[410px] lg:w-[540px] lg:h-[540px] rounded-full pointer-events-none"
         style={{ border: '1px solid rgba(26,86,200,0.15)', borderStyle: 'dashed' }}
       />
       <motion.div
         animate={{ rotate: -360 }}
         transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
-        className="absolute w-[420px] h-[420px] rounded-full pointer-events-none"
+        className="absolute w-[210px] h-[210px] sm:w-[310px] sm:h-[310px] lg:w-[420px] lg:h-[420px] rounded-full pointer-events-none"
         style={{ border: '1px solid rgba(232,35,26,0.12)', borderStyle: 'dashed' }}
       />
 
       {/* Wide soft glow — covers the full image including transparent edges */}
       <div
-        className="absolute z-0 pointer-events-none"
+        className="absolute z-0 pointer-events-none w-[320px] h-[300px] sm:w-[480px] sm:h-[460px] lg:w-[660px] lg:h-[640px]"
         style={{
-          width: 660,
-          height: 640,
           borderRadius: '50%',
           background: 'radial-gradient(ellipse, rgba(26,86,200,0.38) 0%, rgba(232,35,26,0.18) 45%, transparent 72%)',
           filter: 'blur(52px)',
@@ -291,10 +294,8 @@ function AntHeroVisual() {
       />
       {/* Tighter core glow for depth */}
       <div
-        className="absolute z-0 pointer-events-none"
+        className="absolute z-0 pointer-events-none w-[210px] h-[210px] sm:w-[300px] sm:h-[300px] lg:w-[400px] lg:h-[400px]"
         style={{
-          width: 400,
-          height: 400,
           borderRadius: '50%',
           background: 'radial-gradient(circle, rgba(26,86,200,0.28) 0%, transparent 70%)',
           filter: 'blur(32px)',
@@ -305,14 +306,14 @@ function AntHeroVisual() {
       <motion.div
         animate={{ y: [0, -14, 0] }}
         transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-        className="relative z-10"
+        className="relative z-10 w-[230px] sm:w-[350px] md:w-[400px] lg:w-[560px]"
       >
         <Image
           src="https://brightants.com/assets/hero-ant-CJ4ECHM-.png"
           alt="BrightAnts mascot"
           width={560}
           height={560}
-          style={{ height: 'auto' }}
+          style={{ height: 'auto', width: '100%' }}
           className="object-contain select-none"
           preload
         />
@@ -324,21 +325,23 @@ function AntHeroVisual() {
           key={tool.name}
           animate={{ y: tool.anim.y }}
           transition={{ duration: tool.anim.duration, repeat: Infinity, ease: 'easeInOut', delay: tool.anim.delay }}
-          className="absolute flex items-center gap-2.5 rounded-full px-3.5 py-2 border z-20 pointer-events-none"
+          className={`absolute flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 rounded-full px-2.5 py-1.5 sm:px-3 sm:py-1.5 lg:px-3.5 lg:py-2 border z-20 pointer-events-none ${tool.posClass}`}
           style={{
-            ...tool.pos,
             background: 'rgba(15,14,18,0.84)',
             borderColor: `${tool.color}48`,
             backdropFilter: 'blur(10px)',
             boxShadow: '0 6px 20px rgba(0,0,0,0.32)',
           }}
         >
-          <span style={{ color: tool.color, display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+          <span
+            className="flex items-center justify-center flex-shrink-0 w-4 h-4 sm:w-5 sm:h-5 lg:w-auto lg:h-auto [&_svg]:max-w-full [&_svg]:max-h-full lg:[&_svg]:max-w-none lg:[&_svg]:max-h-none"
+            style={{ color: tool.color }}
+          >
             {tool.icon}
           </span>
           <span
-            className="font-heading font-semibold text-white"
-            style={{ fontSize: '0.82rem', letterSpacing: '-0.01em', whiteSpace: 'nowrap' }}
+            className="font-heading font-semibold text-white text-[0.72rem] sm:text-[0.8rem] lg:text-[0.82rem] whitespace-nowrap"
+            style={{ letterSpacing: '-0.01em' }}
           >
             {tool.name}
           </span>

@@ -154,10 +154,10 @@ export default function PricingPage() {
             </p>
 
             {/* Annual / monthly toggle */}
-            <div className="inline-flex items-center gap-1 p-1.5 rounded-full border" style={{ borderColor: 'rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.04)' }}>
+            <div className="inline-flex items-center gap-1 p-1.5 rounded-full border max-w-full" style={{ borderColor: 'rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.04)' }}>
               <button
                 onClick={() => setAnnual(false)}
-                className="px-5 py-2 rounded-full text-sm font-semibold transition-all duration-300"
+                className="px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300"
                 style={{
                   background: !annual ? 'rgba(255,255,255,0.1)' : 'transparent',
                   color: !annual ? '#F0EFFF' : '#6A6878',
@@ -168,7 +168,7 @@ export default function PricingPage() {
               </button>
               <button
                 onClick={() => setAnnual(true)}
-                className="px-5 py-2 rounded-full text-sm font-semibold transition-all duration-300 flex items-center gap-2"
+                className="px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 flex items-center gap-1.5 sm:gap-2"
                 style={{
                   background: annual ? 'rgba(255,255,255,0.1)' : 'transparent',
                   color: annual ? '#F0EFFF' : '#6A6878',
@@ -213,14 +213,14 @@ export default function PricingPage() {
 
                     {/* Popular badge */}
                     {plan.popular && (
-                      <div className="absolute top-5 right-5">
+                      <div className="absolute top-4 right-4 sm:top-5 sm:right-5">
                         <span className="text-xs font-bold px-3 py-1 rounded-full text-white" style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', fontFamily: 'var(--font-figtree)' }}>
                           Most popular
                         </span>
                       </div>
                     )}
 
-                    <div className="p-8 flex flex-col flex-1">
+                    <div className="p-6 sm:p-8 flex flex-col flex-1">
                       {/* Plan label */}
                       <p className="type-label mb-2" style={{ color: plan.color === 'blue' ? '#8AAFF0' : isGrad ? '#8AAFF0' : '#F78880' }}>
                         {plan.tagline}

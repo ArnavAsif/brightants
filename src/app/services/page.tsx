@@ -164,11 +164,11 @@ export default function ServicesPage() {
                     </h2>
                   </div>
 
-                  <p style={{ color: '#A8A6B8', fontSize: '0.9375rem', lineHeight: 1.7 }} className="mb-5 pl-8">
+                  <p style={{ color: '#A8A6B8', fontSize: '0.9375rem', lineHeight: 1.7 }} className="mb-5 sm:pl-8">
                     {svc.description}
                   </p>
 
-                  <div className="flex flex-wrap gap-2 pl-8">
+                  <div className="flex flex-wrap gap-2 sm:pl-8">
                     {svc.tags.map(tag => (
                       <span
                         key={tag}

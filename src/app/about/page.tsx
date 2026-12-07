@@ -117,7 +117,7 @@ export default function AboutPage() {
         {/* Mission */}
         <section className="section" style={{ backgroundColor: '#201f23' }}>
           <div className="container-site">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
               {/* Left: big quote */}
               <div style={{ position: 'relative' }}>
                 <div
@@ -173,11 +173,11 @@ export default function AboutPage() {
               {stats.map((stat, i) => (
                 <div
                   key={stat.label}
-                  style={{
-                    padding: 'clamp(1.5rem, 3vw, 2.5rem) 0',
-                    borderRight: i < stats.length - 1 ? '1px solid rgba(255,255,255,0.07)' : 'none',
-                    textAlign: 'center',
-                  }}
+                  className={`py-6 px-3 sm:py-8 md:py-10 text-center border-white/[0.07] ${
+                    i % 2 === 0 ? 'border-r' : 'md:border-r'
+                  } ${i < 2 ? 'border-b md:border-b-0' : ''} ${
+                    i === stats.length - 1 ? 'md:border-r-0' : ''
+                  }`}
                 >
                   <div
                     className="font-heading font-bold"

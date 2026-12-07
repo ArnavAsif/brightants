@@ -65,7 +65,7 @@ export default function TrustedPartners() {
         </motion.div>
 
         {/* 3 rows × 4 columns grid (12 tools) */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           {tools.map((tool, i) => (
             <motion.div
               key={tool.name}
@@ -73,7 +73,7 @@ export default function TrustedPartners() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-30px' }}
               transition={{ delay: i * 0.06, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-              className="group relative rounded-2xl border flex flex-col items-center justify-center py-10 px-6 cursor-default transition-all duration-400 overflow-hidden"
+              className="group relative rounded-2xl border flex flex-col items-center justify-center py-7 px-4 sm:py-10 sm:px-6 cursor-default transition-all duration-400 overflow-hidden"
               style={{
                 background: '#201f23',
                 borderColor: 'rgba(255,255,255,0.07)',

@@ -17,7 +17,7 @@ export default function Services() {
     <section className="section bg-[#1a191c] relative overflow-hidden">
       <div className="absolute top-0 right-0 w-96 h-96 rounded-full pointer-events-none opacity-5" style={{ background: 'radial-gradient(circle, #1A56C8, transparent)' }} aria-hidden />
       <div className="container-site">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mb-10 md:mb-16">
           <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }} className="md:col-span-7">
             <span className="type-label mb-4 block">What we do</span>
             <h2 className="font-heading font-bold text-white" style={{ fontSize: 'clamp(2rem, 4.5vw, 4rem)', lineHeight: 1.0, letterSpacing: '-0.03em' }}>
@@ -32,7 +32,7 @@ export default function Services() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-white/[0.06] rounded-2xl overflow-hidden border border-white/[0.06]">
           {services.map((s, i) => (
-            <motion.div key={s.num} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ delay: i * 0.07, duration: 0.6 }} className="relative group bg-[#1a191c] p-8 hover:bg-[#201f23] transition-colors duration-300">
+            <motion.div key={s.num} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ delay: i * 0.07, duration: 0.6 }} className="relative group bg-[#1a191c] p-6 sm:p-8 hover:bg-[#201f23] transition-colors duration-300">
               <div className="absolute left-0 top-0 bottom-0 w-[3px] opacity-0 group-hover:opacity-100 transition-opacity duration-300" style={{ background: s.color === 'blue' ? 'linear-gradient(to bottom, #1A56C8, #4A7DE8)' : 'linear-gradient(to bottom, #E8231A, #F04840)' }} />
               <div className="text-xs font-bold mb-5 font-heading tracking-widest" style={{ background: s.color === 'blue' ? 'linear-gradient(135deg, #1A56C8, #4A7DE8)' : 'linear-gradient(135deg, #E8231A, #F04840)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>{s.num}</div>
               <h3 className="font-heading font-bold text-white mb-3 leading-tight" style={{ fontSize: '1.375rem', letterSpacing: '-0.02em' }}>{s.title}</h3>

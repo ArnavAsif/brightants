@@ -27,6 +27,11 @@ export default function Header() {
 
   useEffect(() => { setOpen(false) }, [pathname])
 
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : ''
+    return () => { document.body.style.overflow = '' }
+  }, [open])
+
   return (
     <>
       <header
@@ -36,20 +41,20 @@ export default function Header() {
             : 'bg-transparent py-5'
         }`}
       >
-        <div className="container-site flex items-center justify-between gap-8">
+        <div className="container-site flex items-center justify-between gap-4 lg:gap-8">
 
           {/* Logo */}
-          <Logo size="md" />
+          <Logo size="md" className="w-[144px] sm:w-[160px] lg:w-[192px] h-auto" />
 
           {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-0.5 lg:gap-1">
             {navLinks.map(({ href, label }) => {
               const active = pathname === href || pathname.startsWith(href + '/')
               return (
                 <Link
                   key={href}
                   href={href}
-                  className={`relative px-4 py-2 text-sm font-medium rounded-md transition-all duration-300 group ${
+                  className={`relative px-2.5 lg:px-4 py-2 text-sm font-medium rounded-md transition-all duration-300 group whitespace-nowrap ${
                     active ? 'text-white' : 'text-[#A8A6B8] hover:text-white'
                   }`}
                 >
@@ -69,10 +74,10 @@ export default function Header() {
           </nav>
 
           {/* CTA */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-3 flex-shrink-0">
             <Link
               href="/contact"
-              className="relative inline-flex items-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-md overflow-hidden group"
+              className="relative inline-flex items-center gap-2 text-sm font-semibold px-4 lg:px-5 py-2.5 rounded-md overflow-hidden group whitespace-nowrap"
               style={{ fontFamily: 'var(--font-figtree)' }}
             >
               {/* Gradient background */}

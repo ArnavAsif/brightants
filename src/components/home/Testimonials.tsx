@@ -28,7 +28,7 @@ export default function Testimonials() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
-          className="mb-16"
+          className="mb-10 md:mb-16"
         >
           <span className="type-label block mb-4">Client feedback</span>
           <h2 className="font-heading font-bold text-white" style={{ fontSize: 'clamp(2rem, 4.5vw, 4rem)', lineHeight: 1.0, letterSpacing: '-0.03em' }}>
@@ -40,7 +40,7 @@ export default function Testimonials() {
         </motion.div>
 
         {/* Split layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
 
           {/* ── Left: large bare quote, no card container ── */}
           <div className="lg:col-span-7">
@@ -72,7 +72,7 @@ export default function Testimonials() {
                 {/* Quote — large, no border, no bg */}
                 <p
                   className="font-heading font-semibold text-white leading-snug"
-                  style={{ fontSize: 'clamp(1.6rem, 3.2vw, 2.5rem)', letterSpacing: '-0.025em', lineHeight: 1.3 }}
+                  style={{ fontSize: 'clamp(1.35rem, 3.2vw, 2.5rem)', letterSpacing: '-0.025em', lineHeight: 1.3 }}
                 >
                   {t.quote}
                 </p>

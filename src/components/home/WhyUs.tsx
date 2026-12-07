@@ -18,7 +18,7 @@ export default function WhyUs() {
       <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full pointer-events-none opacity-[0.07]" style={{ background: 'radial-gradient(circle, #E8231A, transparent)' }} aria-hidden />
 
       <div className="container-site">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
 
           {/* Left sticky col */}
           <div className="lg:col-span-4 lg:sticky lg:top-28">
@@ -53,7 +53,7 @@ export default function WhyUs() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-30px' }}
                 transition={{ delay: i * 0.08, duration: 0.6 }}
-                className="bg-[#201f23] p-7 group hover:bg-[#252329] transition-colors duration-300"
+                className="bg-[#201f23] p-5 sm:p-7 group hover:bg-[#252329] transition-colors duration-300"
               >
                 <div className="flex items-start gap-4">
                   <span className="text-xs font-bold font-heading tracking-widest flex-shrink-0 mt-1" style={{ background: i % 2 === 0 ? 'linear-gradient(135deg,#1A56C8,#4A7DE8)' : 'linear-gradient(135deg,#E8231A,#F04840)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>

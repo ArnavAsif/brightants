@@ -59,6 +59,7 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
 body {
@@ -67,7 +68,7 @@ body {
   font-family: var(--font-roboto), system-ui, sans-serif;
   font-size: 1rem;
   line-height: 1.65;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::selection {
@@ -200,15 +201,15 @@ body::before {
 .link-line:hover::after { width: 100%; }
 
 /* ─── Section spacing ─────────────────────────────────────── */
-.section    { padding-block: clamp(5rem, 10vw, 9rem); }
-.section-sm { padding-block: clamp(3rem, 6vw, 5rem); }
+.section    { padding-block: clamp(3.5rem, 9vw, 9rem); }
+.section-sm { padding-block: clamp(2.5rem, 6vw, 5rem); }
 
 /* ─── Container ───────────────────────────────────────────── */
 .container-site {
   width: 100%;
   max-width: 1440px;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 5vw, 4rem);
+  padding-inline: clamp(1rem, 4.5vw, 4rem);
 }
 
 /* ─── Clip / reveal ───────────────────────────────────────── */

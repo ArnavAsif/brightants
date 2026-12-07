@@ -134,9 +134,8 @@ export default function HomepageCTA() {
 
                 {/* Large watermark number */}
                 <div
-                  className="absolute top-4 right-5 font-heading font-black select-none pointer-events-none transition-all duration-500"
+                  className="absolute top-3 right-4 sm:top-4 sm:right-5 font-heading font-black select-none pointer-events-none transition-all duration-500 text-[3.5rem] sm:text-[5rem]"
                   style={{
-                    fontSize: '5rem',
                     lineHeight: 1,
                     letterSpacing: '-0.06em',
                     background: grad,
@@ -149,7 +148,7 @@ export default function HomepageCTA() {
                   {p.id}
                 </div>
 
-                <div className="p-7">
+                <div className="p-5 sm:p-7">
                   {/* Icon + title */}
                   <div className="flex items-start gap-4 mb-4">
                     <div
@@ -220,10 +219,10 @@ export default function HomepageCTA() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.3 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-5"
+          className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-5"
         >
-          <CTAButton href="/contact" size="lg">Start your first project →</CTAButton>
-          <CTAButton href="/work" size="lg" variant="secondary">See our work first</CTAButton>
+          <CTAButton href="/contact" size="lg" className="w-full sm:w-auto">Start your first project →</CTAButton>
+          <CTAButton href="/work" size="lg" variant="secondary" className="w-full sm:w-auto">See our work first</CTAButton>
         </motion.div>
       </div>
     </section>

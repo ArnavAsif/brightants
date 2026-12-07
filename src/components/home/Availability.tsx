@@ -98,7 +98,7 @@ function QuickContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <Label>Name *</Label>
           <input type="text" value={form.name} onChange={set('name')} placeholder="Your name" required style={inputBase}
@@ -155,7 +155,7 @@ export default function Availability() {
       <div className="absolute bottom-0 right-0 w-72 h-72 rounded-full pointer-events-none opacity-[0.07]" style={{ background: 'radial-gradient(circle, #E8231A, transparent)' }} aria-hidden />
 
       <div className="container-site">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
 
           {/* ── Left: headline + feature badges ── */}
           <motion.div
@@ -202,7 +202,7 @@ export default function Availability() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: 0.15 + i * 0.08, duration: 0.6 }}
-                    className="group rounded-2xl p-5 border transition-all duration-300 cursor-default"
+                    className="group rounded-2xl p-4 sm:p-5 border transition-all duration-300 cursor-default"
                     style={{ background: dimBg, borderColor: border }}
                     whileHover={{ scale: 1.03, y: -2 } as any}
                   >
@@ -231,7 +231,7 @@ export default function Availability() {
             transition={{ delay: 0.15, duration: 0.8 }}
             className="lg:col-span-5 lg:col-start-8"
           >
-            <div className="rounded-2xl p-7 border" style={{ background: '#201f23', borderColor: 'rgba(255,255,255,0.07)' }}>
+            <div className="rounded-2xl p-5 sm:p-7 border" style={{ background: '#201f23', borderColor: 'rgba(255,255,255,0.07)' }}>
               <div className="h-[2px] rounded-full mb-5" style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)' }} />
               <h3 className="font-heading font-bold text-white text-lg mb-1" style={{ letterSpacing: '-0.02em' }}>
                 Tell us about your project
