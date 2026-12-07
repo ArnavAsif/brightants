@@ -29,38 +29,9 @@ cd brightants
 npm install
 ```
 
-### 3. Set up environment variables
+### 3. Configure local environment
 
-Create `.env.local` (or copy from `.env.example` if present locally):
-
-```env
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL="https://your-project-ref.supabase.co"
-NEXT_PUBLIC_SUPABASE_ANON_KEY="your-supabase-anon-key"
-SUPABASE_SERVICE_ROLE_KEY="your-supabase-service-role-key"
-
-# NextAuth — generate a secret with: openssl rand -base64 32
-NEXTAUTH_SECRET="generate-a-secure-random-string-here"
-NEXTAUTH_URL="http://localhost:3000"
-
-# Admin Credentials (used during seeding)
-ADMIN_EMAIL="admin@brightants.com"
-ADMIN_PASSWORD="ChangeMe123!"
-
-# Email (SMTP — optional; inquiries still save to Supabase without this)
-SMTP_HOST="smtp.gmail.com"
-SMTP_PORT="587"
-SMTP_SECURE="false"
-SMTP_USER="your@gmail.com"
-SMTP_PASS="your-app-password"
-SMTP_FROM="BrightAnts <hello@brightants.com>"
-ADMIN_EMAIL_NOTIFY="hello@brightants.com"
-
-# Site URL (for metadata & production)
-NEXT_PUBLIC_SITE_URL="https://brightants.com"
-```
-
-> **Note:** All `.env*` files (including `.env.local` and `.env.example`) are ignored by Git.
+Ensure your local environment file is configured before running the app (all `.env*` files are ignored by Git).
 
 ### 4. Set up the Supabase database
 
@@ -85,10 +56,7 @@ npm run dev
 
 ## Admin Login
 
-After running `npm run db:seed`, sign in at `/admin/login` using:
-
-- **Email:** `ADMIN_EMAIL` from `.env.local` (defaults to `admin@brightants.com`)
-- **Password:** `ADMIN_PASSWORD` from `.env.local` (defaults to `ChangeMe123!`)
+After running `npm run db:seed`, sign in at `/admin/login` with your configured admin credentials.
 
 ---
 
@@ -212,7 +180,7 @@ Email delivery is optional — contact form submissions are always saved to Supa
 For Gmail SMTP:
 1. Enable 2-Step Verification on your Google account.
 2. Generate an App Password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
-3. Set `SMTP_USER` and `SMTP_PASS` in `.env.local`.
+3. Add your SMTP credentials to your local environment configuration.
 
 For production, consider a transactional provider such as Resend, SendGrid, or Mailgun.
 
@@ -223,7 +191,7 @@ For production, consider a transactional provider such as Resend, SendGrid, or M
 ### Vercel (Recommended)
 
 1. Push your repository to GitHub/GitLab/Bitbucket and import it in Vercel.
-2. Add all required environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_SITE_URL`, and optional SMTP vars) in the Vercel dashboard.
+2. Add your required environment variables in the Vercel dashboard.
 3. Deploy — `npm run build` runs automatically.
 
 ### VPS / Node.js
