@@ -1,9 +1,73 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useInView } from 'framer-motion'
 
 const AUTO_ADVANCE_MS = 5000
+
+function BorderProgress({
+  color,
+  gradEnd,
+  durationMs,
+}: {
+  color: string
+  gradEnd: string
+  durationMs: number
+}) {
+  const svgRef = useRef<SVGSVGElement>(null)
+  const gradId = useId()
+  const [size, setSize] = useState({ w: 0, h: 0 })
+
+  useLayoutEffect(() => {
+    const el = svgRef.current
+    if (!el) return
+
+    const update = () => {
+      const rect = el.getBoundingClientRect()
+      const w = Math.round(rect.width)
+      const h = Math.round(rect.height)
+      setSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }))
+    }
+
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <svg
+      ref={svgRef}
+      className="pointer-events-none absolute inset-0 w-full h-full"
+      viewBox={size.w > 0 && size.h > 0 ? `0 0 ${size.w} ${size.h}` : undefined}
+      fill="none"
+      aria-hidden
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor={color} />
+          <stop offset="100%" stopColor={gradEnd} />
+        </linearGradient>
+      </defs>
+      {size.w > 2 && size.h > 2 && (
+        <motion.rect
+          x={1}
+          y={1}
+          width={size.w - 2}
+          height={size.h - 2}
+          rx={15}
+          ry={15}
+          stroke={`url(#${gradId})`}
+          strokeWidth={2}
+          strokeLinecap="round"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: durationMs / 1000, ease: 'linear' }}
+        />
+      )}
+    </svg>
+  )
+}
 
 const testimonials = [
   { quote: "BrightAnts has been our secret weapon for two years. Every brief lands exactly right, every time — and faster than I thought possible.", author: 'Sarah Chen', role: 'Creative Director, Momentum Agency', initials: 'SC', color: '#1A56C8', gradEnd: '#4A7DE8' },
@@ -128,28 +192,22 @@ export default function Testimonials() {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                  className="w-full text-left rounded-2xl border transition-all duration-400 overflow-hidden group relative"
+                  className="w-full text-left rounded-2xl transition-colors duration-300 overflow-hidden group relative"
                   style={{
-                    background: isActive
-                      ? `linear-gradient(#252329, #252329) padding-box, linear-gradient(135deg, ${item.color}, ${item.gradEnd}) border-box`
-                      : '#252329',
-                    border: isActive
-                      ? '1px solid transparent'
-                      : '1px solid rgba(255,255,255,0.07)',
+                    background: '#252329',
+                    boxShadow: isActive
+                      ? `inset 0 0 0 1px ${item.color}38`
+                      : 'inset 0 0 0 1px rgba(255,255,255,0.07)',
                     padding: isActive ? '1.25rem 1.375rem' : '1rem 1.375rem',
                   }}
                 >
-                  {/* Gradient top accent / auto-advance progress — active only */}
+                  {/* Full-perimeter border progress — starts from top and wraps all around */}
                   {isActive && isInView && (
-                    <motion.div
+                    <BorderProgress
                       key={`progress-${active}`}
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: AUTO_ADVANCE_MS / 1000, ease: 'linear' }}
-                      className="absolute top-0 left-0 right-0 h-[2px] rounded-t-2xl origin-left"
-                      style={{
-                        background: `linear-gradient(90deg, ${item.color}, ${item.gradEnd})`,
-                      }}
+                      color={item.color}
+                      gradEnd={item.gradEnd}
+                      durationMs={AUTO_ADVANCE_MS}
                     />
                   )}
 
