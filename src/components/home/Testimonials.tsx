@@ -1,7 +1,9 @@
 'use client'
 
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { motion, AnimatePresence, useInView } from 'framer-motion'
+
+const AUTO_ADVANCE_MS = 5000
 
 const testimonials = [
   { quote: "BrightAnts has been our secret weapon for two years. Every brief lands exactly right, every time — and faster than I thought possible.", author: 'Sarah Chen', role: 'Creative Director, Momentum Agency', initials: 'SC', color: '#1A56C8', gradEnd: '#4A7DE8' },
@@ -11,11 +13,23 @@ const testimonials = [
 ]
 
 export default function Testimonials() {
+  const sectionRef = useRef<HTMLElement>(null)
+  const isInView = useInView(sectionRef, { amount: 0.25 })
   const [active, setActive] = useState(0)
   const t = testimonials[active]
 
+  useEffect(() => {
+    if (!isInView) return
+
+    const timer = window.setTimeout(() => {
+      setActive((prev) => (prev + 1) % testimonials.length)
+    }, AUTO_ADVANCE_MS)
+
+    return () => window.clearTimeout(timer)
+  }, [active, isInView])
+
   return (
-    <section className="section bg-[#201f23] relative overflow-hidden">
+    <section ref={sectionRef} className="section bg-[#201f23] relative overflow-hidden">
       {/* Decorative orbs */}
       <div className="absolute top-0 right-0 w-96 h-96 rounded-full pointer-events-none opacity-[0.06]" style={{ background: 'radial-gradient(circle, #1A56C8, transparent)' }} aria-hidden />
       <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full pointer-events-none opacity-[0.06]" style={{ background: 'radial-gradient(circle, #E8231A, transparent)' }} aria-hidden />
@@ -107,6 +121,7 @@ export default function Testimonials() {
               const isActive = i === active
               return (
                 <motion.button
+                  type="button"
                   key={i}
                   onClick={() => setActive(i)}
                   initial={{ opacity: 0, x: 20 }}
@@ -124,14 +139,19 @@ export default function Testimonials() {
                     padding: isActive ? '1.25rem 1.375rem' : '1rem 1.375rem',
                   }}
                 >
-                  {/* Gradient top accent — active only */}
-                  <div
-                    className="absolute top-0 left-0 right-0 h-[2px] rounded-t-2xl transition-opacity duration-300"
-                    style={{
-                      background: `linear-gradient(90deg, ${item.color}, ${item.gradEnd})`,
-                      opacity: isActive ? 1 : 0,
-                    }}
-                  />
+                  {/* Gradient top accent / auto-advance progress — active only */}
+                  {isActive && isInView && (
+                    <motion.div
+                      key={`progress-${active}`}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: AUTO_ADVANCE_MS / 1000, ease: 'linear' }}
+                      className="absolute top-0 left-0 right-0 h-[2px] rounded-t-2xl origin-left"
+                      style={{
+                        background: `linear-gradient(90deg, ${item.color}, ${item.gradEnd})`,
+                      }}
+                    />
+                  )}
 
                   <div className="flex items-center gap-3">
                     {/* Avatar */}
