@@ -36,8 +36,8 @@ const EDITABLE_PAGES = [
     href: '/admin/pages/about',
     liveHref: '/about',
     description:
-      'Hero copy, founder story paragraphs, 4 core values, and "What We\'re Not" positioning statements.',
-    sections: 4,
+      'Hero copy, Mission quote & story, 4 Stats, up to 4 Team cards (with photos), 4 Core Values, and CTA.',
+    sections: 6,
   },
   {
     key: 'contact',

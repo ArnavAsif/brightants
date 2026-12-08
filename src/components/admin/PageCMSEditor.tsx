@@ -9,6 +9,7 @@ import {
   AdminLinkButton,
   AdminPageHeader,
   AlertBanner,
+  ImageUploadField,
   StatusBadge,
   adminInputClass,
   adminLabelClass,
@@ -18,11 +19,14 @@ export interface CmsFieldDef {
   /** Storage key in "section.key" format */
   key: string
   label: string
+  type?: 'text' | 'textarea' | 'image' | 'select'
   multiline?: boolean
   rows?: number
   placeholder?: string
   hint?: string
   defaultValue?: string
+  options?: Array<{ label: string; value: string }>
+  colSpan?: 1 | 2 | 3
 }
 
 export interface CmsGroupDef {
@@ -244,40 +248,75 @@ export default function PageCMSEditor({
 
                   const content = (
                     <div className={gridCls}>
-                      {grp.fields.map((field) => (
-                        <div key={field.key}>
-                          <label
-                            htmlFor={`cms-${field.key}`}
-                            className={adminLabelClass}
-                          >
-                            {field.label}
-                          </label>
-                          {field.hint && (
-                            <p className="text-[11px] text-[#8E8C9E] mb-1.5">
-                              {field.hint}
-                            </p>
-                          )}
-                          {field.multiline ? (
-                            <textarea
-                              id={`cms-${field.key}`}
-                              rows={field.rows ?? 3}
-                              value={form[field.key] ?? ''}
-                              onChange={(e) => updateField(field.key, e.target.value)}
-                              placeholder={field.placeholder}
-                              className={cn(adminInputClass, 'resize-y')}
-                            />
-                          ) : (
-                            <input
-                              id={`cms-${field.key}`}
-                              type="text"
-                              value={form[field.key] ?? ''}
-                              onChange={(e) => updateField(field.key, e.target.value)}
-                              placeholder={field.placeholder}
-                              className={adminInputClass}
-                            />
-                          )}
-                        </div>
-                      ))}
+                      {grp.fields.map((field) => {
+                        const spanCls =
+                          field.colSpan === 3
+                            ? 'sm:col-span-3'
+                            : field.colSpan === 2
+                              ? 'sm:col-span-2'
+                              : ''
+
+                        if (field.type === 'image') {
+                          return (
+                            <div key={field.key} className={spanCls}>
+                              <ImageUploadField
+                                label={field.label}
+                                value={form[field.key] ?? ''}
+                                onChange={(url) => updateField(field.key, url)}
+                                hint={field.hint}
+                              />
+                            </div>
+                          )
+                        }
+
+                        return (
+                          <div key={field.key} className={spanCls}>
+                            <label
+                              htmlFor={`cms-${field.key}`}
+                              className={adminLabelClass}
+                            >
+                              {field.label}
+                            </label>
+                            {field.hint && (
+                              <p className="text-[11px] text-[#8E8C9E] mb-1.5">
+                                {field.hint}
+                              </p>
+                            )}
+                            {field.type === 'select' ? (
+                              <select
+                                id={`cms-${field.key}`}
+                                value={form[field.key] ?? ''}
+                                onChange={(e) => updateField(field.key, e.target.value)}
+                                className={adminInputClass}
+                              >
+                                {(field.options ?? []).map((opt) => (
+                                  <option key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : field.type === 'textarea' || field.multiline ? (
+                              <textarea
+                                id={`cms-${field.key}`}
+                                rows={field.rows ?? 3}
+                                value={form[field.key] ?? ''}
+                                onChange={(e) => updateField(field.key, e.target.value)}
+                                placeholder={field.placeholder}
+                                className={cn(adminInputClass, 'resize-y')}
+                              />
+                            ) : (
+                              <input
+                                id={`cms-${field.key}`}
+                                type="text"
+                                value={form[field.key] ?? ''}
+                                onChange={(e) => updateField(field.key, e.target.value)}
+                                placeholder={field.placeholder}
+                                className={adminInputClass}
+                              />
+                            )}
+                          </div>
+                        )
+                      })}
                     </div>
                   )
 

@@ -1,177 +1,279 @@
 import type { Metadata } from 'next'
 import { getPageContents } from '@/lib/db'
-import PageCMSEditor, { type CmsSectionDef } from '@/components/admin/PageCMSEditor'
+import {
+  ABOUT_ACCENT_BLUE,
+  ABOUT_ACCENT_RED,
+  ABOUT_DEFAULTS,
+} from '@/lib/about-content'
+import PageCMSEditor, {
+  type CmsGroupDef,
+  type CmsSectionDef,
+} from '@/components/admin/PageCMSEditor'
 
 export const metadata: Metadata = { title: 'About Page Content' }
 export const dynamic = 'force-dynamic'
+
+const ACCENT_OPTIONS = [
+  { label: 'Brand Blue (#1A56C8)', value: ABOUT_ACCENT_BLUE },
+  { label: 'Brand Red (#E8231A)', value: ABOUT_ACCENT_RED },
+]
+
+function buildTeamMemberGroup(index: 1 | 2 | 3 | 4): CmsGroupDef {
+  const isOptional = index === 4
+  return {
+    title: isOptional
+      ? 'Team Member 4 (Optional — leave Name empty to show 3 cards)'
+      : `Team Member ${index}`,
+    columns: 2,
+    fields: [
+      {
+        key: `team.member${index}_name`,
+        label: 'Name',
+        placeholder: isOptional ? 'Leave empty to hide 4th card' : 'e.g. Alex M.',
+        defaultValue: ABOUT_DEFAULTS[`team.member${index}_name`],
+      },
+      {
+        key: `team.member${index}_role`,
+        label: 'Role / Title',
+        placeholder: 'e.g. Lead Designer',
+        defaultValue: ABOUT_DEFAULTS[`team.member${index}_role`],
+      },
+      {
+        key: `team.member${index}_photo`,
+        label: 'Profile Photo',
+        type: 'image',
+        colSpan: 2,
+        hint: 'Upload JPG, PNG, WebP, or GIF (optimized to WebP) or paste an image URL. Recommended 4:3 portrait/headshot.',
+        defaultValue: ABOUT_DEFAULTS[`team.member${index}_photo`],
+      },
+      {
+        key: `team.member${index}_linkedin`,
+        label: 'LinkedIn URL',
+        placeholder: 'https://linkedin.com/in/... (optional)',
+        defaultValue: ABOUT_DEFAULTS[`team.member${index}_linkedin`],
+      },
+      {
+        key: `team.member${index}_accent`,
+        label: 'Card Accent Color',
+        type: 'select',
+        options: ACCENT_OPTIONS,
+        defaultValue: ABOUT_DEFAULTS[`team.member${index}_accent`],
+      },
+      {
+        key: `team.member${index}_bio`,
+        label: 'Short Bio',
+        type: 'textarea',
+        rows: 3,
+        colSpan: 2,
+        placeholder: 'Brief summary of experience and specialties...',
+        defaultValue: ABOUT_DEFAULTS[`team.member${index}_bio`],
+      },
+    ],
+  }
+}
 
 const ABOUT_SECTIONS: CmsSectionDef[] = [
   {
     id: 'hero',
     title: 'Page Hero',
-    description: 'Opening headline and introduction on the About page.',
+    description: 'Top eyebrow label, two-line gradient headline, and intro paragraph on /about.',
     groups: [
       {
+        columns: 2,
         fields: [
           {
-            key: 'content.hero_headline',
-            label: 'Headline',
-            defaultValue: 'The team behind the team.',
+            key: 'hero.label',
+            label: 'Eyebrow Label',
+            defaultValue: ABOUT_DEFAULTS['hero.label'],
           },
           {
-            key: 'content.hero_subline',
-            label: 'Subline',
-            multiline: true,
+            key: 'hero.headline_line1',
+            label: 'Headline (Line 1 — White)',
+            defaultValue: ABOUT_DEFAULTS['hero.headline_line1'],
+          },
+          {
+            key: 'hero.headline_line2',
+            label: 'Headline (Line 2 — Brand Gradient)',
+            colSpan: 2,
+            defaultValue: ABOUT_DEFAULTS['hero.headline_line2'],
+          },
+          {
+            key: 'hero.subline',
+            label: 'Introduction Paragraph',
+            type: 'textarea',
             rows: 3,
-            defaultValue:
-              'BrightAnts was built for one reason: agencies and companies needed a design and development partner they could actually trust with their client work.',
+            colSpan: 2,
+            defaultValue: ABOUT_DEFAULTS['hero.subline'],
           },
         ],
       },
     ],
   },
   {
-    id: 'story',
-    title: 'Our Story',
-    description: 'Three narrative paragraphs explaining why BrightAnts exists.',
+    id: 'mission',
+    title: 'Mission & Story',
+    description: 'Pull-quote on the left and up to three story paragraphs on the right.',
     groups: [
       {
         fields: [
           {
-            key: 'content.story_para1',
-            label: 'Paragraph 1',
-            multiline: true,
-            rows: 3,
-            defaultValue:
-              'BrightAnts started when its founders kept seeing the same problem: great agencies turning down work because they were at capacity.',
+            key: 'mission.quote',
+            label: 'Feature Pull-Quote',
+            type: 'textarea',
+            rows: 2,
+            hint: 'Quotation marks are added automatically on the page.',
+            defaultValue: ABOUT_DEFAULTS['mission.quote'],
           },
           {
-            key: 'content.story_para2',
-            label: 'Paragraph 2',
-            multiline: true,
+            key: 'mission.para1',
+            label: 'Story Paragraph 1',
+            type: 'textarea',
             rows: 3,
-            defaultValue:
-              "The solution wasn't more freelancers. What agencies needed was a partner — a team that behaved like an extension of their own studio.",
+            defaultValue: ABOUT_DEFAULTS['mission.para1'],
           },
           {
-            key: 'content.story_para3',
-            label: 'Paragraph 3',
-            multiline: true,
+            key: 'mission.para2',
+            label: 'Story Paragraph 2',
+            type: 'textarea',
             rows: 3,
-            defaultValue:
-              "That's BrightAnts. We're a small team of expert designers and developers who've spent years inside agencies and startups.",
+            defaultValue: ABOUT_DEFAULTS['mission.para2'],
+          },
+          {
+            key: 'mission.para3',
+            label: 'Story Paragraph 3',
+            type: 'textarea',
+            rows: 3,
+            defaultValue: ABOUT_DEFAULTS['mission.para3'],
           },
         ],
       },
+    ],
+  },
+  {
+    id: 'stats',
+    title: 'Stats Bar',
+    description: 'Four key metric highlights shown below the Mission section.',
+    groups: [
+      {
+        title: 'Stat 1 (Blue)',
+        columns: 2,
+        fields: [
+          { key: 'stats.stat1_value', label: 'Value', defaultValue: ABOUT_DEFAULTS['stats.stat1_value'] },
+          { key: 'stats.stat1_label', label: 'Label', defaultValue: ABOUT_DEFAULTS['stats.stat1_label'] },
+        ],
+      },
+      {
+        title: 'Stat 2 (Red)',
+        columns: 2,
+        fields: [
+          { key: 'stats.stat2_value', label: 'Value', defaultValue: ABOUT_DEFAULTS['stats.stat2_value'] },
+          { key: 'stats.stat2_label', label: 'Label', defaultValue: ABOUT_DEFAULTS['stats.stat2_label'] },
+        ],
+      },
+      {
+        title: 'Stat 3 (Blue)',
+        columns: 2,
+        fields: [
+          { key: 'stats.stat3_value', label: 'Value', defaultValue: ABOUT_DEFAULTS['stats.stat3_value'] },
+          { key: 'stats.stat3_label', label: 'Label', defaultValue: ABOUT_DEFAULTS['stats.stat3_label'] },
+        ],
+      },
+      {
+        title: 'Stat 4 (Red)',
+        columns: 2,
+        fields: [
+          { key: 'stats.stat4_value', label: 'Value', defaultValue: ABOUT_DEFAULTS['stats.stat4_value'] },
+          { key: 'stats.stat4_label', label: 'Label', defaultValue: ABOUT_DEFAULTS['stats.stat4_label'] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'team',
+    title: 'The Team',
+    description: 'Manage section heading and up to 4 team member cards with photos, roles, bios, and LinkedIn links. Leave any member Name empty to hide that card.',
+    groups: [
+      {
+        title: 'Section Heading',
+        columns: 2,
+        fields: [
+          { key: 'team.label', label: 'Eyebrow Label', defaultValue: ABOUT_DEFAULTS['team.label'] },
+          { key: 'team.heading', label: 'Section Heading', defaultValue: ABOUT_DEFAULTS['team.heading'] },
+        ],
+      },
+      buildTeamMemberGroup(1),
+      buildTeamMemberGroup(2),
+      buildTeamMemberGroup(3),
+      buildTeamMemberGroup(4),
     ],
   },
   {
     id: 'values',
     title: 'Core Values',
-    description: 'Four operating principles that define how BrightAnts works.',
+    description: 'Section heading and four operating principle cards ("What we stand for").',
     groups: [
       {
-        title: 'Value 1',
+        title: 'Section Heading',
+        columns: 2,
         fields: [
-          { key: 'content.value1_title', label: 'Title', defaultValue: 'Quality without compromise' },
-          {
-            key: 'content.value1_body',
-            label: 'Body',
-            multiline: true,
-            rows: 2,
-            defaultValue:
-              "We don't do good enough. Every piece of work we deliver is something we'd be proud to put our name on.",
-          },
+          { key: 'values.label', label: 'Eyebrow Label', defaultValue: ABOUT_DEFAULTS['values.label'] },
+          { key: 'values.heading', label: 'Section Heading', defaultValue: ABOUT_DEFAULTS['values.heading'] },
         ],
       },
       {
-        title: 'Value 2',
+        title: 'Value 01',
         fields: [
-          { key: 'content.value2_title', label: 'Title', defaultValue: 'Radical transparency' },
-          {
-            key: 'content.value2_body',
-            label: 'Body',
-            multiline: true,
-            rows: 2,
-            defaultValue:
-              "If a brief is unclear, we say so. If a timeline is unrealistic, we'll flag it. We treat clients as partners, not transactions.",
-          },
+          { key: 'values.value1_title', label: 'Title', defaultValue: ABOUT_DEFAULTS['values.value1_title'] },
+          { key: 'values.value1_body', label: 'Description', type: 'textarea', rows: 2, defaultValue: ABOUT_DEFAULTS['values.value1_body'] },
         ],
       },
       {
-        title: 'Value 3',
+        title: 'Value 02',
         fields: [
-          { key: 'content.value3_title', label: 'Title', defaultValue: 'Speed as a feature' },
-          {
-            key: 'content.value3_body',
-            label: 'Body',
-            multiline: true,
-            rows: 2,
-            defaultValue:
-              'Fast turnaround isn\'t a sales promise — it\'s a structural decision. We built our team and processes specifically so that "24 hours" is normal.',
-          },
+          { key: 'values.value2_title', label: 'Title', defaultValue: ABOUT_DEFAULTS['values.value2_title'] },
+          { key: 'values.value2_body', label: 'Description', type: 'textarea', rows: 2, defaultValue: ABOUT_DEFAULTS['values.value2_body'] },
         ],
       },
       {
-        title: 'Value 4',
+        title: 'Value 03',
         fields: [
-          { key: 'content.value4_title', label: 'Title', defaultValue: 'Invisible by design' },
-          {
-            key: 'content.value4_body',
-            label: 'Body',
-            multiline: true,
-            rows: 2,
-            defaultValue:
-              'The best overflow partner is one nobody knows about. We integrate seamlessly, adopt your process, and let your agency get all the credit.',
-          },
+          { key: 'values.value3_title', label: 'Title', defaultValue: ABOUT_DEFAULTS['values.value3_title'] },
+          { key: 'values.value3_body', label: 'Description', type: 'textarea', rows: 2, defaultValue: ABOUT_DEFAULTS['values.value3_body'] },
+        ],
+      },
+      {
+        title: 'Value 04',
+        fields: [
+          { key: 'values.value4_title', label: 'Title', defaultValue: ABOUT_DEFAULTS['values.value4_title'] },
+          { key: 'values.value4_body', label: 'Description', type: 'textarea', rows: 2, defaultValue: ABOUT_DEFAULTS['values.value4_body'] },
         ],
       },
     ],
   },
   {
-    id: 'notat',
-    title: "What We're Not",
-    description: 'Clear positioning contrasts setting expectations with prospective partners.',
+    id: 'cta',
+    title: 'Bottom CTA',
+    description: 'Closing call-to-action banner at the bottom of the About page.',
     groups: [
       {
-        title: 'Item 1',
+        columns: 2,
         fields: [
-          { key: 'content.notat1_title', label: 'Title', defaultValue: 'A cheap outsourcing firm' },
           {
-            key: 'content.notat1_body',
-            label: 'Body',
-            multiline: true,
-            rows: 2,
-            defaultValue:
-              "We're not competing on price. We compete on quality, speed, and trust. Our rates are fair — not rock bottom.",
+            key: 'cta.heading',
+            label: 'CTA Heading',
+            colSpan: 2,
+            defaultValue: ABOUT_DEFAULTS['cta.heading'],
           },
-        ],
-      },
-      {
-        title: 'Item 2',
-        fields: [
-          { key: 'content.notat2_title', label: 'Title', defaultValue: 'A generalist marketplace' },
           {
-            key: 'content.notat2_body',
-            label: 'Body',
-            multiline: true,
-            rows: 2,
-            defaultValue:
-              "We don't take on everything. We specialise in design and development for agencies, and we're genuinely excellent at it.",
+            key: 'cta.button_text',
+            label: 'Button Text',
+            defaultValue: ABOUT_DEFAULTS['cta.button_text'],
           },
-        ],
-      },
-      {
-        title: 'Item 3',
-        fields: [
-          { key: 'content.notat3_title', label: 'Title', defaultValue: 'A short-term vendor' },
           {
-            key: 'content.notat3_body',
-            label: 'Body',
-            multiline: true,
-            rows: 2,
-            defaultValue:
-              'We build long-term partnerships. The agencies that work best with us treat us like a studio extension, and we show up accordingly.',
+            key: 'cta.button_href',
+            label: 'Button Link',
+            placeholder: '/contact',
+            defaultValue: ABOUT_DEFAULTS['cta.button_href'],
           },
         ],
       },
@@ -190,7 +292,7 @@ export default async function AdminAboutPageCMS() {
     <PageCMSEditor
       pageKey="about"
       title="About Page Content"
-      description="Edit the story, values, and positioning copy for the About page."
+      description="Edit Hero, Mission & Story, Stats, Team member cards (with photos), Core Values, and CTA for the About page."
       liveHref="/about"
       sections={ABOUT_SECTIONS}
       initialData={data}

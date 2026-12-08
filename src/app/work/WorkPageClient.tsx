@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
-import { WorkAbstract, PortfolioThumb } from '@/components/shared/AbstractArt'
+import { PortfolioThumb } from '@/components/shared/AbstractArt'
 import CTAButton from '@/components/shared/CTAButton'
 
 const THUMB_COLORS: Record<number, string[]> = {
@@ -81,8 +81,15 @@ export default function WorkPageClient({ items }: Props) {
               transition={{ delay: 0.2, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-5 hidden lg:block"
             >
-              <div className="aspect-[3/2] w-full">
-                <WorkAbstract />
+              <div className="aspect-[16/9] w-full flex items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/work-hero.svg"
+                  alt="BrightAnts web design and development showcase illustration"
+                  width={1600}
+                  height={900}
+                  className="w-full h-full object-contain select-none"
+                />
               </div>
             </motion.div>
           </div>
