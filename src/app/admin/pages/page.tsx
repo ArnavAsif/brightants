@@ -27,8 +27,8 @@ const EDITABLE_PAGES = [
     href: '/admin/pages/services',
     liveHref: '/services',
     description:
-      'Services page hero copy plus names, descriptions, and deliverables for all 8 service disciplines.',
-    sections: 9,
+      'Hero copy, up to 8 Service cards (with descriptions, tags & accents), 3-step Process, and CTA.',
+    sections: 4,
   },
   {
     key: 'about',

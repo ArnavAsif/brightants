@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs'
 import { existsSync, readFileSync } from 'fs'
 import { resolve } from 'path'
 import { ABOUT_SEED_ROWS } from '../src/lib/about-content'
+import { SERVICES_SEED_ROWS } from '../src/lib/services-content'
 
 // Load .env / .env.local if running via tsx outside Next.js
 for (const envFile of ['.env.local', '.env']) {
@@ -265,6 +266,7 @@ async function main() {
     { page: 'home', section: 'availability', key: 'pull_quote', value: 'We needed 3 test designs overnight. BrightAnts delivered all three by 9am.' },
     { page: 'home', section: 'availability', key: 'pull_quote_attr', value: '— Head of CRO, UK E-commerce Agency' },
     ...ABOUT_SEED_ROWS,
+    ...SERVICES_SEED_ROWS,
   ]
 
   const { error: contentErr } = await supabase
