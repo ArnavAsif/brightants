@@ -185,6 +185,50 @@
   }
 }
 
+/* ─── Page route transition ───────────────────────────────── */
+@keyframes page-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes page-fade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.page-transition-shell > main {
+  animation: page-enter 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: opacity 180ms ease-out;
+}
+
+.page-transition-shell > footer {
+  animation: page-fade 0.4s ease-out both;
+  transition: opacity 180ms ease-out;
+}
+
+.page-transition-shell[data-navigating="true"] > main,
+.page-transition-shell[data-navigating="true"] > footer {
+  opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition-shell > main,
+  .page-transition-shell > footer {
+    animation: none;
+    transition: none;
+  }
+}
+
 /* ─── Component Styles ────────────────────────────────────── */
 @layer components {
   /* Typography (solid even-px scale, zero decimals) */

@@ -1,5 +1,6 @@
 ﻿import type { Metadata } from 'next'
 import { Figtree, Roboto } from 'next/font/google'
+import PageTransition from '@/components/shared/PageTransition'
 import './globals.css'
 
 const figtree = Figtree({
@@ -72,7 +73,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${figtree.variable} ${roboto.variable}`}>
-      <body className="bg-base text-text antialiased">{children}</body>
+      <body className="bg-base text-text antialiased">
+        <PageTransition>{children}</PageTransition>
+      </body>
     </html>
   )
 }
