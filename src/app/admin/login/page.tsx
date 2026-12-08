@@ -10,7 +10,7 @@ import { z } from 'zod'
 import { AlertBanner, adminInputClass, adminLabelClass } from '@/components/admin/ui'
 
 const schema = z.object({
-  email: z.string().email('Please enter a valid email address'),
+  email: z.email('Please enter a valid email address'),
   password: z.string().min(1, 'Password is required'),
 })
 

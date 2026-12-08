@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
     const inputBuffer = Buffer.from(await file.arrayBuffer())
 
     // Inspect and re-encode via sharp to verify real image content, strip metadata/polyglots, and optimize size
-    let metadata: sharp.Metadata
+    let metadata: Awaited<ReturnType<ReturnType<typeof sharp>['metadata']>>
     try {
       metadata = await sharp(inputBuffer, { limitInputPixels: 40_000_000 }).metadata()
     } catch {

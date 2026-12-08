@@ -50,7 +50,7 @@ export async function PUT(req: NextRequest) {
     return adminJson({ success: true, updated: Object.keys(filtered).length })
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return adminError('Invalid settings payload', 400, error.errors)
+      return adminError('Invalid settings payload', 400, error.issues)
     }
     console.error('Settings PUT error:', error)
     return adminError('Failed to update settings', 500)

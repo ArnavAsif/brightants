@@ -179,7 +179,7 @@ export default async function WorkDetailPage({ params }: Props) {
             <div className="container-site">
               <h2 className="font-heading font-semibold text-xl text-text mb-8">More {item.category} work</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {relatedItems.map((related, i) => {
+                {relatedItems.map((related) => {
                   const relColorIdx = related.order % 6
                   const relColors = THUMB_COLORS[relColorIdx] || THUMB_COLORS[0]
                   return (

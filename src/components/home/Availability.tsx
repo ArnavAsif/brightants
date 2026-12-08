@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import Link from 'next/link'
 
 const badges = [
   {
@@ -30,6 +29,14 @@ const badges = [
     color: 'red' as const,
   },
 ]
+
+function Label({ children }: { children: string }) {
+  return (
+    <p className="text-[12px] font-semibold text-[#8E8C9E] mb-1.5 ml-0.5 uppercase tracking-wider">
+      {children}
+    </p>
+  )
+}
 
 function QuickContactForm() {
   const [form, setForm] = useState({ name: '', email: '', website: '', message: '' })
@@ -73,12 +80,6 @@ function QuickContactForm() {
     fontFamily: 'var(--font-roboto)',
     transition: 'border-color 0.2s',
   }
-
-  const Label = ({ children }: { children: string }) => (
-    <p className="text-[12px] font-semibold text-[#8E8C9E] mb-1.5 ml-0.5 uppercase tracking-wider">
-      {children}
-    </p>
-  )
 
   if (status === 'sent') {
     return (
@@ -201,7 +202,7 @@ export default function Availability() {
                     transition={{ delay: 0.15 + i * 0.08, duration: 0.6 }}
                     className="group rounded-2xl p-4 sm:p-5 border transition-all duration-300 cursor-default"
                     style={{ background: dimBg, borderColor: border }}
-                    whileHover={{ scale: 1.03, y: -2 } as any}
+                    whileHover={{ scale: 1.03, y: -2 }}
                   >
                     {/* Icon circle */}
                     <div

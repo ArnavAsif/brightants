@@ -48,17 +48,9 @@ export default function AdminLayoutClient({
   const pathname = usePathname()
   const isLogin = pathname === '/admin/login'
 
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const [mobileOpenPathname, setMobileOpenPathname] = useState<string | null>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
-  const [unreadInquiries, setUnreadInquiries] = useState(initialUnreadInquiries)
-
-  useEffect(() => {
-    setUnreadInquiries(initialUnreadInquiries)
-  }, [initialUnreadInquiries])
-
-  useEffect(() => {
-    setMobileOpen(false)
-  }, [pathname])
+  const mobileOpen = mobileOpenPathname === pathname
 
   useEffect(() => {
     if (isLogin) return
@@ -81,9 +73,9 @@ export default function AdminLayoutClient({
   return (
     <div className="min-h-dvh bg-base text-text flex">
       <AdminSidebar
-        unreadInquiries={unreadInquiries}
+        unreadInquiries={initialUnreadInquiries}
         mobileOpen={mobileOpen}
-        onCloseMobile={() => setMobileOpen(false)}
+        onCloseMobile={() => setMobileOpenPathname(null)}
       />
 
       <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
@@ -92,7 +84,7 @@ export default function AdminLayoutClient({
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
-              onClick={() => setMobileOpen(true)}
+              onClick={() => setMobileOpenPathname(pathname)}
               aria-label="Open navigation menu"
               className="lg:hidden p-2 -ml-2 rounded-lg text-text-secondary hover:text-text hover:bg-white/[0.06]"
             >

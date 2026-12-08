@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 
 const schema = z.object({
   name: z.string().min(2, 'Please enter your full name'),
-  email: z.string().email('Please enter a valid email address'),
+  email: z.email('Please enter a valid email address'),
   company: z.string().optional(),
   message: z.string().min(10, 'Please tell us a bit more'),
   honeypot: z.string().max(0, 'Bot detected'),

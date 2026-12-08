@@ -6,7 +6,7 @@ import { sendInquiryNotification, sendConfirmationEmail } from '@/lib/email'
 
 const schema = z.object({
   name: z.string().min(2).max(100),
-  email: z.string().email(),
+  email: z.email(),
   company: z.string().max(100).optional(),
   message: z.string().min(10).max(5000),
   honeypot: z.string().max(0).optional(),
@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { success: false, error: 'Invalid form data', details: error.errors },
+        { success: false, error: 'Invalid form data', details: error.issues },
         { status: 400 }
       )
     }

@@ -107,9 +107,9 @@ export async function POST(req: NextRequest) {
   } catch (error: unknown) {
     if (error instanceof z.ZodError) {
       return adminError(
-        error.errors[0]?.message || 'Invalid portfolio data',
+        error.issues[0]?.message || 'Invalid portfolio data',
         400,
-        error.errors
+        error.issues
       )
     }
     if (isDuplicateKeyError(error)) {

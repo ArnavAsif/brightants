@@ -96,9 +96,9 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return adminError(
-        error.errors[0]?.message || 'Invalid post data',
+        error.issues[0]?.message || 'Invalid post data',
         400,
-        error.errors
+        error.issues
       )
     }
     if (isDuplicateKeyError(error)) {

@@ -36,6 +36,11 @@ export default function CommandPalette({
   open: boolean
   onClose: () => void
 }) {
+  if (!open) return null
+  return <CommandPaletteDialog onClose={onClose} />
+}
+
+function CommandPaletteDialog({ onClose }: { onClose: () => void }) {
   const router = useRouter()
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
@@ -53,19 +58,11 @@ export default function CommandPalette({
   }, [query])
 
   useEffect(() => {
-    if (open) {
-      setQuery('')
-      setActiveIndex(0)
-      requestAnimationFrame(() => inputRef.current?.focus())
-    }
-  }, [open])
+    const rafId = requestAnimationFrame(() => inputRef.current?.focus())
+    return () => cancelAnimationFrame(rafId)
+  }, [])
 
   useEffect(() => {
-    setActiveIndex(0)
-  }, [query])
-
-  useEffect(() => {
-    if (!open) return
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault()
@@ -91,9 +88,7 @@ export default function CommandPalette({
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open, filtered, activeIndex, onClose, router])
-
-  if (!open) return null
+  }, [filtered, activeIndex, onClose, router])
 
   const groups = ['Create', 'Navigation', 'Page Editors'] as const
 
@@ -122,7 +117,10 @@ export default function CommandPalette({
             ref={inputRef}
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setActiveIndex(0)
+            }}
             placeholder="Jump to a section, page editor, or action..."
             className="w-full bg-transparent text-sm text-text placeholder:text-[#7c7a8c] focus:outline-none"
           />

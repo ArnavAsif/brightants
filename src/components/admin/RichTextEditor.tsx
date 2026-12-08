@@ -4,7 +4,6 @@ import { useRef, useState } from 'react'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Image from '@tiptap/extension-image'
-import Link from '@tiptap/extension-link'
 import { cn } from '@/lib/utils'
 import { uploadAdminImage } from '@/lib/admin-upload'
 
@@ -12,6 +11,38 @@ interface RichTextEditorProps {
   content: string
   onChange: (html: string) => void
   className?: string
+}
+
+function ToolbarBtn({
+  onClick,
+  active,
+  children,
+  title,
+  disabled,
+}: {
+  onClick: () => void
+  active?: boolean
+  children: React.ReactNode
+  title: string
+  disabled?: boolean
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={title}
+      aria-label={title}
+      disabled={disabled}
+      className={cn(
+        'px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 disabled:opacity-40',
+        active
+          ? 'bg-blue text-white'
+          : 'text-text-secondary hover:text-text hover:bg-white/[0.08]'
+      )}
+    >
+      {children}
+    </button>
+  )
 }
 
 export default function RichTextEditor({
@@ -26,17 +57,18 @@ export default function RichTextEditor({
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
-      StarterKit,
+      StarterKit.configure({
+        link: {
+          openOnClick: false,
+          HTMLAttributes: {
+            rel: 'noopener noreferrer',
+            class: 'text-blue-light underline underline-offset-2',
+          },
+        },
+      }),
       Image.configure({
         HTMLAttributes: {
           class: 'rounded-lg max-w-full h-auto my-4 border border-white/10',
-        },
-      }),
-      Link.configure({
-        openOnClick: false,
-        HTMLAttributes: {
-          rel: 'noopener noreferrer',
-          class: 'text-blue-light underline underline-offset-2',
         },
       }),
     ],
@@ -92,36 +124,6 @@ export default function RichTextEditor({
     setUploadErr('')
     editor.chain().focus().setLink({ href: trimmed }).run()
   }
-
-  const ToolbarBtn = ({
-    onClick,
-    active,
-    children,
-    title,
-    disabled,
-  }: {
-    onClick: () => void
-    active?: boolean
-    children: React.ReactNode
-    title: string
-    disabled?: boolean
-  }) => (
-    <button
-      type="button"
-      onClick={onClick}
-      title={title}
-      aria-label={title}
-      disabled={disabled}
-      className={cn(
-        'px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 disabled:opacity-40',
-        active
-          ? 'bg-blue text-white'
-          : 'text-text-secondary hover:text-text hover:bg-white/[0.08]'
-      )}
-    >
-      {children}
-    </button>
-  )
 
   return (
     <div

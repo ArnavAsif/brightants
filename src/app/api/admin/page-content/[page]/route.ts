@@ -89,7 +89,7 @@ export async function PUT(req: NextRequest, { params }: Context) {
     return adminJson({ success: true, updated })
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return adminError('Invalid page content payload', 400, error.errors)
+      return adminError('Invalid page content payload', 400, error.issues)
     }
     console.error('PageContent PUT error:', error)
     return adminError('Failed to update page content', 500)

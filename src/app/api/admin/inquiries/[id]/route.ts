@@ -77,7 +77,7 @@ export async function PATCH(
     return adminJson({ success: true, data: updated })
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return adminError('Invalid inquiry update data', 400, error.errors)
+      return adminError('Invalid inquiry update data', 400, error.issues)
     }
     console.error('Inquiry PATCH error:', error)
     return adminError('Failed to update inquiry', 500)

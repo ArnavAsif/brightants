@@ -16,16 +16,15 @@ const navLinks = [
 
 export default function Header() {
   const pathname  = usePathname()
-  const [scrolled, setScrolled] = useState(false)
-  const [open,     setOpen]     = useState(false)
+  const [scrolled,     setScrolled]     = useState(false)
+  const [openPathname, setOpenPathname] = useState<string | null>(null)
+  const open = openPathname === pathname
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-
-  useEffect(() => { setOpen(false) }, [pathname])
 
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : ''
@@ -90,7 +89,7 @@ export default function Header() {
           {/* Mobile hamburger */}
           <button
             className="md:hidden flex flex-col gap-1.5 p-2 group"
-            onClick={() => setOpen(!open)}
+            onClick={() => setOpenPathname(open ? null : pathname)}
             aria-label="Toggle menu"
           >
             <span className={`block h-0.5 w-6 bg-white transition-all duration-300 ${open ? 'rotate-45 translate-y-2' : ''}`} />
