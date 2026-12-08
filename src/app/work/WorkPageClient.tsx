@@ -46,8 +46,8 @@ export default function WorkPageClient({ items }: Props) {
       {/* Hero */}
       <section className="section bg-base relative overflow-hidden" style={{ paddingTop: 'clamp(6.5rem, 11vw, 10rem)' }}>
         <div className="container-site">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
+            <div className="lg:col-span-6">
               <motion.span
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -79,7 +79,7 @@ export default function WorkPageClient({ items }: Props) {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.2, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-5 hidden lg:block"
+              className="lg:col-span-6 hidden lg:block"
             >
               <div className="aspect-[16/9] w-full flex items-center justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -88,7 +88,7 @@ export default function WorkPageClient({ items }: Props) {
                   alt="BrightAnts web design and development showcase illustration"
                   width={1600}
                   height={900}
-                  className="w-full h-full object-contain select-none"
+                  className="w-full h-full object-contain select-none scale-110 xl:scale-[1.18]"
                 />
               </div>
             </motion.div>
