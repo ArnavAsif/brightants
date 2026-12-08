@@ -39,7 +39,15 @@ export default function ContactPage() {
       <main style={{ backgroundColor: '#1a191c' }}>
 
         {/* Hero */}
-        <section className="section" style={{ backgroundColor: '#1a191c', position: 'relative', overflow: 'hidden', paddingTop: 'clamp(6.5rem, 11vw, 10rem)' }}>
+        <section
+          style={{
+            backgroundColor: '#1a191c',
+            position: 'relative',
+            overflow: 'hidden',
+            paddingTop: 'clamp(6.5rem, 11vw, 9.5rem)',
+            paddingBottom: 'clamp(2.5rem, 6vw, 5.3rem)',
+          }}
+        >
           <div style={{
             position: 'absolute', top: '-10%', right: '-5%',
             width: '500px', height: '500px', borderRadius: '50%',
@@ -72,7 +80,13 @@ export default function ContactPage() {
         </section>
 
         {/* Two-col: info + form */}
-        <section className="section" style={{ backgroundColor: '#201f23' }}>
+        <section
+          style={{
+            backgroundColor: '#201f23',
+            paddingTop: 'clamp(2.5rem, 4vw, 4rem)',
+            paddingBottom: 'clamp(3.5rem, 7vw, 6.5rem)',
+          }}
+        >
           <div className="container-site">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
 

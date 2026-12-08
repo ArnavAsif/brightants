@@ -37,7 +37,15 @@ export default async function AboutPage() {
       <main style={{ backgroundColor: '#1a191c' }}>
 
         {/* Hero */}
-        <section className="section" style={{ backgroundColor: '#1a191c', position: 'relative', overflow: 'hidden', paddingTop: 'clamp(6.5rem, 11vw, 10rem)' }}>
+        <section
+          style={{
+            backgroundColor: '#1a191c',
+            position: 'relative',
+            overflow: 'hidden',
+            paddingTop: 'clamp(6.5rem, 11vw, 9.5rem)',
+            paddingBottom: 'clamp(2.5rem, 6vw, 5.3rem)',
+          }}
+        >
           <div style={{
             position: 'absolute', top: '-15%', right: '-8%',
             width: '600px', height: '600px', borderRadius: '50%',
@@ -75,7 +83,13 @@ export default async function AboutPage() {
         </section>
 
         {/* Mission */}
-        <section className="section" style={{ backgroundColor: '#201f23' }}>
+        <section
+          style={{
+            backgroundColor: '#201f23',
+            paddingTop: 'clamp(2.5rem, 4vw, 4rem)',
+            paddingBottom: 'clamp(3.5rem, 7vw, 6.5rem)',
+          }}
+        >
           <div className="container-site">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
               {/* Left: big quote */}

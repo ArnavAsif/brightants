@@ -31,7 +31,15 @@ export default async function BlogPage() {
       <main style={{ backgroundColor: '#1a191c' }}>
 
         {/* Hero */}
-        <section className="section" style={{ backgroundColor: '#1a191c', position: 'relative', overflow: 'hidden', paddingTop: 'clamp(6.5rem, 11vw, 10rem)' }}>
+        <section
+          style={{
+            backgroundColor: '#1a191c',
+            position: 'relative',
+            overflow: 'hidden',
+            paddingTop: 'clamp(6.5rem, 11vw, 9.5rem)',
+            paddingBottom: 'clamp(2.5rem, 6vw, 5.3rem)',
+          }}
+        >
           <div style={{
             position: 'absolute', top: '-10%', right: '-5%',
             width: '500px', height: '500px', borderRadius: '50%',
@@ -64,7 +72,13 @@ export default async function BlogPage() {
         </section>
 
         {/* Posts */}
-        <section className="section" style={{ backgroundColor: '#201f23' }}>
+        <section
+          style={{
+            backgroundColor: '#201f23',
+            paddingTop: 'clamp(2.5rem, 4vw, 4rem)',
+            paddingBottom: 'clamp(3.5rem, 7vw, 6.5rem)',
+          }}
+        >
           <div className="container-site">
             {posts.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '5rem 0' }}>

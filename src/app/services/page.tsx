@@ -28,7 +28,7 @@ export default async function ServicesPage() {
             position: 'relative',
             overflow: 'hidden',
             paddingTop: 'clamp(6.5rem, 11vw, 9.5rem)',
-            paddingBottom: 'clamp(2.5rem, 4vw, 3.75rem)',
+            paddingBottom: 'clamp(2.5rem, 6vw, 5.3rem)',
           }}
         >
           {/* Glows */}
