@@ -122,8 +122,8 @@ export default function WorkPageClient({ items }: Props) {
       {/* Portfolio grid */}
       <section className="section bg-base">
         <div className="container-site">
-          <AnimatePresence mode="popLayout">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <AnimatePresence mode="popLayout">
               {filtered.map((item, i) => {
                 let tags: string[] = []
                 try { tags = JSON.parse(item.tags) } catch {}
@@ -132,7 +132,7 @@ export default function WorkPageClient({ items }: Props) {
 
                 return (
                   <motion.div
-                    key={item.id}
+                    key={item.id || item.slug}
                     layout
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -184,18 +184,19 @@ export default function WorkPageClient({ items }: Props) {
                   </motion.div>
                 )
               })}
-            </div>
+            </AnimatePresence>
+          </div>
 
-            {filtered.length === 0 && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-center py-24"
-              >
-                <p className="text-text-muted text-lg">No work found in this category.</p>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {filtered.length === 0 && (
+            <motion.div
+              key="empty"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="text-center py-24"
+            >
+              <p className="text-text-muted text-lg">No work found in this category.</p>
+            </motion.div>
+          )}
         </div>
       </section>
 
