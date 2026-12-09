@@ -236,6 +236,18 @@ export default function CmsPreviewBridge() {
         typeof msg.field === 'string' &&
         typeof msg.value === 'string'
       ) {
+        // Notify React client components (e.g., Pricing prices/bullets, Testimonials list)
+        window.dispatchEvent(
+          new CustomEvent('cms-live-field', {
+            detail: {
+              page: typeof msg.page === 'string' ? msg.page : '',
+              field: msg.field,
+              fieldType: typeof msg.fieldType === 'string' ? msg.fieldType : 'text',
+              value: msg.value,
+            },
+          })
+        )
+
         const fieldSelector =
           typeof msg.page === 'string' && msg.page
             ? `[data-cms-page="${CSS.escape(msg.page)}"][data-cms-field="${CSS.escape(msg.field)}"]`
@@ -243,6 +255,14 @@ export default function CmsPreviewBridge() {
         const els = document.querySelectorAll<HTMLElement>(fieldSelector)
         els.forEach((el) => {
           const type = el.getAttribute('data-cms-type') || String(msg.fieldType || 'text')
+          // Structured lists and live-managed formatted fields are re-rendered by React
+          if (
+            type === 'pricing_features' ||
+            type === 'testimonials_list' ||
+            el.getAttribute('data-cms-live-managed') === 'true'
+          ) {
+            return
+          }
           if (type === 'image') {
             if (!isSafePreviewImageUrl(msg.value as string)) return
             const img = el.tagName === 'IMG' ? (el as HTMLImageElement) : el.querySelector('img')
@@ -345,7 +365,13 @@ export default function CmsPreviewBridge() {
               boxShadow: '0 4px 12px rgba(0,0,0,0.35)',
             }}
           >
-            {hoverBox.fieldType === 'image' ? 'Image: ' : 'Edit: '}
+            {hoverBox.fieldType === 'image'
+              ? 'Image: '
+              : hoverBox.fieldType === 'pricing_features'
+              ? 'Edit Features: '
+              : hoverBox.fieldType === 'testimonials_list'
+              ? 'Manage Testimonials: '
+              : 'Edit: '}
             {hoverBox.label}
           </span>
         </div>

@@ -1,71 +1,49 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import CTAButton from '@/components/shared/CTAButton'
 import { cmsField, cmsSection } from '@/lib/cms-attrs'
+import {
+  DEFAULT_PLAN_FEATURES,
+  parsePriceNumber,
+  parsePricingFeatures,
+} from '@/lib/cms-structured'
 
 const defaultPlans = [
   {
     name: 'Starter',
     tagline: 'Occasional overflow',
     monthlyPrice: 1000,
+    annualPrice: 850,
     description: 'For agencies testing the waters with white-label support. A reliable extra pair of hands without the overhead.',
     hours: '42 hrs / month',
     color: 'blue' as const,
     popular: false,
-    features: [
-      { text: '42 design hours per month', included: true },
-      { text: '1 active project at a time', included: true },
-      { text: '48-hour turnaround', included: true },
-      { text: 'Unlimited revisions', included: true },
-      { text: 'White-label delivery', included: true },
-      { text: 'Email support', included: true },
-      { text: 'Shopify / WordPress development', included: false },
-      { text: 'Slack integration', included: false },
-      { text: 'Priority queue', included: false },
-    ],
+    features: DEFAULT_PLAN_FEATURES[1],
     cta: 'Get started',
   },
   {
     name: 'Growth',
     tagline: 'Most popular',
     monthlyPrice: 2000,
+    annualPrice: 1700,
     description: 'Our most-used plan. Designed for agencies scaling client work with consistent, reliable demand every month.',
     hours: '85 hrs / month',
     color: 'gradient' as const,
     popular: true,
-    features: [
-      { text: '85 hours per month (design + development)', included: true },
-      { text: 'Up to 3 concurrent projects', included: true },
-      { text: '24-hour turnaround', included: true },
-      { text: 'Unlimited revisions', included: true },
-      { text: 'White-label delivery', included: true },
-      { text: 'Slack integration', included: true },
-      { text: 'Shopify + WordPress development', included: true },
-      { text: 'NDA on request', included: true },
-      { text: 'Dedicated project manager', included: false },
-    ],
+    features: DEFAULT_PLAN_FEATURES[2],
     cta: 'Start with Growth',
   },
   {
     name: 'Scale',
     tagline: 'Full team overflow',
     monthlyPrice: 3000,
+    annualPrice: 2550,
     description: 'For established agencies that need a committed, always-on design and development partner embedded in their workflow.',
     hours: '168 hrs / month',
     color: 'red' as const,
     popular: false,
-    features: [
-      { text: '168 hours per month', included: true },
-      { text: 'Unlimited concurrent projects', included: true },
-      { text: '24-hour + same-day rush available', included: true },
-      { text: 'Unlimited revisions', included: true },
-      { text: 'White-label delivery', included: true },
-      { text: 'Dedicated Slack channel', included: true },
-      { text: 'All services included', included: true },
-      { text: 'NDA included as standard', included: true },
-      { text: 'Dedicated project manager', included: true },
-    ],
+    features: DEFAULT_PLAN_FEATURES[3],
     cta: 'Talk to us',
   },
 ]
@@ -129,20 +107,47 @@ export default function PricingPageClient({
 }) {
   const [annual, setAnnual] = useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
+  const [liveOverrides, setLiveOverrides] = useState<Record<string, string>>({})
 
-  const displayPrice = (monthly: number) =>
-    annual ? Math.round(monthly * 0.85) : monthly
+  useEffect(() => {
+    const onLiveField = (e: Event) => {
+      const detail = (e as CustomEvent<{ page?: string; field?: string; value?: string }>).detail
+      if (!detail || detail.page !== 'pricing' || typeof detail.field !== 'string' || typeof detail.value !== 'string') {
+        return
+      }
+      setLiveOverrides((prev) => ({ ...prev, [detail.field!]: detail.value! }))
+    }
+    window.addEventListener('cms-live-field', onLiveField)
+    return () => window.removeEventListener('cms-live-field', onLiveField)
+  }, [])
+
+  const effectiveCms = { ...cms, ...liveOverrides }
+
+  const monthlyLabel = effectiveCms['hero.monthly_label'] || 'Monthly'
+  const annualLabel = effectiveCms['hero.annual_label'] || 'Annual'
+  const annualBadge = effectiveCms['hero.annual_badge'] || 'Save 15%'
+  const popularBadge = effectiveCms['plans.plan2_popular_badge'] || 'Most popular'
 
   const plans = defaultPlans.map((p, idx) => {
     const n = idx + 1
+    const monthlyPrice = parsePriceNumber(effectiveCms[`plans.plan${n}_monthly_price`], p.monthlyPrice)
+    const annualPrice = parsePriceNumber(
+      effectiveCms[`plans.plan${n}_annual_price`],
+      Math.round(monthlyPrice * 0.85)
+    )
+    const features = parsePricingFeatures(effectiveCms[`plans.plan${n}_features`], p.features)
+
     return {
       ...p,
       n,
-      name: cms[`plans.plan${n}_name`] || p.name,
-      tagline: cms[`plans.plan${n}_tagline`] || p.tagline,
-      hours: cms[`plans.plan${n}_hours`] || p.hours,
-      description: cms[`plans.plan${n}_desc`] || p.description,
-      cta: cms[`plans.plan${n}_cta`] || p.cta,
+      name: effectiveCms[`plans.plan${n}_name`] || p.name,
+      tagline: effectiveCms[`plans.plan${n}_tagline`] || p.tagline,
+      monthlyPrice,
+      annualPrice,
+      hours: effectiveCms[`plans.plan${n}_hours`] || p.hours,
+      description: effectiveCms[`plans.plan${n}_desc`] || p.description,
+      features,
+      cta: effectiveCms[`plans.plan${n}_cta`] || p.cta,
     }
   })
 
@@ -150,9 +155,9 @@ export default function PricingPageClient({
     const n = idx + 1
     return {
       n,
-      service: cms[`project_pricing.item${n}_service`] || item.service,
-      timeline: cms[`project_pricing.item${n}_timeline`] || item.timeline,
-      from: cms[`project_pricing.item${n}_price`] || item.from,
+      service: effectiveCms[`project_pricing.item${n}_service`] || item.service,
+      timeline: effectiveCms[`project_pricing.item${n}_timeline`] || item.timeline,
+      from: effectiveCms[`project_pricing.item${n}_price`] || item.from,
     }
   })
 
@@ -160,8 +165,8 @@ export default function PricingPageClient({
     const n = idx + 1
     return {
       n,
-      q: cms[`faq.q${n}`] || faq.q,
-      a: cms[`faq.a${n}`] || faq.a,
+      q: effectiveCms[`faq.q${n}`] || faq.q,
+      a: effectiveCms[`faq.a${n}`] || faq.a,
     }
   })
 
@@ -184,30 +189,31 @@ export default function PricingPageClient({
                 style={{ color: '#A8A6B8' }}
                 {...cmsField('pricing', 'hero', 'eyebrow', 'text', 'Eyebrow')}
               >
-                {cms['hero.eyebrow'] || 'Pricing'}
+                {effectiveCms['hero.eyebrow'] || 'Pricing'}
               </span>
               <h1 className="type-hero mb-6" style={{ color: '#F0EFFF' }}>
                 <span {...cmsField('pricing', 'hero', 'heading_line1', 'text', 'Heading — Line 1')}>
-                  {cms['hero.heading_line1'] || 'No surprises.'}
+                  {effectiveCms['hero.heading_line1'] || 'No surprises.'}
                 </span>{' '}
                 <span
                   style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}
                   {...cmsField('pricing', 'hero', 'heading_line2', 'text', 'Heading — Line 2')}
                 >
-                  {cms['hero.heading_line2'] || 'No hidden fees.'}
+                  {effectiveCms['hero.heading_line2'] || 'No hidden fees.'}
                 </span>
               </h1>
               <p
                 className="text-[#A8A6B8] type-lead max-w-xl mx-auto mb-10"
                 {...cmsField('pricing', 'hero', 'lead', 'textarea', 'Lead Paragraph')}
               >
-                {cms['hero.lead'] ||
+                {effectiveCms['hero.lead'] ||
                   'Retainer plans built for agencies who need reliable, expert-level output every month — with the flexibility to scale.'}
               </p>
 
               {/* Annual / monthly toggle */}
               <div className="inline-flex items-center gap-1 p-1.5 rounded-full border max-w-full" style={{ borderColor: 'rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.04)' }}>
                 <button
+                  type="button"
                   onClick={() => setAnnual(false)}
                   className="px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300"
                   style={{
@@ -216,9 +222,10 @@ export default function PricingPageClient({
                     fontFamily: 'var(--font-figtree)',
                   }}
                 >
-                  Monthly
+                  {monthlyLabel}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setAnnual(true)}
                   className="px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 flex items-center gap-1.5 sm:gap-2"
                   style={{
@@ -227,9 +234,13 @@ export default function PricingPageClient({
                     fontFamily: 'var(--font-figtree)',
                   }}
                 >
-                  Annual
-                  <span className="text-xs px-2 py-0.5 rounded-full font-bold" style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', color: '#fff' }}>
-                    Save 15%
+                  {annualLabel}
+                  <span
+                    className="text-xs px-2 py-0.5 rounded-full font-bold"
+                    style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', color: '#fff' }}
+                    {...cmsField('pricing', 'hero', 'annual_badge', 'text', 'Annual Discount Badge')}
+                  >
+                    {annualBadge}
                   </span>
                 </button>
               </div>
@@ -271,8 +282,12 @@ export default function PricingPageClient({
 
                       {plan.popular && (
                         <div className="absolute top-4 right-4 sm:top-5 sm:right-5">
-                          <span className="text-xs font-bold px-3 py-1 rounded-full text-white" style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', fontFamily: 'var(--font-figtree)' }}>
-                            Most popular
+                          <span
+                            className="text-xs font-bold px-3 py-1 rounded-full text-white"
+                            style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', fontFamily: 'var(--font-figtree)' }}
+                            {...cmsField('pricing', 'plans', 'plan2_popular_badge', 'text', 'Plan 2 — Corner Badge')}
+                          >
+                            {popularBadge}
                           </span>
                         </div>
                       )}
@@ -295,14 +310,29 @@ export default function PricingPageClient({
                         </h2>
 
                         <div className="flex items-baseline gap-1.5 mb-1">
-                          <span className="font-heading font-black text-white" style={{ fontSize: '3rem', letterSpacing: '-0.04em', lineHeight: 1 }}>
-                            ${displayPrice(plan.monthlyPrice).toLocaleString()}
+                          <span
+                            className="font-heading font-black text-white"
+                            style={{ fontSize: '3rem', letterSpacing: '-0.04em', lineHeight: 1 }}
+                            data-cms-live-managed="true"
+                            {...cmsField(
+                              'pricing',
+                              'plans',
+                              annual ? `plan${plan.n}_annual_price` : `plan${plan.n}_monthly_price`,
+                              'text',
+                              annual
+                                ? `Plan ${plan.n} — Annual Price ($ / mo)`
+                                : `Plan ${plan.n} — Monthly Price ($)`
+                            )}
+                          >
+                            ${(annual ? plan.annualPrice : plan.monthlyPrice).toLocaleString()}
                           </span>
                           <span className="text-[#6A6878] text-sm">/month</span>
                         </div>
                         {annual && (
                           <p className="text-xs mb-3" style={{ color: plan.color === 'blue' ? '#8AAFF0' : isGrad ? '#8AAFF0' : '#F78880' }}>
-                            Billed annually · Save ${((plan.monthlyPrice - displayPrice(plan.monthlyPrice)) * 12).toLocaleString()}/yr
+                            {plan.monthlyPrice > plan.annualPrice
+                              ? `Billed annually · Save $${((plan.monthlyPrice - plan.annualPrice) * 12).toLocaleString()}/yr`
+                              : 'Billed annually'}
                           </p>
                         )}
 
@@ -324,9 +354,18 @@ export default function PricingPageClient({
                           {plan.description}
                         </p>
 
-                        <ul className="space-y-3 mb-10 flex-1">
-                          {plan.features.map((f) => (
-                            <li key={f.text} className="flex items-start gap-3">
+                        <ul
+                          className="space-y-3 mb-10 flex-1"
+                          {...cmsField(
+                            'pricing',
+                            'plans',
+                            `plan${plan.n}_features`,
+                            'pricing_features',
+                            `Plan ${plan.n} — Feature Bullet Points`
+                          )}
+                        >
+                          {plan.features.map((f, fIdx) => (
+                            <li key={`${plan.n}-${fIdx}-${f.text}`} className="flex items-start gap-3">
                               <CheckIcon included={f.included} />
                               <span className="text-[14px] sm:text-[16px] leading-relaxed" style={{ color: f.included ? '#D4D2E0' : '#585668' }}>{f.text}</span>
                             </li>
@@ -368,7 +407,7 @@ export default function PricingPageClient({
                       style={{ color: '#8AAFF0' }}
                       {...cmsField('pricing', 'plans', 'ent_eyebrow', 'text', 'Enterprise — Eyebrow')}
                     >
-                      {cms['plans.ent_eyebrow'] || 'Enterprise & custom'}
+                      {effectiveCms['plans.ent_eyebrow'] || 'Enterprise & custom'}
                     </span>
                     <h3
                       className="type-sub-title mb-3"
@@ -380,13 +419,13 @@ export default function PricingPageClient({
                       }}
                       {...cmsField('pricing', 'plans', 'ent_heading', 'text', 'Enterprise — Heading')}
                     >
-                      {cms['plans.ent_heading'] || 'Need something custom?'}
+                      {effectiveCms['plans.ent_heading'] || 'Need something custom?'}
                     </h3>
                     <p
                       className="text-[#A8A6B8] type-body max-w-lg"
                       {...cmsField('pricing', 'plans', 'ent_body', 'textarea', 'Enterprise — Description')}
                     >
-                      {cms['plans.ent_body'] ||
+                      {effectiveCms['plans.ent_body'] ||
                         'Multi-team setups, dedicated resource blocks, agency partnerships, or bespoke retainer structures — we can build a plan around how you actually work.'}
                     </p>
                     <div className="flex flex-wrap gap-x-6 gap-y-2 mt-5">
@@ -401,7 +440,7 @@ export default function PricingPageClient({
                   <div className="flex-shrink-0">
                     <CTAButton href="/contact" size="lg">
                       <span {...cmsField('pricing', 'plans', 'ent_cta', 'text', 'Enterprise — Button Label')}>
-                        {cms['plans.ent_cta'] || 'Discuss a custom plan →'}
+                        {effectiveCms['plans.ent_cta'] || 'Discuss a custom plan →'}
                       </span>
                     </CTAButton>
                   </div>
@@ -426,19 +465,19 @@ export default function PricingPageClient({
                   style={{ color: '#A8A6B8' }}
                   {...cmsField('pricing', 'project_pricing', 'eyebrow', 'text', 'Eyebrow')}
                 >
-                  {cms['project_pricing.eyebrow'] || 'One-off projects'}
+                  {effectiveCms['project_pricing.eyebrow'] || 'One-off projects'}
                 </span>
                 <h2
                   className="type-section-title text-white"
                   {...cmsField('pricing', 'project_pricing', 'heading', 'text', 'Heading')}
                 >
-                  {cms['project_pricing.heading'] || 'Project-based pricing'}
+                  {effectiveCms['project_pricing.heading'] || 'Project-based pricing'}
                 </h2>
                 <p
                   className="text-[#A8A6B8] type-lead mt-3 max-w-xl"
                   {...cmsField('pricing', 'project_pricing', 'subline', 'textarea', 'Subline')}
                 >
-                  {cms['project_pricing.subline'] ||
+                  {effectiveCms['project_pricing.subline'] ||
                     'Not ready for a retainer? We take on individual projects too. All prices are from-rates — final scoping confirmed before any work begins.'}
                 </p>
               </div>
@@ -498,13 +537,13 @@ export default function PricingPageClient({
                     style={{ color: '#A8A6B8' }}
                     {...cmsField('pricing', 'faq', 'eyebrow', 'text', 'Eyebrow')}
                   >
-                    {cms['faq.eyebrow'] || 'FAQ'}
+                    {effectiveCms['faq.eyebrow'] || 'FAQ'}
                   </span>
                   <h2
                     className="type-section-title text-white"
                     {...cmsField('pricing', 'faq', 'heading', 'text', 'Heading')}
                   >
-                    {cms['faq.heading'] || 'Pricing questions'}
+                    {effectiveCms['faq.heading'] || 'Pricing questions'}
                   </h2>
                 </div>
 
@@ -585,26 +624,26 @@ export default function PricingPageClient({
                 }}
                 {...cmsField('pricing', 'cta', 'heading', 'text', 'Heading')}
               >
-                {cms['cta.heading'] || 'Ready to get started?'}
+                {effectiveCms['cta.heading'] || 'Ready to get started?'}
               </h2>
 
               <p
                 className="text-[#A8A6B8] type-lead max-w-lg mx-auto mb-10"
                 {...cmsField('pricing', 'cta', 'lead', 'textarea', 'Lead Paragraph')}
               >
-                {cms['cta.lead'] ||
+                {effectiveCms['cta.lead'] ||
                   "Tell us about your agency and what you need. We'll confirm which plan fits and kick off within 24 hours."}
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center mb-14">
                 <CTAButton href="/contact" size="lg">
                   <span {...cmsField('pricing', 'cta', 'cta1_text', 'text', 'Primary Button Label')}>
-                    {cms['cta.cta1_text'] || 'Start a conversation →'}
+                    {effectiveCms['cta.cta1_text'] || 'Start a conversation →'}
                   </span>
                 </CTAButton>
                 <CTAButton href="/work" size="lg" variant="secondary">
                   <span {...cmsField('pricing', 'cta', 'cta2_text', 'text', 'Secondary Button Label')}>
-                    {cms['cta.cta2_text'] || 'See our work first'}
+                    {effectiveCms['cta.cta2_text'] || 'See our work first'}
                   </span>
                 </CTAButton>
               </div>

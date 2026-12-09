@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useInView } from 'framer-motion'
 import { cmsField, cmsSection } from '@/lib/cms-attrs'
+import { DEFAULT_TESTIMONIALS, parseTestimonialsList } from '@/lib/cms-structured'
 
 const AUTO_ADVANCE_MS = 5000
 
@@ -70,11 +71,9 @@ function BorderProgress({
   )
 }
 
-const defaultTestimonials = [
-  { quote: "BrightAnts has been our secret weapon for two years. Every brief lands exactly right, every time — and faster than I thought possible.", author: 'Sarah Chen', role: 'Creative Director, Momentum Agency', initials: 'SC', color: '#1A56C8', gradEnd: '#4A7DE8' },
-  { quote: "I was sceptical about white-label at first. Now I couldn't run my agency without them. Expert quality, agency-beating turnaround times.", author: 'James Whitfield', role: 'Founder, Apex Digital', initials: 'JW', color: '#E8231A', gradEnd: '#F04840' },
-  { quote: "We scaled from 3 to 12 concurrent client projects without hiring a single person. BrightAnts made that possible.", author: 'Priya Nair', role: 'Head of Design, Velocity Co', initials: 'PN', color: '#1A56C8', gradEnd: '#4A7DE8' },
-  { quote: "The design quality is genuinely top-tier. Our clients think we have a 20-person in-house team. We have two.", author: 'Tom Eriksson', role: 'MD, Nordic Digital Studio', initials: 'TE', color: '#E8231A', gradEnd: '#F04840' },
+const ACCENT_PALETTE = [
+  { color: '#1A56C8', gradEnd: '#4A7DE8' },
+  { color: '#E8231A', gradEnd: '#F04840' },
 ]
 
 function makeInitials(name: string, fallback: string): string {
@@ -88,35 +87,64 @@ export default function Testimonials({ cms = {} }: { cms?: Record<string, string
   const sectionRef = useRef<HTMLElement>(null)
   const isInView = useInView(sectionRef, { amount: 0.25 })
   const [active, setActive] = useState(0)
+  const [liveOverrides, setLiveOverrides] = useState<Record<string, string>>({})
 
-  const eyebrow = cms['testimonials.eyebrow'] || 'Client feedback'
-  const headingPrefix = cms['testimonials.heading_prefix'] || 'What our clients'
-  const headingAccent = cms['testimonials.heading_accent'] || 'say.'
+  useEffect(() => {
+    const onLiveField = (e: Event) => {
+      const detail = (e as CustomEvent<{ page?: string; field?: string; value?: string }>).detail
+      if (!detail || detail.page !== 'home' || typeof detail.field !== 'string' || typeof detail.value !== 'string') {
+        return
+      }
+      setLiveOverrides((prev) => ({ ...prev, [detail.field!]: detail.value! }))
+    }
+    window.addEventListener('cms-live-field', onLiveField)
+    return () => window.removeEventListener('cms-live-field', onLiveField)
+  }, [])
 
-  const testimonials = defaultTestimonials.map((item, idx) => {
+  const effectiveCms = { ...cms, ...liveOverrides }
+
+  const eyebrow = effectiveCms['testimonials.eyebrow'] || 'Client feedback'
+  const headingPrefix = effectiveCms['testimonials.heading_prefix'] || 'What our clients'
+  const headingAccent = effectiveCms['testimonials.heading_accent'] || 'say.'
+
+  // Build fallback with any legacy t1..t4 overrides if structured items aren't saved yet
+  const legacyFallback = DEFAULT_TESTIMONIALS.map((item, idx) => {
     const n = idx + 1
-    const author = cms[`testimonials.t${n}_author`] || item.author
     return {
       ...item,
-      n,
-      quote: cms[`testimonials.t${n}_quote`] || item.quote,
-      author,
-      role: cms[`testimonials.t${n}_role`] || item.role,
-      initials: makeInitials(author, item.initials),
+      quote: effectiveCms[`testimonials.t${n}_quote`] || item.quote,
+      author: effectiveCms[`testimonials.t${n}_author`] || item.author,
+      role: effectiveCms[`testimonials.t${n}_role`] || item.role,
     }
   })
 
-  const t = testimonials[active]
+  const parsedItems = parseTestimonialsList(
+    effectiveCms['testimonials.items'],
+    legacyFallback
+  )
+
+  const testimonials = parsedItems.map((item, idx) => {
+    const accent = ACCENT_PALETTE[idx % ACCENT_PALETTE.length]
+    return {
+      ...item,
+      initials: makeInitials(item.author, 'BA'),
+      color: accent.color,
+      gradEnd: accent.gradEnd,
+    }
+  })
+
+  const safeActive = active < testimonials.length ? active : 0
+  const t = testimonials[safeActive]
 
   useEffect(() => {
-    if (!isInView) return
+    if (!isInView || testimonials.length <= 1) return
 
     const timer = window.setTimeout(() => {
       setActive((prev) => (prev + 1) % testimonials.length)
     }, AUTO_ADVANCE_MS)
 
     return () => window.clearTimeout(timer)
-  }, [active, isInView, testimonials.length])
+  }, [safeActive, isInView, testimonials.length])
 
   return (
     <section
@@ -180,17 +208,17 @@ export default function Testimonials({ cms = {} }: { cms?: Record<string, string
 
             <AnimatePresence mode="wait">
               <motion.div
-                key={active}
+                key={`${safeActive}-${t.id}`}
                 initial={{ opacity: 0, y: 22 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -14 }}
                 transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                {...cmsField('home', 'testimonials', 'items', 'testimonials_list', 'Testimonials List')}
               >
                 {/* Quote — large, no border, no bg */}
                 <p
                   className="font-heading font-semibold text-white leading-snug text-[22px] md:text-[28px] lg:text-[36px]"
                   style={{ letterSpacing: '-0.025em', lineHeight: 1.32 }}
-                  {...cmsField('home', 'testimonials', `t${t.n}_quote`, 'textarea', `Testimonial ${t.n} — Quote`)}
                 >
                   {t.quote}
                 </p>
@@ -198,27 +226,34 @@ export default function Testimonials({ cms = {} }: { cms?: Record<string, string
                 {/* Author — bare, below quote */}
                 <div className="mt-10 flex items-center gap-4">
                   <div
-                    className="rounded-full flex-shrink-0 flex items-center justify-center font-heading font-bold text-white text-[14px]"
+                    className="rounded-full flex-shrink-0 flex items-center justify-center font-heading font-bold text-white text-[14px] overflow-hidden"
                     style={{
                       width: 52, height: 52,
                       background: `linear-gradient(135deg, ${t.color}, ${t.gradEnd})`,
                       letterSpacing: '0.04em',
                     }}
                   >
-                    {t.initials}
+                    {t.avatar ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={t.avatar}
+                        alt={t.author}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      t.initials
+                    )}
                   </div>
                   <div>
                     <p
                       className="font-heading font-semibold text-white text-[16px] sm:text-[18px]"
                       style={{ letterSpacing: '-0.01em' }}
-                      {...cmsField('home', 'testimonials', `t${t.n}_author`, 'text', `Testimonial ${t.n} — Author`)}
                     >
                       {t.author}
                     </p>
                     <p
                       className="text-[14px] mt-0.5"
                       style={{ color: '#8E8C9E' }}
-                      {...cmsField('home', 'testimonials', `t${t.n}_role`, 'text', `Testimonial ${t.n} — Role`)}
                     >
                       {t.role}
                     </p>
@@ -229,13 +264,16 @@ export default function Testimonials({ cms = {} }: { cms?: Record<string, string
           </div>
 
           {/* ── Right: stacked persona cards ── */}
-          <div className="lg:col-span-5 flex flex-col gap-3">
+          <div
+            className="lg:col-span-5 flex flex-col gap-3"
+            {...cmsField('home', 'testimonials', 'items', 'testimonials_list', 'Testimonials List')}
+          >
             {testimonials.map((item, i) => {
-              const isActive = i === active
+              const isActive = i === safeActive
               return (
                 <motion.button
                   type="button"
-                  key={i}
+                  key={item.id || i}
                   onClick={() => setActive(i)}
                   initial={{ opacity: 0, x: 20 }}
                   whileInView={{ opacity: 1, x: 0 }}
@@ -251,9 +289,9 @@ export default function Testimonials({ cms = {} }: { cms?: Record<string, string
                   }}
                 >
                   {/* Full-perimeter border progress — starts from top and wraps all around */}
-                  {isActive && isInView && (
+                  {isActive && isInView && testimonials.length > 1 && (
                     <BorderProgress
-                      key={`progress-${active}`}
+                      key={`progress-${safeActive}`}
                       color={item.color}
                       gradEnd={item.gradEnd}
                       durationMs={AUTO_ADVANCE_MS}
@@ -263,7 +301,7 @@ export default function Testimonials({ cms = {} }: { cms?: Record<string, string
                   <div className="flex items-center gap-3">
                     {/* Avatar */}
                     <div
-                      className="flex-shrink-0 rounded-full flex items-center justify-center font-heading font-bold text-white transition-all duration-300 text-[14px]"
+                      className="flex-shrink-0 rounded-full flex items-center justify-center font-heading font-bold text-white transition-all duration-300 text-[14px] overflow-hidden"
                       style={{
                         width: isActive ? 44 : 38,
                         height: isActive ? 44 : 38,
@@ -274,7 +312,16 @@ export default function Testimonials({ cms = {} }: { cms?: Record<string, string
                         color: isActive ? '#fff' : '#6A6878',
                       }}
                     >
-                      {item.initials}
+                      {item.avatar ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={item.avatar}
+                          alt={item.author}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        item.initials
+                      )}
                     </div>
 
                     {/* Name + role */}

@@ -1,10 +1,19 @@
 import { SERVICES_LIST, NEED_HELP_CTA } from '@/lib/services-data'
 import { ABOUT_DEFAULTS } from '@/lib/about-content'
 import type { AllowedCmsPage } from '@/lib/admin-api'
+import {
+  DEFAULT_PLAN_FEATURES,
+  DEFAULT_TESTIMONIALS,
+} from '@/lib/cms-structured'
 
 type ServiceItem = (typeof SERVICES_LIST)[number]
 
-export type CmsFieldType = 'text' | 'textarea' | 'image'
+export type CmsFieldType =
+  | 'text'
+  | 'textarea'
+  | 'image'
+  | 'pricing_features'
+  | 'testimonials_list'
 
 export interface CmsFieldDefinition {
   /** Key stored in DB as `${sectionId}.${key}` (e.g. "headline_line1") */
@@ -453,7 +462,7 @@ export const CMS_PAGES: CmsPageDefinition[] = [
       {
         id: 'testimonials',
         name: 'Client Testimonials',
-        description: 'Interactive client feedback showcase with auto-advancing quotes.',
+        description: 'Add, edit, reorder, or delete client testimonials and upload author photos.',
         reorderable: true,
         hideable: true,
         deletable: true,
@@ -462,41 +471,11 @@ export const CMS_PAGES: CmsPageDefinition[] = [
           { key: 'heading_prefix', label: 'Heading — Main', type: 'text', defaultValue: 'What our clients' },
           { key: 'heading_accent', label: 'Heading — Gradient Word', type: 'text', defaultValue: 'say.' },
           {
-            key: 't1_quote',
-            label: 'Testimonial 1 — Quote',
-            type: 'textarea',
-            defaultValue:
-              'BrightAnts has been our secret weapon for two years. Every brief lands exactly right, every time — and faster than I thought possible.',
+            key: 'items',
+            label: 'Testimonials List (Add, Edit, Delete & Author Photos)',
+            type: 'testimonials_list',
+            defaultValue: JSON.stringify(DEFAULT_TESTIMONIALS),
           },
-          { key: 't1_author', label: 'Testimonial 1 — Author', type: 'text', defaultValue: 'Sarah Chen' },
-          { key: 't1_role', label: 'Testimonial 1 — Role', type: 'text', defaultValue: 'Creative Director, Momentum Agency' },
-          {
-            key: 't2_quote',
-            label: 'Testimonial 2 — Quote',
-            type: 'textarea',
-            defaultValue:
-              "I was sceptical about white-label at first. Now I couldn't run my agency without them. Expert quality, agency-beating turnaround times.",
-          },
-          { key: 't2_author', label: 'Testimonial 2 — Author', type: 'text', defaultValue: 'James Whitfield' },
-          { key: 't2_role', label: 'Testimonial 2 — Role', type: 'text', defaultValue: 'Founder, Apex Digital' },
-          {
-            key: 't3_quote',
-            label: 'Testimonial 3 — Quote',
-            type: 'textarea',
-            defaultValue:
-              'We scaled from 3 to 12 concurrent client projects without hiring a single person. BrightAnts made that possible.',
-          },
-          { key: 't3_author', label: 'Testimonial 3 — Author', type: 'text', defaultValue: 'Priya Nair' },
-          { key: 't3_role', label: 'Testimonial 3 — Role', type: 'text', defaultValue: 'Head of Design, Velocity Co' },
-          {
-            key: 't4_quote',
-            label: 'Testimonial 4 — Quote',
-            type: 'textarea',
-            defaultValue:
-              'The design quality is genuinely top-tier. Our clients think we have a 20-person in-house team. We have two.',
-          },
-          { key: 't4_author', label: 'Testimonial 4 — Author', type: 'text', defaultValue: 'Tom Eriksson' },
-          { key: 't4_role', label: 'Testimonial 4 — Role', type: 'text', defaultValue: 'MD, Nordic Digital Studio' },
         ],
       },
       {
@@ -926,18 +905,23 @@ export const CMS_PAGES: CmsPageDefinition[] = [
             defaultValue:
               'Retainer plans built for agencies who need reliable, expert-level output every month — with the flexibility to scale.',
           },
+          { key: 'monthly_label', label: 'Monthly Toggle Label', type: 'text', defaultValue: 'Monthly' },
+          { key: 'annual_label', label: 'Annual Toggle Label', type: 'text', defaultValue: 'Annual' },
+          { key: 'annual_badge', label: 'Annual Discount Badge', type: 'text', defaultValue: 'Save 15%' },
         ],
       },
       {
         id: 'plans',
         name: 'Retainer Plans & Enterprise',
-        description: 'Starter, Growth, and Scale retainer tiers plus Enterprise card.',
+        description: 'Edit monthly & annual prices, bullet points (add/delete/toggle), and plan details.',
         reorderable: true,
         hideable: true,
         deletable: true,
         fields: [
           { key: 'plan1_name', label: 'Plan 1 — Name', type: 'text', defaultValue: 'Starter' },
           { key: 'plan1_tagline', label: 'Plan 1 — Tagline', type: 'text', defaultValue: 'Occasional overflow' },
+          { key: 'plan1_monthly_price', label: 'Plan 1 — Monthly Price ($)', type: 'text', defaultValue: '1000' },
+          { key: 'plan1_annual_price', label: 'Plan 1 — Annual Price ($ / mo)', type: 'text', defaultValue: '850' },
           { key: 'plan1_hours', label: 'Plan 1 — Hours Badge', type: 'text', defaultValue: '42 hrs / month' },
           {
             key: 'plan1_desc',
@@ -945,9 +929,19 @@ export const CMS_PAGES: CmsPageDefinition[] = [
             type: 'textarea',
             defaultValue: 'For agencies testing the waters with white-label support. A reliable extra pair of hands without the overhead.',
           },
+          {
+            key: 'plan1_features',
+            label: 'Plan 1 — Feature Bullet Points',
+            type: 'pricing_features',
+            defaultValue: JSON.stringify(DEFAULT_PLAN_FEATURES[1]),
+          },
           { key: 'plan1_cta', label: 'Plan 1 — CTA Label', type: 'text', defaultValue: 'Get started' },
+
           { key: 'plan2_name', label: 'Plan 2 — Name', type: 'text', defaultValue: 'Growth' },
           { key: 'plan2_tagline', label: 'Plan 2 — Tagline', type: 'text', defaultValue: 'Most popular' },
+          { key: 'plan2_popular_badge', label: 'Plan 2 — Corner Badge', type: 'text', defaultValue: 'Most popular' },
+          { key: 'plan2_monthly_price', label: 'Plan 2 — Monthly Price ($)', type: 'text', defaultValue: '2000' },
+          { key: 'plan2_annual_price', label: 'Plan 2 — Annual Price ($ / mo)', type: 'text', defaultValue: '1700' },
           { key: 'plan2_hours', label: 'Plan 2 — Hours Badge', type: 'text', defaultValue: '85 hrs / month' },
           {
             key: 'plan2_desc',
@@ -955,9 +949,18 @@ export const CMS_PAGES: CmsPageDefinition[] = [
             type: 'textarea',
             defaultValue: 'Our most-used plan. Designed for agencies scaling client work with consistent, reliable demand every month.',
           },
+          {
+            key: 'plan2_features',
+            label: 'Plan 2 — Feature Bullet Points',
+            type: 'pricing_features',
+            defaultValue: JSON.stringify(DEFAULT_PLAN_FEATURES[2]),
+          },
           { key: 'plan2_cta', label: 'Plan 2 — CTA Label', type: 'text', defaultValue: 'Start with Growth' },
+
           { key: 'plan3_name', label: 'Plan 3 — Name', type: 'text', defaultValue: 'Scale' },
           { key: 'plan3_tagline', label: 'Plan 3 — Tagline', type: 'text', defaultValue: 'Full team overflow' },
+          { key: 'plan3_monthly_price', label: 'Plan 3 — Monthly Price ($)', type: 'text', defaultValue: '3000' },
+          { key: 'plan3_annual_price', label: 'Plan 3 — Annual Price ($ / mo)', type: 'text', defaultValue: '2550' },
           { key: 'plan3_hours', label: 'Plan 3 — Hours Badge', type: 'text', defaultValue: '168 hrs / month' },
           {
             key: 'plan3_desc',
@@ -965,7 +968,14 @@ export const CMS_PAGES: CmsPageDefinition[] = [
             type: 'textarea',
             defaultValue: 'For established agencies that need a committed, always-on design and development partner embedded in their workflow.',
           },
+          {
+            key: 'plan3_features',
+            label: 'Plan 3 — Feature Bullet Points',
+            type: 'pricing_features',
+            defaultValue: JSON.stringify(DEFAULT_PLAN_FEATURES[3]),
+          },
           { key: 'plan3_cta', label: 'Plan 3 — CTA Label', type: 'text', defaultValue: 'Talk to us' },
+
           { key: 'ent_eyebrow', label: 'Enterprise — Eyebrow', type: 'text', defaultValue: 'Enterprise & custom' },
           { key: 'ent_heading', label: 'Enterprise — Heading', type: 'text', defaultValue: 'Need something custom?' },
           {

@@ -32,7 +32,7 @@ interface Context {
 const actionSchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('update_fields'),
-    fields: z.record(z.string().min(1).max(160), z.string().max(10000)),
+    fields: z.record(z.string().min(1).max(160), z.string().max(30000)),
   }),
   z.object({
     action: z.literal('toggle_visibility'),
@@ -129,6 +129,70 @@ export async function PUT(req: NextRequest, { params }: Context) {
             `Invalid image URL for ${fullKey}. Must start with https://, http://, or /`,
             400
           )
+        }
+        if (meta.type === 'pricing_features') {
+          let parsed: unknown
+          try {
+            parsed = JSON.parse(value)
+          } catch {
+            return adminError(`Invalid feature list format for ${fullKey}`, 400)
+          }
+          if (!Array.isArray(parsed) || parsed.length > 30) {
+            return adminError(`Feature list for ${fullKey} must contain up to 30 items`, 400)
+          }
+          const sanitized = parsed
+            .filter((item): item is Record<string, unknown> => !!item && typeof item === 'object')
+            .map((item) => ({
+              text: String(item.text ?? '').trim().slice(0, 240),
+              included: Boolean(item.included),
+            }))
+            .filter((item) => item.text.length > 0)
+          entries.push({
+            section: meta.section,
+            key: meta.key,
+            value: JSON.stringify(sanitized),
+          })
+          continue
+        }
+        if (meta.type === 'testimonials_list') {
+          let parsed: unknown
+          try {
+            parsed = JSON.parse(value)
+          } catch {
+            return adminError(`Invalid testimonials format for ${fullKey}`, 400)
+          }
+          if (!Array.isArray(parsed) || parsed.length === 0 || parsed.length > 20) {
+            return adminError('Testimonials list must contain between 1 and 20 items', 400)
+          }
+          const sanitized = []
+          for (let i = 0; i < parsed.length; i++) {
+            const rawItem = parsed[i] as Record<string, unknown> | null
+            if (!rawItem || typeof rawItem !== 'object') continue
+            const avatar = String(rawItem.avatar ?? '').trim()
+            if (avatar && !isSafeHttpOrRelativeUrl(avatar)) {
+              return adminError(`Invalid author image URL on testimonial #${i + 1}`, 400)
+            }
+            const quote = String(rawItem.quote ?? '').trim().slice(0, 1000)
+            const author = String(rawItem.author ?? '').trim().slice(0, 120)
+            const role = String(rawItem.role ?? '').trim().slice(0, 160)
+            if (!quote && !author) continue
+            sanitized.push({
+              id: String(rawItem.id || `t-${i + 1}`).slice(0, 64),
+              quote,
+              author,
+              role,
+              avatar,
+            })
+          }
+          if (sanitized.length === 0) {
+            return adminError('At least one testimonial with a quote or author is required', 400)
+          }
+          entries.push({
+            section: meta.section,
+            key: meta.key,
+            value: JSON.stringify(sanitized),
+          })
+          continue
         }
         entries.push({
           section: meta.section,

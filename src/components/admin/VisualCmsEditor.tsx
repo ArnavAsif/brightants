@@ -8,6 +8,11 @@ import { uploadAdminImage } from '@/lib/admin-upload'
 import { CMS_PAGES, type CmsFieldDefinition } from '@/lib/cms-schema'
 import type { ResolvedCmsPageState, ResolvedCmsSection } from '@/lib/cms-content'
 import {
+  DEFAULT_TESTIMONIALS,
+  type PricingFeatureItem,
+  type TestimonialItem,
+} from '@/lib/cms-structured'
+import {
   AdminButton,
   AlertBanner,
   ConfirmDialog,
@@ -23,6 +28,69 @@ interface MediaLibraryItem {
   url: string
   size: number
   createdAt: string | null
+}
+
+function fieldTypeLabel(type: CmsFieldDefinition['type']): string {
+  if (type === 'image') return 'Image'
+  if (type === 'pricing_features') return 'Bullets'
+  if (type === 'testimonials_list') return 'Testimonials'
+  return 'Text'
+}
+
+function parseDraftPricingFeatures(
+  raw: string,
+  fallbackRaw: string
+): PricingFeatureItem[] {
+  for (const candidate of [raw, fallbackRaw]) {
+    if (!candidate) continue
+    try {
+      const parsed = JSON.parse(candidate)
+      if (Array.isArray(parsed)) {
+        return parsed
+          .filter((i): i is Record<string, unknown> => !!i && typeof i === 'object')
+          .map((i) => ({
+            text: String(i.text ?? ''),
+            included: Boolean(i.included),
+          }))
+      }
+    } catch {
+      // try fallback
+    }
+  }
+  return []
+}
+
+function parseDraftTestimonials(
+  raw: string,
+  fallbackRaw: string
+): TestimonialItem[] {
+  for (const candidate of [raw, fallbackRaw]) {
+    if (!candidate) continue
+    try {
+      const parsed = JSON.parse(candidate)
+      if (Array.isArray(parsed)) {
+        return parsed
+          .filter((i): i is Record<string, unknown> => !!i && typeof i === 'object')
+          .map((i, idx) => ({
+            id: String(i.id || `t-${idx + 1}`),
+            quote: String(i.quote ?? ''),
+            author: String(i.author ?? ''),
+            role: String(i.role ?? ''),
+            avatar: String(i.avatar ?? ''),
+          }))
+      }
+    } catch {
+      // try fallback
+    }
+  }
+  return DEFAULT_TESTIMONIALS
+}
+
+function authorInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'BA'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
 
 export default function VisualCmsEditor({
@@ -62,7 +130,7 @@ function VisualCmsEditorInner({
   const [dragOverSectionId, setDragOverSectionId] = useState<string | null>(null)
   const [trashOpen, setTrashOpen] = useState(false)
 
-  const [mediaOpen, setMediaOpen] = useState(false)
+  const [mediaOpenForKey, setMediaOpenForKey] = useState<string | null>(null)
   const [mediaItems, setMediaItems] = useState<MediaLibraryItem[]>([])
   const [mediaLoading, setMediaLoading] = useState(false)
 
@@ -439,8 +507,37 @@ function VisualCmsEditorInner({
     }
   }
 
-  const loadMediaLibrary = async () => {
-    setMediaOpen((prev) => !prev)
+  const handleUploadTestimonialAvatar = async (
+    fullKey: string,
+    items: TestimonialItem[],
+    index: number,
+    file: File
+  ) => {
+    const uploadKey = `${fullKey}#${index}`
+    setUploadingField(uploadKey)
+    setFeedback(null)
+    try {
+      const url = await uploadAdminImage(file)
+      const next = items.map((item, idx) =>
+        idx === index ? { ...item, avatar: url } : item
+      )
+      handleFieldChange(fullKey, JSON.stringify(next), 'testimonials_list')
+      setFeedback({
+        tone: 'info',
+        message: 'Author photo uploaded! Preview updated — click "Save Changes" to publish.',
+      })
+    } catch (err) {
+      setFeedback({
+        tone: 'error',
+        message: err instanceof Error ? err.message : 'Author photo upload failed',
+      })
+    } finally {
+      setUploadingField(null)
+    }
+  }
+
+  const toggleMediaLibrary = async (pickerKey: string) => {
+    setMediaOpenForKey((prev) => (prev === pickerKey ? null : pickerKey))
     if (mediaItems.length > 0) return
     setMediaLoading(true)
     try {
@@ -559,7 +656,7 @@ function VisualCmsEditorInner({
 
             <button
               type="button"
-              onClick={loadMediaLibrary}
+              onClick={() => void toggleMediaLibrary(fullKey)}
               className="px-2.5 py-2 rounded-lg text-xs font-medium bg-card hover:bg-white/[0.08] border border-white/[0.08] text-text-secondary hover:text-text transition-colors"
             >
               Library
@@ -567,7 +664,7 @@ function VisualCmsEditorInner({
           </div>
 
           {/* Media Library Picker */}
-          {mediaOpen && isFocused && (
+          {mediaOpenForKey === fullKey && (
             <div className="rounded-lg bg-[#141317] border border-white/[0.08] p-2.5 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-medium text-[#8E8C9E]">
@@ -575,7 +672,7 @@ function VisualCmsEditorInner({
                 </span>
                 <button
                   type="button"
-                  onClick={() => setMediaOpen(false)}
+                  onClick={() => setMediaOpenForKey(null)}
                   className="text-[11px] text-[#8E8C9E] hover:text-text"
                 >
                   Close
@@ -595,7 +692,7 @@ function VisualCmsEditorInner({
                       type="button"
                       onClick={() => {
                         handleFieldChange(fullKey, m.url, 'image')
-                        setMediaOpen(false)
+                        setMediaOpenForKey(null)
                       }}
                       className={cn(
                         'aspect-square rounded overflow-hidden border bg-black/40 hover:border-blue-light transition-colors',
@@ -631,6 +728,481 @@ function VisualCmsEditorInner({
               </AdminButton>
             </div>
           )}
+        </div>
+      )
+    }
+
+    if (field.type === 'pricing_features') {
+      const items = parseDraftPricingFeatures(value, field.defaultValue)
+      const updateItems = (next: PricingFeatureItem[]) => {
+        handleFieldChange(fullKey, JSON.stringify(next), 'pricing_features')
+      }
+
+      return (
+        <div
+          key={fullKey}
+          className={cn(
+            'rounded-xl border p-3.5 space-y-3 transition-colors',
+            isFocused
+              ? 'bg-blue/[0.08] border-blue-light/40'
+              : 'bg-[#18171b] border-white/[0.08]'
+          )}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => focusField(sec.id, fullKey)}
+              className="text-left text-xs font-semibold text-text hover:text-blue-pale transition-colors"
+            >
+              {field.label}
+            </button>
+            <div className="flex items-center gap-1.5">
+              {isDirty && (
+                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">
+                  Unsaved
+                </span>
+              )}
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.06] text-[#8E8C9E]">
+                {items.length} bullets
+              </span>
+            </div>
+          </div>
+
+          <p className="text-[11px] text-[#8E8C9E]">
+            Click ✓ / – to toggle included status, edit text, reorder, or add/delete bullet points.
+          </p>
+
+          <div className="space-y-2">
+            {items.map((item, idx) => (
+              <div
+                key={`${fullKey}-item-${idx}`}
+                className="flex items-center gap-1.5 rounded-lg bg-[#141317] border border-white/[0.08] p-1.5"
+              >
+                <button
+                  type="button"
+                  title={item.included ? 'Included (click to mark excluded)' : 'Excluded (click to mark included)'}
+                  onClick={() => {
+                    const next = items.map((row, i) =>
+                      i === idx ? { ...row, included: !row.included } : row
+                    )
+                    updateItems(next)
+                  }}
+                  className={cn(
+                    'size-6 rounded-full shrink-0 flex items-center justify-center text-xs font-bold transition-colors',
+                    item.included
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                      : 'bg-white/[0.06] text-[#6A6878] border border-white/[0.08]'
+                  )}
+                >
+                  {item.included ? '✓' : '–'}
+                </button>
+
+                <input
+                  type="text"
+                  value={item.text}
+                  onFocus={() => setSelectedFieldKey(fullKey)}
+                  onChange={(e) => {
+                    const next = items.map((row, i) =>
+                      i === idx ? { ...row, text: e.target.value } : row
+                    )
+                    updateItems(next)
+                  }}
+                  placeholder="Feature bullet text"
+                  className={cn(
+                    adminInputClass,
+                    'py-1.5 px-2 text-xs flex-1 min-w-0',
+                    !item.included && 'text-[#8E8C9E]'
+                  )}
+                />
+
+                <div className="flex items-center shrink-0">
+                  <button
+                    type="button"
+                    disabled={idx === 0}
+                    onClick={() => {
+                      if (idx === 0) return
+                      const next = [...items]
+                      const [moved] = next.splice(idx, 1)
+                      next.splice(idx - 1, 0, moved)
+                      updateItems(next)
+                    }}
+                    title="Move up"
+                    className="px-1 py-1 text-[11px] text-[#8E8C9E] hover:text-text disabled:opacity-25"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === items.length - 1}
+                    onClick={() => {
+                      if (idx === items.length - 1) return
+                      const next = [...items]
+                      const [moved] = next.splice(idx, 1)
+                      next.splice(idx + 1, 0, moved)
+                      updateItems(next)
+                    }}
+                    title="Move down"
+                    className="px-1 py-1 text-[11px] text-[#8E8C9E] hover:text-text disabled:opacity-25"
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = items.filter((_, i) => i !== idx)
+                      updateItems(next)
+                    }}
+                    title="Delete bullet point"
+                    className="px-1.5 py-1 text-xs text-[#8E8C9E] hover:text-red-pale"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <button
+              type="button"
+              disabled={items.length >= 30}
+              onClick={() => {
+                updateItems([...items, { text: 'New feature included', included: true }])
+              }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue/20 text-blue-pale border border-blue-light/30 hover:bg-blue/30 transition-colors disabled:opacity-40"
+            >
+              + Add bullet point
+            </button>
+
+            {isDirty && (
+              <button
+                type="button"
+                onClick={() => handleFieldChange(fullKey, savedValue, 'pricing_features')}
+                className="text-[11px] text-[#8E8C9E] hover:text-text"
+              >
+                Revert
+              </button>
+            )}
+          </div>
+        </div>
+      )
+    }
+
+    if (field.type === 'testimonials_list') {
+      const items = parseDraftTestimonials(value, field.defaultValue)
+      const updateItems = (next: TestimonialItem[]) => {
+        handleFieldChange(fullKey, JSON.stringify(next), 'testimonials_list')
+      }
+
+      return (
+        <div
+          key={fullKey}
+          className={cn(
+            'rounded-xl border p-3.5 space-y-3 transition-colors',
+            isFocused
+              ? 'bg-blue/[0.08] border-blue-light/40'
+              : 'bg-[#18171b] border-white/[0.08]'
+          )}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => focusField(sec.id, fullKey)}
+              className="text-left text-xs font-semibold text-text hover:text-blue-pale transition-colors"
+            >
+              {field.label}
+            </button>
+            <div className="flex items-center gap-1.5">
+              {isDirty && (
+                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">
+                  Unsaved
+                </span>
+              )}
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.06] text-[#8E8C9E]">
+                {items.length} total
+              </span>
+            </div>
+          </div>
+
+          <p className="text-[11px] text-[#8E8C9E]">
+            Add or delete client testimonials, edit quote/author/role, and upload author photos.
+          </p>
+
+          <div className="space-y-3">
+            {items.map((item, idx) => {
+              const pickerKey = `${fullKey}#${idx}`
+              const isUploadingAvatar = uploadingField === pickerKey
+              const accentGrad =
+                idx % 2 === 0
+                  ? 'linear-gradient(135deg, #1A56C8, #4A7DE8)'
+                  : 'linear-gradient(135deg, #E8231A, #F04840)'
+
+              return (
+                <div
+                  key={item.id || `${fullKey}-${idx}`}
+                  className="rounded-xl bg-[#141317] border border-white/[0.08] p-3 space-y-2.5"
+                >
+                  {/* Card Top Bar */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-text truncate">
+                      #{idx + 1} {item.author || 'Untitled Testimonial'}
+                    </span>
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => {
+                          if (idx === 0) return
+                          const next = [...items]
+                          const [moved] = next.splice(idx, 1)
+                          next.splice(idx - 1, 0, moved)
+                          updateItems(next)
+                        }}
+                        title="Move up"
+                        className="px-1.5 py-0.5 rounded text-[11px] text-[#8E8C9E] hover:text-text hover:bg-white/[0.06] disabled:opacity-25"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === items.length - 1}
+                        onClick={() => {
+                          if (idx === items.length - 1) return
+                          const next = [...items]
+                          const [moved] = next.splice(idx, 1)
+                          next.splice(idx + 1, 0, moved)
+                          updateItems(next)
+                        }}
+                        title="Move down"
+                        className="px-1.5 py-0.5 rounded text-[11px] text-[#8E8C9E] hover:text-text hover:bg-white/[0.06] disabled:opacity-25"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        disabled={items.length <= 1}
+                        onClick={() => {
+                          if (items.length <= 1) return
+                          const next = items.filter((_, i) => i !== idx)
+                          updateItems(next)
+                        }}
+                        title={items.length <= 1 ? 'Keep at least 1 testimonial' : 'Delete testimonial'}
+                        className="px-1.5 py-0.5 rounded text-xs text-[#8E8C9E] hover:text-red-pale hover:bg-red/10 disabled:opacity-25"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Author Avatar Upload / Picker */}
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className="size-11 rounded-full shrink-0 flex items-center justify-center font-heading font-bold text-white text-xs overflow-hidden border border-white/[0.12]"
+                      style={{ background: accentGrad }}
+                    >
+                      {item.avatar ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={item.avatar}
+                          alt={item.author || 'Author avatar'}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        authorInitials(item.author)
+                      )}
+                    </div>
+
+                    <div className="flex-1 min-w-0 flex flex-wrap items-center gap-1.5">
+                      <label
+                        className={cn(
+                          'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium cursor-pointer transition-colors border',
+                          'bg-blue/20 text-blue-pale border-blue-light/35 hover:bg-blue/30',
+                          isUploadingAvatar && 'opacity-50 pointer-events-none'
+                        )}
+                      >
+                        {isUploadingAvatar ? 'Uploading…' : item.avatar ? 'Replace photo' : 'Upload photo'}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,image/gif"
+                          className="hidden"
+                          disabled={isUploadingAvatar}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0]
+                            e.target.value = ''
+                            if (f) void handleUploadTestimonialAvatar(fullKey, items, idx, f)
+                          }}
+                        />
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={() => void toggleMediaLibrary(pickerKey)}
+                        className="px-2 py-1.5 rounded-lg text-[11px] font-medium bg-card hover:bg-white/[0.08] border border-white/[0.08] text-text-secondary hover:text-text transition-colors"
+                      >
+                        Library
+                      </button>
+
+                      {item.avatar && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = items.map((row, i) =>
+                              i === idx ? { ...row, avatar: '' } : row
+                            )
+                            updateItems(next)
+                          }}
+                          className="px-2 py-1.5 rounded-lg text-[11px] text-[#8E8C9E] hover:text-red-pale transition-colors"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Inline Media Library Picker for this author */}
+                  {mediaOpenForKey === pickerKey && (
+                    <div className="rounded-lg bg-[#100f13] border border-white/[0.08] p-2 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-medium text-[#8E8C9E]">
+                          Pick author photo
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setMediaOpenForKey(null)}
+                          className="text-[11px] text-[#8E8C9E] hover:text-text"
+                        >
+                          Close
+                        </button>
+                      </div>
+                      {mediaLoading ? (
+                        <p className="text-[11px] text-[#8E8C9E] py-2 text-center">Loading…</p>
+                      ) : mediaItems.length === 0 ? (
+                        <p className="text-[11px] text-[#8E8C9E] py-2 text-center">
+                          No uploaded images yet.
+                        </p>
+                      ) : (
+                        <div className="grid grid-cols-4 gap-1.5 max-h-32 overflow-y-auto">
+                          {mediaItems.map((m) => (
+                            <button
+                              key={m.name}
+                              type="button"
+                              onClick={() => {
+                                const next = items.map((row, i) =>
+                                  i === idx ? { ...row, avatar: m.url } : row
+                                )
+                                updateItems(next)
+                                setMediaOpenForKey(null)
+                              }}
+                              className={cn(
+                                'aspect-square rounded overflow-hidden border bg-black/40 hover:border-blue-light transition-colors',
+                                item.avatar === m.url
+                                  ? 'border-blue-light ring-1 ring-blue-light'
+                                  : 'border-white/[0.08]'
+                              )}
+                              title={m.name}
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={m.url} alt="" className="w-full h-full object-cover" />
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Author Name + Role */}
+                  <div className="grid grid-cols-1 gap-2">
+                    <div>
+                      <label className="block text-[10px] font-medium text-[#8E8C9E] mb-1">
+                        Author Name
+                      </label>
+                      <input
+                        type="text"
+                        value={item.author}
+                        onFocus={() => setSelectedFieldKey(fullKey)}
+                        onChange={(e) => {
+                          const next = items.map((row, i) =>
+                            i === idx ? { ...row, author: e.target.value } : row
+                          )
+                          updateItems(next)
+                        }}
+                        placeholder="e.g. Sarah Chen"
+                        className={cn(adminInputClass, 'py-1.5 text-xs')}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-medium text-[#8E8C9E] mb-1">
+                        Role & Company
+                      </label>
+                      <input
+                        type="text"
+                        value={item.role}
+                        onFocus={() => setSelectedFieldKey(fullKey)}
+                        onChange={(e) => {
+                          const next = items.map((row, i) =>
+                            i === idx ? { ...row, role: e.target.value } : row
+                          )
+                          updateItems(next)
+                        }}
+                        placeholder="e.g. Creative Director, Momentum Agency"
+                        className={cn(adminInputClass, 'py-1.5 text-xs')}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-medium text-[#8E8C9E] mb-1">
+                        Testimonial Quote
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={item.quote}
+                        onFocus={() => setSelectedFieldKey(fullKey)}
+                        onChange={(e) => {
+                          const next = items.map((row, i) =>
+                            i === idx ? { ...row, quote: e.target.value } : row
+                          )
+                          updateItems(next)
+                        }}
+                        placeholder="Write what the client said…"
+                        className={cn(adminInputClass, 'py-1.5 text-xs leading-relaxed resize-y')}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <button
+              type="button"
+              disabled={items.length >= 20}
+              onClick={() => {
+                updateItems([
+                  ...items,
+                  {
+                    id: `t-${Date.now()}`,
+                    quote: 'Working with BrightAnts made scaling our agency effortless.',
+                    author: 'New Client',
+                    role: 'Founder, Partner Agency',
+                    avatar: '',
+                  },
+                ])
+              }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue/20 text-blue-pale border border-blue-light/30 hover:bg-blue/30 transition-colors disabled:opacity-40"
+            >
+              + Add testimonial
+            </button>
+
+            {isDirty && (
+              <button
+                type="button"
+                onClick={() => handleFieldChange(fullKey, savedValue, 'testimonials_list')}
+                className="text-[11px] text-[#8E8C9E] hover:text-text"
+              >
+                Revert
+              </button>
+            )}
+          </div>
         </div>
       )
     }
@@ -1173,7 +1745,7 @@ function VisualCmsEditorInner({
                   </h2>
                 </div>
                 <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-blue/20 text-blue-pale shrink-0">
-                  {selectedFieldMeta.field.type === 'image' ? 'Image' : 'Text'}
+                  {fieldTypeLabel(selectedFieldMeta.field.type)}
                 </span>
               </div>
             ) : selectedSection ? (
@@ -1226,7 +1798,7 @@ function VisualCmsEditorInner({
                           >
                             <span className="truncate">{f.label}</span>
                             <span className="text-[10px] text-[#7A7888] shrink-0">
-                              {f.type === 'image' ? 'Image' : 'Text'}
+                              {fieldTypeLabel(f.type)}
                             </span>
                           </button>
                         )
