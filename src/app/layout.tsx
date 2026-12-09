@@ -74,6 +74,9 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID
+    ?.trim()
+    .replace(/^["']+|["']+$/g, '')
+    .trim()
 
   return (
     <html lang="en" className={`${figtree.variable} ${roboto.variable}`}>

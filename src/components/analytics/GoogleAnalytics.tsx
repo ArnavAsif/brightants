@@ -47,7 +47,7 @@ export default function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps)
   const searchParams = useSearchParams()
   const lastTrackedUrlRef = useRef<string | null>(null)
 
-  const id = (measurementId || '').trim()
+  const id = (measurementId || '').trim().replace(/^["']+|["']+$/g, '').trim()
   const isValidId = VALID_GA4_ID.test(id)
   const isAdminRoute = pathname?.startsWith('/admin') ?? false
 

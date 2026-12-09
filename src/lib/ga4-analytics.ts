@@ -41,9 +41,13 @@ interface Ga4Config {
   measurementId: string | null
 }
 
+function cleanEnvValue(raw: string | undefined): string {
+  return (raw || '').trim().replace(/^["']+|["']+$/g, '').trim()
+}
+
 function normalizePrivateKey(raw: string): string {
-  const trimmed = raw.trim().replace(/^["']|["']$/g, '')
-  return trimmed.replace(/\\n/g, '\n')
+  const cleaned = cleanEnvValue(raw)
+  return cleaned.replace(/\\n/g, '\n')
 }
 
 export function getGa4ConfigStatus(): {
@@ -52,11 +56,11 @@ export function getGa4ConfigStatus(): {
   missingEnvVars: string[]
   configIssue?: string
 } {
-  const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || null
-  const rawPropertyId = (process.env.GA4_PROPERTY_ID || '').trim()
+  const measurementId = cleanEnvValue(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID) || null
+  const rawPropertyId = cleanEnvValue(process.env.GA4_PROPERTY_ID)
   const propertyId = rawPropertyId.replace(/^properties\//i, '')
-  const clientEmail = (process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL || '').trim()
-  const rawPrivateKey = (process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY || '').trim()
+  const clientEmail = cleanEnvValue(process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL)
+  const rawPrivateKey = cleanEnvValue(process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY)
 
   const missingEnvVars: string[] = []
   if (!propertyId) missingEnvVars.push('GA4_PROPERTY_ID')
