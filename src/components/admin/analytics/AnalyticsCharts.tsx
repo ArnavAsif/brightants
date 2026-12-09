@@ -24,11 +24,19 @@ export function TimeSeriesAreaChart({
   granularity,
   onGranularityChange,
   disabled,
+  title = 'Visitors & Page Views Over Time',
+  subtitle = 'Track audience growth and content engagement across your selected period',
+  badge,
+  hideGranularity = false,
 }: {
   points: AnalyticsTimeSeriesPoint[]
   granularity: AnalyticsGranularity
   onGranularityChange: (g: AnalyticsGranularity) => void
   disabled?: boolean
+  title?: string
+  subtitle?: string
+  badge?: React.ReactNode
+  hideGranularity?: boolean
 }) {
   const [metricMode, setMetricMode] = useState<MetricMode>('both')
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
@@ -106,12 +114,13 @@ export function TimeSeriesAreaChart({
       {/* Chart Header Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 border-b border-white/[0.08]">
         <div>
-          <h2 className="font-heading font-semibold text-sm text-text">
-            Visitors &amp; Page Views Over Time
-          </h2>
-          <p className="text-xs text-[#8E8C9E] mt-0.5">
-            Track audience growth and content engagement across your selected period
-          </p>
+          <div className="flex items-center gap-2">
+            <h2 className="font-heading font-semibold text-sm text-text">
+              {title}
+            </h2>
+            {badge}
+          </div>
+          <p className="text-xs text-[#8E8C9E] mt-0.5">{subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -141,30 +150,32 @@ export function TimeSeriesAreaChart({
           </div>
 
           {/* Granularity Toggle */}
-          <div className="inline-flex rounded-lg bg-[#18171b] border border-white/[0.08] p-0.5">
-            {(
-              [
-                { id: 'daily', label: 'Daily' },
-                { id: 'weekly', label: 'Weekly' },
-                { id: 'monthly', label: 'Monthly' },
-              ] as const
-            ).map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                disabled={disabled}
-                onClick={() => onGranularityChange(g.id)}
-                className={cn(
-                  'px-2.5 py-1 rounded-md text-xs font-medium transition-colors disabled:opacity-50',
-                  granularity === g.id
-                    ? 'bg-blue/25 text-blue-pale border border-blue-light/30'
-                    : 'text-[#8E8C9E] hover:text-text border border-transparent'
-                )}
-              >
-                {g.label}
-              </button>
-            ))}
-          </div>
+          {!hideGranularity && (
+            <div className="inline-flex rounded-lg bg-[#18171b] border border-white/[0.08] p-0.5">
+              {(
+                [
+                  { id: 'daily', label: 'Daily' },
+                  { id: 'weekly', label: 'Weekly' },
+                  { id: 'monthly', label: 'Monthly' },
+                ] as const
+              ).map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => onGranularityChange(g.id)}
+                  className={cn(
+                    'px-2.5 py-1 rounded-md text-xs font-medium transition-colors disabled:opacity-50',
+                    granularity === g.id
+                      ? 'bg-blue/25 text-blue-pale border border-blue-light/30'
+                      : 'text-[#8E8C9E] hover:text-text border border-transparent'
+                  )}
+                >
+                  {g.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -376,8 +387,12 @@ const DEVICE_COLORS: Record<string, { stroke: string; badge: string }> = {
 
 export function DeviceDonutChart({
   devices,
+  badge,
+  centerLabel = 'Total Visitors',
 }: {
   devices: AnalyticsDeviceBreakdown[]
+  badge?: React.ReactNode
+  centerLabel?: string
 }) {
   const [activeDevice, setActiveDevice] = useState<string | null>(null)
   const totalVisitors = devices.reduce((sum, d) => sum + d.visitors, 0)
@@ -421,9 +436,12 @@ export function DeviceDonutChart({
   return (
     <div className="p-5 flex flex-col justify-between h-full">
       <div className="mb-4">
-        <h2 className="font-heading font-semibold text-sm text-text">
-          Device Breakdown
-        </h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-heading font-semibold text-sm text-text">
+            Device Breakdown
+          </h2>
+          {badge}
+        </div>
         <p className="text-xs text-[#8E8C9E] mt-0.5">
           Visitors by Desktop, Mobile &amp; Tablet
         </p>
@@ -476,7 +494,7 @@ export function DeviceDonutChart({
                   : formatCompact(totalVisitors)}
               </span>
               <span className="text-[11px] text-[#8E8C9E]">
-                {highlighted ? highlighted.device : 'Total Visitors'}
+                {highlighted ? highlighted.device : centerLabel}
               </span>
             </div>
           </div>
@@ -503,7 +521,8 @@ export function DeviceDonutChart({
                 </div>
                 <div className="flex items-center gap-3 shrink-0 tabular-nums">
                   <span className="text-xs text-[#8E8C9E]">
-                    {seg.visitors.toLocaleString()}
+                    {seg.visitors.toLocaleString()}{' '}
+                    {seg.visitors === 1 ? 'user' : 'users'}
                   </span>
                   <span className="text-xs font-semibold text-text w-11 text-right">
                     {seg.share}%

@@ -71,19 +71,30 @@ export interface AnalyticsTopPage {
   bounceRate: number
 }
 
+export interface AnalyticsRealtimeEvent {
+  name: string
+  count: number
+}
+
 export interface AnalyticsRealtimeActivity {
   available: boolean
   activeUsers30m: number
   pageViews30m: number
+  minuteSeries: AnalyticsTimeSeriesPoint[]
+  devices: AnalyticsDeviceBreakdown[]
+  countries: AnalyticsCountryMetric[]
+  events: AnalyticsRealtimeEvent[]
   topActivePages: Array<{
     title: string
     activeUsers: number
     views: number
   }>
   recentLocations: Array<{
+    city?: string
     country: string
     device: string
     activeUsers: number
+    views: number
   }>
 }
 
@@ -99,6 +110,7 @@ export interface AnalyticsReportData {
   configured: true
   measurementId: string | null
   propertyIdMasked: string
+  propertyTimeZone?: string
   dateRange: AnalyticsDateRange
   fetchedAt: string
   cached: boolean

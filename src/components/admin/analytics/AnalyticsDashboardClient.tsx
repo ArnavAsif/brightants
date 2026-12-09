@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import type {
   AnalyticsGranularity,
@@ -45,6 +45,49 @@ function formatUpdatedTime(iso: string): string {
   } catch {
     return ''
   }
+}
+
+function pluralize(count: number, singular: string, plural?: string): string {
+  return `${count.toLocaleString()} ${count === 1 ? singular : (plural ?? `${singular}s`)}`
+}
+
+const EVENT_LABELS: Record<string, string> = {
+  page_view: 'Page Views',
+  scroll: 'Deep Scrolls (90%)',
+  user_engagement: 'Engaged Interactions',
+  first_visit: 'First-Time Visits',
+  session_start: 'Sessions Started',
+  click: 'Outbound Link Clicks',
+  file_download: 'File Downloads',
+  view_search_results: 'Site Searches',
+}
+
+function formatEventLabel(name: string): string {
+  if (EVENT_LABELS[name]) return EVENT_LABELS[name]
+  return name
+    .split('_')
+    .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
+    .join(' ')
+}
+
+function LivePill({ label = 'Live 30m' }: { label?: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 shrink-0">
+      <span className="relative flex size-1.5">
+        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+        <span className="relative inline-flex rounded-full size-1.5 bg-emerald-400" />
+      </span>
+      {label}
+    </span>
+  )
+}
+
+function SyncingPill() {
+  return (
+    <span className="inline-flex items-center text-[11px] font-medium px-1.5 py-0.5 rounded bg-white/[0.06] text-[#9A98A8] shrink-0">
+      24h sync
+    </span>
+  )
 }
 
 function DeltaBadge({
@@ -116,6 +159,7 @@ export default function AnalyticsDashboardClient({
   const [error, setError] = useState<string | null>(initialError)
   const [loading, setLoading] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
+  const [autoRefresh, setAutoRefresh] = useState(false)
 
   const initialRange =
     initialData && initialData.configured ? initialData.dateRange : null
@@ -239,7 +283,7 @@ export default function AnalyticsDashboardClient({
     })
   }
 
-  const handleRefresh = () => {
+  const handleRefresh = useCallback(() => {
     void fetchReport({
       nextPreset: preset,
       nextStart: preset === 'custom' ? customStart : undefined,
@@ -247,9 +291,51 @@ export default function AnalyticsDashboardClient({
       nextGranularity: granularity,
       forceRefresh: true,
     })
-  }
+  }, [fetchReport, preset, customStart, customEnd, granularity])
+
+  useEffect(() => {
+    if (!autoRefresh) return
+    const timer = window.setInterval(() => {
+      handleRefresh()
+    }, 30_000)
+    return () => window.clearInterval(timer)
+  }, [autoRefresh, handleRefresh])
 
   const isConfigured = data?.configured === true
+  const hasStandardData =
+    isConfigured &&
+    (data.overview.totalVisitors > 0 ||
+      data.overview.totalPageViews > 0 ||
+      data.timeSeries.length > 0)
+  const hasLiveData =
+    isConfigured &&
+    data.realtimeActivity.available &&
+    (data.realtimeActivity.activeUsers30m > 0 ||
+      data.realtimeActivity.pageViews30m > 0)
+  const showLiveFallback =
+    isConfigured &&
+    !hasStandardData &&
+    hasLiveData &&
+    data.dateRange.preset !== 'custom'
+
+  const effectiveTimeSeries =
+    isConfigured && data.timeSeries.length > 0
+      ? data.timeSeries
+      : showLiveFallback
+        ? data.realtimeActivity.minuteSeries
+        : []
+  const effectiveDevices =
+    isConfigured && data.devices.length > 0
+      ? data.devices
+      : showLiveFallback
+        ? data.realtimeActivity.devices
+        : []
+  const effectiveCountries =
+    isConfigured && data.countries.length > 0
+      ? data.countries
+      : showLiveFallback
+        ? data.realtimeActivity.countries
+        : []
 
   return (
     <div className="space-y-6">
@@ -267,6 +353,27 @@ export default function AnalyticsDashboardClient({
             <StatusBadge tone={isConfigured ? 'success' : 'warning'} dot>
               {isConfigured ? 'GA4 Data API Connected' : 'API Setup Required'}
             </StatusBadge>
+            {isConfigured && (
+              <button
+                type="button"
+                onClick={() => setAutoRefresh((v) => !v)}
+                className={cn(
+                  'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors',
+                  autoRefresh
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                    : 'bg-card/60 text-text-secondary hover:text-text border-white/[0.08]'
+                )}
+                title="Automatically refresh analytics every 30 seconds"
+              >
+                <span
+                  className={cn(
+                    'size-1.5 rounded-full',
+                    autoRefresh ? 'bg-emerald-400 animate-pulse' : 'bg-[#7A7888]'
+                  )}
+                />
+                {autoRefresh ? 'Auto: 30s' : 'Auto-refresh'}
+              </button>
+            )}
             <AdminButton
               variant="secondary"
               size="sm"
@@ -489,57 +596,43 @@ export default function AnalyticsDashboardClient({
       {/* Full Live Analytics Dashboard */}
       {!loading && data && data.configured && (
         <>
+          {/* Clear Notice when Live Data is Flowing while Historical GA4 Reports are Still Syncing */}
+          {showLiveFallback && (
+            <div className="rounded-xl bg-blue/10 border border-blue-light/25 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <LivePill label="Live Data Active" />
+                  <p className="text-sm font-heading font-semibold text-text">
+                    Showing real-time 30-minute analytics while GA4 processes historical reports
+                  </p>
+                </div>
+                <p className="text-xs text-text-secondary leading-relaxed">
+                  Your website is actively sending traffic to GA4 right now (
+                  <strong className="text-text">
+                    {pluralize(data.realtimeActivity.activeUsers30m, 'active visitor')}
+                  </strong>
+                  ,{' '}
+                  <strong className="text-text">
+                    {pluralize(data.realtimeActivity.pageViews30m, 'page view')}
+                  </strong>
+                  ). On a newly connected GA4 property, Google takes up to 24 hours to build
+                  standard daily/30-day reports (Traffic Sources, Avg. Time &amp; Bounce Rate) —
+                  once processed, all historical charts will populate automatically.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* 5 Overview KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {/* Total Visitors */}
-            <AdminCard className="p-5">
-              <div className="flex items-center justify-between gap-2 mb-2.5">
-                <span className="text-xs font-medium text-text-secondary">
-                  Total Visitors
-                </span>
-                <DeltaBadge value={data.overview.visitorsChange} />
-              </div>
-              <div className="text-2xl sm:text-3xl font-heading font-bold text-text tabular-nums">
-                {data.overview.totalVisitors.toLocaleString()}
-              </div>
-              <p className="text-xs text-[#8E8C9E] mt-1.5 tabular-nums">
-                {data.overview.newUsers.toLocaleString()} new ·{' '}
-                {data.overview.sessions.toLocaleString()} sessions
-              </p>
-            </AdminCard>
-
-            {/* Total Page Views */}
-            <AdminCard className="p-5">
-              <div className="flex items-center justify-between gap-2 mb-2.5">
-                <span className="text-xs font-medium text-text-secondary">
-                  Total Page Views
-                </span>
-                <DeltaBadge value={data.overview.pageViewsChange} />
-              </div>
-              <div className="text-2xl sm:text-3xl font-heading font-bold text-text tabular-nums">
-                {data.overview.totalPageViews.toLocaleString()}
-              </div>
-              <p className="text-xs text-[#8E8C9E] mt-1.5 tabular-nums">
-                {data.overview.sessions > 0
-                  ? `${(data.overview.totalPageViews / data.overview.sessions).toFixed(1)} views / session`
-                  : 'Across all tracked pages'}
-              </p>
-            </AdminCard>
-
-            {/* Active Users (Live + Period) */}
+            {/* 1. Active Right Now (Deduplicated Unique Visitors in Last 30m) */}
             <AdminCard className="p-5 bg-blue/10 border-blue-light/25">
               <div className="flex items-center justify-between gap-2 mb-2.5">
                 <span className="text-xs font-medium text-blue-pale">
-                  Active Users
+                  Active Right Now
                 </span>
                 {data.overview.realtimeActiveUsers !== null ? (
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-300">
-                    <span className="relative flex size-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full size-2 bg-emerald-400" />
-                    </span>
-                    Live 30m
-                  </span>
+                  <LivePill />
                 ) : (
                   <span className="text-[11px] text-blue-pale/75">Period</span>
                 )}
@@ -551,40 +644,108 @@ export default function AnalyticsDashboardClient({
               </div>
               <p className="text-xs text-blue-pale/80 mt-1.5 tabular-nums">
                 {data.overview.realtimeActiveUsers !== null
-                  ? `${data.overview.activeUsers.toLocaleString()} active in range`
+                  ? hasStandardData
+                    ? `Unique in 30m · ${data.overview.activeUsers.toLocaleString()} in range`
+                    : 'Unique visitors in last 30 min'
                   : 'Engaged visitors in range'}
               </p>
             </AdminCard>
 
-            {/* Avg Engagement Time */}
+            {/* 2. Total Visitors */}
             <AdminCard className="p-5">
               <div className="flex items-center justify-between gap-2 mb-2.5">
                 <span className="text-xs font-medium text-text-secondary">
-                  Avg. Engagement
+                  Total Visitors
                 </span>
-                <DeltaBadge value={data.overview.engagementTimeChange} />
+                {showLiveFallback ? (
+                  <LivePill />
+                ) : (
+                  <DeltaBadge value={data.overview.visitorsChange} />
+                )}
               </div>
               <div className="text-2xl sm:text-3xl font-heading font-bold text-text tabular-nums">
-                {formatDuration(data.overview.avgEngagementTimeSeconds)}
+                {(showLiveFallback
+                  ? data.realtimeActivity.activeUsers30m
+                  : data.overview.totalVisitors
+                ).toLocaleString()}
               </div>
-              <p className="text-xs text-[#8E8C9E] mt-1.5">
-                Active focus per user
+              <p className="text-xs text-[#8E8C9E] mt-1.5 tabular-nums">
+                {showLiveFallback
+                  ? 'Last 30 min · 24h report syncing'
+                  : `${data.overview.newUsers.toLocaleString()} new · ${data.overview.sessions.toLocaleString()} sessions`}
               </p>
             </AdminCard>
 
-            {/* Bounce / Engagement Rate */}
+            {/* 3. Total Page Views */}
+            <AdminCard className="p-5">
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <span className="text-xs font-medium text-text-secondary">
+                  Total Page Views
+                </span>
+                {showLiveFallback ? (
+                  <LivePill />
+                ) : (
+                  <DeltaBadge value={data.overview.pageViewsChange} />
+                )}
+              </div>
+              <div className="text-2xl sm:text-3xl font-heading font-bold text-text tabular-nums">
+                {(showLiveFallback
+                  ? data.realtimeActivity.pageViews30m
+                  : data.overview.totalPageViews
+                ).toLocaleString()}
+              </div>
+              <p className="text-xs text-[#8E8C9E] mt-1.5 tabular-nums">
+                {showLiveFallback
+                  ? 'Pages loaded in last 30 min'
+                  : data.overview.sessions > 0
+                    ? `${(data.overview.totalPageViews / data.overview.sessions).toFixed(1)} views / session`
+                    : 'Across all tracked pages'}
+              </p>
+            </AdminCard>
+
+            {/* 4. Avg. Time on Site */}
+            <AdminCard className="p-5">
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <span className="text-xs font-medium text-text-secondary">
+                  Avg. Time on Site
+                </span>
+                {showLiveFallback ? (
+                  <SyncingPill />
+                ) : (
+                  <DeltaBadge value={data.overview.engagementTimeChange} />
+                )}
+              </div>
+              <div className="text-2xl sm:text-3xl font-heading font-bold text-text tabular-nums">
+                {showLiveFallback
+                  ? '—'
+                  : formatDuration(data.overview.avgEngagementTimeSeconds)}
+              </div>
+              <p className="text-xs text-[#8E8C9E] mt-1.5">
+                {showLiveFallback
+                  ? 'Ready after GA4 24h sync'
+                  : 'Average active time per visitor'}
+              </p>
+            </AdminCard>
+
+            {/* 5. Engagement & Bounce Rate */}
             <AdminCard className="p-5">
               <div className="flex items-center justify-between gap-2 mb-2.5">
                 <span className="text-xs font-medium text-text-secondary">
                   Engagement Rate
                 </span>
-                <DeltaBadge value={data.overview.engagementRateChange} />
+                {showLiveFallback ? (
+                  <SyncingPill />
+                ) : (
+                  <DeltaBadge value={data.overview.engagementRateChange} />
+                )}
               </div>
               <div className="text-2xl sm:text-3xl font-heading font-bold text-text tabular-nums">
-                {data.overview.engagementRate}%
+                {showLiveFallback ? '—' : `${data.overview.engagementRate}%`}
               </div>
               <p className="text-xs text-[#8E8C9E] mt-1.5 tabular-nums">
-                Bounce rate: {data.overview.bounceRate}%
+                {showLiveFallback
+                  ? 'Bounce rate ready after 24h sync'
+                  : `Bounce rate: ${data.overview.bounceRate}%`}
               </p>
             </AdminCard>
           </div>
@@ -593,36 +754,60 @@ export default function AnalyticsDashboardClient({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             <AdminCard className="lg:col-span-8 overflow-hidden">
               <TimeSeriesAreaChart
-                points={data.timeSeries}
+                points={effectiveTimeSeries}
                 granularity={granularity}
                 onGranularityChange={handleGranularityChange}
                 disabled={loading || refreshing}
+                title={
+                  showLiveFallback
+                    ? 'Live Activity Over Last 30 Minutes'
+                    : 'Visitors & Page Views Over Time'
+                }
+                subtitle={
+                  showLiveFallback
+                    ? 'Minute-by-minute active visitors and page views via GA4 Realtime API'
+                    : 'Track audience growth and content engagement across your selected period'
+                }
+                badge={showLiveFallback ? <LivePill /> : undefined}
+                hideGranularity={showLiveFallback}
               />
             </AdminCard>
 
             <AdminCard className="lg:col-span-4">
-              <DeviceDonutChart devices={data.devices} />
+              <DeviceDonutChart
+                devices={effectiveDevices}
+                badge={showLiveFallback ? <LivePill /> : undefined}
+                centerLabel={showLiveFallback ? 'Active Users' : 'Total Visitors'}
+              />
             </AdminCard>
           </div>
 
-          {/* Traffic Sources & Countries Row */}
+          {/* Traffic Sources (or Live Tracked Events during 24h sync) & Countries Row */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Traffic Sources */}
+            {/* Traffic Sources / Live Tracked Events */}
             <AdminCard className="overflow-hidden">
-              <div className="px-5 py-4 border-b border-white/[0.08]">
-                <h2 className="font-heading font-semibold text-sm text-text">
-                  Traffic Sources
-                </h2>
-                <p className="text-xs text-[#8E8C9E] mt-0.5">
-                  Top acquisition channels and source/medium breakdown
-                </p>
+              <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-heading font-semibold text-sm text-text">
+                    {data.trafficSources.length === 0 &&
+                    showLiveFallback &&
+                    data.realtimeActivity.events.length > 0
+                      ? 'Live Website Events'
+                      : 'Traffic Sources'}
+                  </h2>
+                  <p className="text-xs text-[#8E8C9E] mt-0.5">
+                    {data.trafficSources.length === 0 &&
+                    showLiveFallback &&
+                    data.realtimeActivity.events.length > 0
+                      ? 'Real-time visitor interactions recorded in the last 30 minutes'
+                      : 'Top acquisition channels and source/medium breakdown'}
+                  </p>
+                </div>
+                {data.trafficSources.length === 0 &&
+                  showLiveFallback &&
+                  data.realtimeActivity.events.length > 0 && <LivePill />}
               </div>
-              {data.trafficSources.length === 0 ? (
-                <EmptyState
-                  title="No traffic source data"
-                  description="Acquisition channels will appear here once sessions are recorded."
-                />
-              ) : (
+              {data.trafficSources.length > 0 ? (
                 <div className="p-5 space-y-3.5">
                   {data.trafficSources.map((src, idx) => (
                     <div key={`${src.channel}-${src.sourceMedium}-${idx}`}>
@@ -637,7 +822,7 @@ export default function AnalyticsDashboardClient({
                         </div>
                         <div className="flex items-center gap-3 shrink-0 tabular-nums">
                           <span className="text-[#8E8C9E]">
-                            {src.sessions.toLocaleString()} sessions
+                            {pluralize(src.sessions, 'session')}
                           </span>
                           <span className="font-semibold text-text w-10 text-right">
                             {src.share}%
@@ -659,27 +844,79 @@ export default function AnalyticsDashboardClient({
                     </div>
                   ))}
                 </div>
+              ) : showLiveFallback && data.realtimeActivity.events.length > 0 ? (
+                <div className="p-5 space-y-4">
+                  <div className="space-y-3">
+                    {(() => {
+                      const maxEvent = Math.max(
+                        1,
+                        ...data.realtimeActivity.events.map((e) => e.count)
+                      )
+                      return data.realtimeActivity.events.map((ev, idx) => {
+                        const pct = Math.round((ev.count / maxEvent) * 100)
+                        return (
+                          <div key={ev.name}>
+                            <div className="flex items-center justify-between gap-3 text-xs mb-1.5">
+                              <span className="font-medium text-text">
+                                {formatEventLabel(ev.name)}
+                              </span>
+                              <span className="font-semibold text-text tabular-nums">
+                                {ev.count.toLocaleString()}
+                              </span>
+                            </div>
+                            <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                              <div
+                                className="h-full rounded-full transition-all duration-500"
+                                style={{
+                                  width: `${Math.max(4, pct)}%`,
+                                  background:
+                                    idx % 2 === 0
+                                      ? 'linear-gradient(90deg, #1A56C8, #4A7DE8)'
+                                      : 'linear-gradient(90deg, #C01C15, #F04840)',
+                                }}
+                              />
+                            </div>
+                          </div>
+                        )
+                      })
+                    })()}
+                  </div>
+                  <p className="text-[11px] text-[#8E8C9E] pt-2 border-t border-white/[0.06]">
+                    Traffic acquisition channels (Direct, Google, Social) appear here automatically
+                    once GA4 completes its first 24-hour session attribution sync.
+                  </p>
+                </div>
+              ) : (
+                <EmptyState
+                  title="No traffic source data yet"
+                  description="Acquisition channels (Direct, Google Search, Social) appear once GA4 finishes processing sessions."
+                />
               )}
             </AdminCard>
 
             {/* Country-wise Visitors */}
             <AdminCard className="overflow-hidden">
-              <div className="px-5 py-4 border-b border-white/[0.08]">
-                <h2 className="font-heading font-semibold text-sm text-text">
-                  Country-wise Visitors
-                </h2>
-                <p className="text-xs text-[#8E8C9E] mt-0.5">
-                  Geographic distribution of website visitors
-                </p>
+              <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-heading font-semibold text-sm text-text">
+                    Country-wise Visitors
+                  </h2>
+                  <p className="text-xs text-[#8E8C9E] mt-0.5">
+                    Geographic distribution of website visitors
+                  </p>
+                </div>
+                {data.countries.length === 0 && showLiveFallback && effectiveCountries.length > 0 && (
+                  <LivePill />
+                )}
               </div>
-              {data.countries.length === 0 ? (
+              {effectiveCountries.length === 0 ? (
                 <EmptyState
                   title="No country data"
                   description="Visitor locations will populate once GA4 receives traffic."
                 />
               ) : (
                 <div className="p-5 space-y-3.5">
-                  {data.countries.map((c) => (
+                  {effectiveCountries.map((c) => (
                     <div key={`${c.country}-${c.countryCode}`}>
                       <div className="flex items-center justify-between gap-3 text-xs mb-1.5">
                         <div className="flex items-center gap-2 min-w-0">
@@ -692,7 +929,8 @@ export default function AnalyticsDashboardClient({
                         </div>
                         <div className="flex items-center gap-3 shrink-0 tabular-nums">
                           <span className="text-[#8E8C9E]">
-                            {c.visitors.toLocaleString()} visitors
+                            {pluralize(c.visitors, 'visitor')}
+                            {c.pageViews > 0 ? ` · ${pluralize(c.pageViews, 'view')}` : ''}
                           </span>
                           <span className="font-semibold text-text w-10 text-right">
                             {c.share}%
@@ -716,24 +954,28 @@ export default function AnalyticsDashboardClient({
           <AdminCard className="overflow-hidden">
             <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4">
               <div>
-                <h2 className="font-heading font-semibold text-sm text-text">
-                  Top Pages
-                </h2>
+                <div className="flex items-center gap-2">
+                  <h2 className="font-heading font-semibold text-sm text-text">
+                    Top Pages
+                  </h2>
+                  {data.topPages.length === 0 &&
+                    showLiveFallback &&
+                    data.realtimeActivity.topActivePages.length > 0 && <LivePill />}
+                </div>
                 <p className="text-xs text-[#8E8C9E] mt-0.5">
                   Most visited pages ranked by total views
                 </p>
               </div>
               <span className="text-xs text-[#8E8C9E] tabular-nums">
-                {data.topPages.length} pages
+                {data.topPages.length > 0
+                  ? pluralize(data.topPages.length, 'page')
+                  : showLiveFallback
+                    ? pluralize(data.realtimeActivity.topActivePages.length, 'page')
+                    : '0 pages'}
               </span>
             </div>
 
-            {data.topPages.length === 0 ? (
-              <EmptyState
-                title="No page views recorded"
-                description="Top pages will appear once visitors browse your public pages."
-              />
-            ) : (
+            {data.topPages.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -794,6 +1036,57 @@ export default function AnalyticsDashboardClient({
                   </tbody>
                 </table>
               </div>
+            ) : showLiveFallback && data.realtimeActivity.topActivePages.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-white/[0.06] text-[11px] font-semibold uppercase tracking-wider text-[#8E8C9E]">
+                      <th className="py-3 px-5">Page Title</th>
+                      <th className="py-3 px-4 text-right">Live Views (30m)</th>
+                      <th className="py-3 px-4 text-right">Active Visitors</th>
+                      <th className="py-3 px-5 text-right hidden sm:table-cell">
+                        Share of Views
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.06] text-sm">
+                    {data.realtimeActivity.topActivePages.map((pg, idx) => {
+                      const share =
+                        data.realtimeActivity.pageViews30m > 0
+                          ? Math.round(
+                              (pg.views / data.realtimeActivity.pageViews30m) * 100
+                            )
+                          : 0
+                      return (
+                        <tr
+                          key={`${pg.title}-${idx}`}
+                          className="hover:bg-white/[0.025] transition-colors"
+                        >
+                          <td className="py-3.5 px-5 max-w-md">
+                            <p className="font-medium text-text truncate">
+                              {pg.title}
+                            </p>
+                          </td>
+                          <td className="py-3.5 px-4 text-right font-semibold text-text tabular-nums">
+                            {pg.views.toLocaleString()}
+                          </td>
+                          <td className="py-3.5 px-4 text-right text-emerald-300 tabular-nums">
+                            {pg.activeUsers.toLocaleString()}
+                          </td>
+                          <td className="py-3.5 px-5 text-right text-text-secondary tabular-nums hidden sm:table-cell">
+                            {share}%
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <EmptyState
+                title="No page views recorded"
+                description="Top pages will appear once visitors browse your public pages."
+              />
             )}
           </AdminCard>
 
@@ -807,7 +1100,7 @@ export default function AnalyticsDashboardClient({
                     Live Visitor Activity (Last 30 min)
                   </h2>
                   <p className="text-xs text-[#8E8C9E] mt-0.5">
-                    Pages actively being viewed right now via GA4 Realtime API
+                    Pages viewed right now (a visitor viewing multiple pages appears on each page)
                   </p>
                 </div>
                 <StatusBadge
@@ -815,7 +1108,7 @@ export default function AnalyticsDashboardClient({
                   dot
                 >
                   {data.realtimeActivity.available
-                    ? `${data.realtimeActivity.activeUsers30m} active`
+                    ? `${pluralize(data.realtimeActivity.activeUsers30m, 'active user')} · ${pluralize(data.realtimeActivity.pageViews30m, 'view')}`
                     : 'Unavailable'}
                 </StatusBadge>
               </div>
@@ -836,10 +1129,10 @@ export default function AnalyticsDashboardClient({
                       <p className="text-sm text-text truncate">{row.title}</p>
                       <div className="flex items-center gap-3 shrink-0 text-xs tabular-nums">
                         <span className="text-emerald-300 font-medium">
-                          {row.activeUsers} users
+                          {pluralize(row.activeUsers, 'user')}
                         </span>
                         <span className="text-[#8E8C9E]">
-                          {row.views} views
+                          {pluralize(row.views, 'view')}
                         </span>
                       </div>
                     </div>
@@ -855,7 +1148,7 @@ export default function AnalyticsDashboardClient({
                   Active Locations &amp; Devices
                 </h2>
                 <p className="text-xs text-[#8E8C9E] mt-0.5">
-                  Recent visitor sessions by country and device
+                  Where live visitors are browsing from right now
                 </p>
               </div>
 
@@ -887,21 +1180,28 @@ export default function AnalyticsDashboardClient({
                 <div className="divide-y divide-white/[0.06]">
                   {data.realtimeActivity.recentLocations.map((loc, idx) => (
                     <div
-                      key={`${loc.country}-${loc.device}-${idx}`}
+                      key={`${loc.city || ''}-${loc.country}-${loc.device}-${idx}`}
                       className="flex items-center justify-between gap-3 px-5 py-3 text-xs"
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="size-2 rounded-full bg-emerald-400 shrink-0" />
                         <span className="font-medium text-text truncate">
-                          {loc.country}
+                          {loc.city ? `${loc.city}, ${loc.country}` : loc.country}
                         </span>
-                        <span className="text-[#8E8C9E] capitalize">
+                        <span className="text-[#8E8C9E] capitalize shrink-0">
                           · {loc.device}
                         </span>
                       </div>
-                      <span className="font-semibold text-text tabular-nums shrink-0">
-                        {loc.activeUsers} active
-                      </span>
+                      <div className="flex items-center gap-2.5 shrink-0 tabular-nums">
+                        <span className="font-semibold text-text">
+                          {pluralize(loc.activeUsers, 'user')}
+                        </span>
+                        {loc.views > 0 && (
+                          <span className="text-[#8E8C9E]">
+                            {pluralize(loc.views, 'view')}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>

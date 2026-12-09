@@ -18,7 +18,7 @@ const GA_DATA_API_BASE = 'https://analyticsdata.googleapis.com/v1beta'
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token'
 const ANALYTICS_READONLY_SCOPE = 'https://www.googleapis.com/auth/analytics.readonly'
 
-const REPORT_CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes
+const REPORT_CACHE_TTL_MS = 45 * 1000 // 45 seconds for fresh analytics without quota spikes
 const REPORT_CACHE_MAX_ENTRIES = 30
 
 interface CachedToken {
@@ -185,6 +185,10 @@ interface Ga4RunReportRow {
 
 interface Ga4RunReportResponse {
   rows?: Ga4RunReportRow[]
+  metadata?: {
+    timeZone?: string
+    currencyCode?: string
+  }
   error?: {
     code?: number
     message?: string
@@ -235,7 +239,22 @@ async function runGa4Endpoint(
   return data
 }
 
-function formatUtcDate(d: Date): string {
+function formatDateInTimeZone(d: Date, timeZone?: string): string {
+  if (timeZone) {
+    try {
+      const formatted = new Intl.DateTimeFormat('en-CA', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(d)
+      if (/^\d{4}-\d{2}-\d{2}$/.test(formatted)) {
+        return formatted
+      }
+    } catch {
+      // Fall back to UTC if invalid timezone
+    }
+  }
   const y = d.getUTCFullYear()
   const m = String(d.getUTCMonth() + 1).padStart(2, '0')
   const day = String(d.getUTCDate()).padStart(2, '0')
@@ -245,7 +264,7 @@ function formatUtcDate(d: Date): string {
 function addUtcDays(dateStr: string, deltaDays: number): string {
   const [y, m, d] = dateStr.split('-').map(Number)
   const dt = new Date(Date.UTC(y, m - 1, d + deltaDays))
-  return formatUtcDate(dt)
+  return formatDateInTimeZone(dt)
 }
 
 function diffDaysInclusive(start: string, end: string): number {
@@ -261,8 +280,9 @@ export function resolveAnalyticsDateRange(params: {
   startDate?: string
   endDate?: string
   granularity?: AnalyticsGranularity
+  timeZone?: string
 }): AnalyticsDateRange {
-  const today = formatUtcDate(new Date())
+  const today = formatDateInTimeZone(new Date(), params.timeZone)
   let startDate = today
   let endDate = today
   let preset = params.preset
@@ -303,6 +323,43 @@ export function resolveAnalyticsDateRange(params: {
     previousStartDate,
     previousEndDate,
     granularity,
+  }
+}
+
+function buildGa4ApiDateRanges(dateRange: AnalyticsDateRange): {
+  current: Array<{ startDate: string; endDate: string }>
+  previous: Array<{ startDate: string; endDate: string }>
+} {
+  // Using GA4 relative keywords for presets ensures GA4 evaluates dates in the property's own timezone
+  if (dateRange.preset === 'today') {
+    return {
+      current: [{ startDate: 'today', endDate: 'today' }],
+      previous: [{ startDate: 'yesterday', endDate: 'yesterday' }],
+    }
+  }
+  if (dateRange.preset === '7d') {
+    return {
+      current: [{ startDate: '6daysAgo', endDate: 'today' }],
+      previous: [{ startDate: '13daysAgo', endDate: '7daysAgo' }],
+    }
+  }
+  if (dateRange.preset === '30d') {
+    return {
+      current: [{ startDate: '29daysAgo', endDate: 'today' }],
+      previous: [{ startDate: '59daysAgo', endDate: '30daysAgo' }],
+    }
+  }
+  if (dateRange.preset === '90d') {
+    return {
+      current: [{ startDate: '89daysAgo', endDate: 'today' }],
+      previous: [{ startDate: '179daysAgo', endDate: '90daysAgo' }],
+    }
+  }
+  return {
+    current: [{ startDate: dateRange.startDate, endDate: dateRange.endDate }],
+    previous: [
+      { startDate: dateRange.previousStartDate, endDate: dateRange.previousEndDate },
+    ],
   }
 }
 
@@ -430,10 +487,9 @@ export async function getGa4AnalyticsReport(options: {
 
   const accessToken = await getGoogleAccessToken(config)
 
-  const currentRange = [{ startDate: dateRange.startDate, endDate: dateRange.endDate }]
-  const previousRange = [
-    { startDate: dateRange.previousStartDate, endDate: dateRange.previousEndDate },
-  ]
+  const apiRanges = buildGa4ApiDateRanges(dateRange)
+  const currentRange = apiRanges.current
+  const previousRange = apiRanges.previous
 
   const overviewMetrics = [
     { name: 'totalUsers' },
@@ -453,7 +509,13 @@ export async function getGa4AnalyticsReport(options: {
         ? 'yearWeek'
         : 'date'
 
-  // Run core reports in parallel; realtime runs via allSettled so it never breaks core analytics
+  const safeRealtime = (payload: Record<string, unknown>) =>
+    runGa4Endpoint(config, accessToken, 'runRealtimeReport', payload).then(
+      (value) => ({ ok: true as const, value }),
+      () => ({ ok: false as const, value: null })
+    )
+
+  // Run core reports in parallel; realtime queries are fault-isolated so they never break core analytics
   const [
     currentOverviewRes,
     previousOverviewRes,
@@ -462,8 +524,13 @@ export async function getGa4AnalyticsReport(options: {
     trafficRes,
     devicesRes,
     countriesRes,
+    realtimeTotalsSettled,
+    realtimeMinutesSettled,
+    realtimeDevicesSettled,
+    realtimeCountriesSettled,
     realtimePagesSettled,
     realtimeLocationsSettled,
+    realtimeEventsSettled,
   ] = await Promise.all([
     runGa4Endpoint(config, accessToken, 'runReport', {
       dateRanges: currentRange,
@@ -533,49 +600,173 @@ export async function getGa4AnalyticsReport(options: {
       orderBys: [{ metric: { metricName: 'totalUsers' }, desc: true }],
       limit: 10,
     }),
-    runGa4Endpoint(config, accessToken, 'runRealtimeReport', {
+    // Zero-dimension realtime query returns the TRUE deduplicated total active users & page views
+    safeRealtime({
+      metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }],
+    }),
+    safeRealtime({
+      dimensions: [{ name: 'minutesAgo' }],
+      metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }],
+      limit: 30,
+    }),
+    safeRealtime({
+      dimensions: [{ name: 'deviceCategory' }],
+      metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }],
+      limit: 6,
+    }),
+    safeRealtime({
+      dimensions: [{ name: 'country' }, { name: 'countryId' }],
+      metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }],
+      limit: 10,
+    }),
+    safeRealtime({
       dimensions: [{ name: 'unifiedScreenName' }],
       metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }],
+      limit: 10,
+    }),
+    safeRealtime({
+      dimensions: [{ name: 'city' }, { name: 'country' }, { name: 'deviceCategory' }],
+      metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }],
       limit: 8,
-    }).then(
-      (value) => ({ ok: true as const, value }),
-      () => ({ ok: false as const, value: null })
-    ),
-    runGa4Endpoint(config, accessToken, 'runRealtimeReport', {
-      dimensions: [{ name: 'country' }, { name: 'deviceCategory' }],
-      metrics: [{ name: 'activeUsers' }],
+    }),
+    safeRealtime({
+      dimensions: [{ name: 'eventName' }],
+      metrics: [{ name: 'eventCount' }],
       limit: 8,
-    }).then(
-      (value) => ({ ok: true as const, value }),
-      () => ({ ok: false as const, value: null })
-    ),
+    }),
   ])
+
+  const propertyTimeZone = currentOverviewRes.metadata?.timeZone
+  const resolvedDateRange =
+    propertyTimeZone && dateRange.preset !== 'custom'
+      ? resolveAnalyticsDateRange({
+          preset: dateRange.preset,
+          granularity: dateRange.granularity,
+          timeZone: propertyTimeZone,
+        })
+      : dateRange
 
   // Parse Realtime
   let realtimeActivity: AnalyticsRealtimeActivity = {
     available: false,
     activeUsers30m: 0,
     pageViews30m: 0,
+    minuteSeries: [],
+    devices: [],
+    countries: [],
+    events: [],
     topActivePages: [],
     recentLocations: [],
   }
 
-  if (realtimePagesSettled.ok && realtimePagesSettled.value) {
-    const rtPageRows = realtimePagesSettled.value.rows ?? []
+  if (realtimeTotalsSettled.ok || realtimePagesSettled.ok) {
+    const rtTotalRow = realtimeTotalsSettled.value?.rows?.[0]?.metricValues
+    const rtPageRows = realtimePagesSettled.value?.rows ?? []
     const topActivePages = rtPageRows.map((row) => ({
       title: row.dimensionValues?.[0]?.value || '(Untitled page)',
       activeUsers: toNumber(row.metricValues?.[0]?.value),
       views: toNumber(row.metricValues?.[1]?.value),
     }))
-    const activeUsers30m = topActivePages.reduce((sum, p) => sum + p.activeUsers, 0)
-    const pageViews30m = topActivePages.reduce((sum, p) => sum + p.views, 0)
 
+    // Always prefer the zero-dimension deduplicated count so 1 user visiting 5 pages counts as 1, not 5
+    const activeUsers30m = rtTotalRow
+      ? toNumber(rtTotalRow[0]?.value)
+      : topActivePages.reduce((max, p) => Math.max(max, p.activeUsers), 0)
+    const pageViews30m = rtTotalRow
+      ? toNumber(rtTotalRow[1]?.value)
+      : topActivePages.reduce((sum, p) => sum + p.views, 0)
+
+    // Minute-by-minute series (29m ago -> Now)
+    const minuteMap = new Map<number, { visitors: number; pageViews: number }>()
+    for (const row of realtimeMinutesSettled.value?.rows ?? []) {
+      const m = Number(row.dimensionValues?.[0]?.value)
+      if (Number.isFinite(m) && m >= 0 && m <= 29) {
+        minuteMap.set(m, {
+          visitors: toNumber(row.metricValues?.[0]?.value),
+          pageViews: toNumber(row.metricValues?.[1]?.value),
+        })
+      }
+    }
+    const minuteSeries: AnalyticsTimeSeriesPoint[] =
+      minuteMap.size > 0
+        ? Array.from({ length: 30 }, (_, idx) => {
+            const minsAgo = 29 - idx
+            const bucket = minuteMap.get(minsAgo)
+            const visitors = bucket?.visitors ?? 0
+            const pageViews = bucket?.pageViews ?? 0
+            return {
+              key: `m-${minsAgo}`,
+              label: minsAgo === 0 ? 'Now' : `${minsAgo}m ago`,
+              visitors,
+              activeUsers: visitors,
+              pageViews,
+              sessions: visitors,
+            }
+          })
+        : []
+
+    // Live devices
+    const rtDeviceRows = realtimeDevicesSettled.value?.rows ?? []
+    const rtDeviceTotal = rtDeviceRows.reduce(
+      (sum, r) => sum + toNumber(r.metricValues?.[0]?.value),
+      0
+    )
+    const rtDevices: AnalyticsDeviceBreakdown[] = rtDeviceRows.map((row) => {
+      const visitors = toNumber(row.metricValues?.[0]?.value)
+      const rawDev = (row.dimensionValues?.[0]?.value || 'other').toLowerCase()
+      const device = rawDev.charAt(0).toUpperCase() + rawDev.slice(1)
+      return {
+        device,
+        visitors,
+        sessions: visitors,
+        pageViews: toNumber(row.metricValues?.[1]?.value),
+        share:
+          rtDeviceTotal > 0 ? Number(((visitors / rtDeviceTotal) * 100).toFixed(1)) : 0,
+      }
+    })
+
+    // Live countries
+    const rtCountryRows = realtimeCountriesSettled.value?.rows ?? []
+    const rtCountryTotal = rtCountryRows.reduce(
+      (sum, r) => sum + toNumber(r.metricValues?.[0]?.value),
+      0
+    )
+    const rtCountries: AnalyticsCountryMetric[] = rtCountryRows.map((row) => {
+      const visitors = toNumber(row.metricValues?.[0]?.value)
+      return {
+        country: row.dimensionValues?.[0]?.value || 'Unknown',
+        countryCode: row.dimensionValues?.[1]?.value || '--',
+        visitors,
+        sessions: visitors,
+        pageViews: toNumber(row.metricValues?.[1]?.value),
+        share:
+          rtCountryTotal > 0 ? Number(((visitors / rtCountryTotal) * 100).toFixed(1)) : 0,
+      }
+    })
+
+    // Live locations with city + country + device + views
     const recentLocations =
       realtimeLocationsSettled.ok && realtimeLocationsSettled.value
-        ? (realtimeLocationsSettled.value.rows ?? []).map((row) => ({
-            country: row.dimensionValues?.[0]?.value || 'Unknown',
-            device: row.dimensionValues?.[1]?.value || 'desktop',
-            activeUsers: toNumber(row.metricValues?.[0]?.value),
+        ? (realtimeLocationsSettled.value.rows ?? []).map((row) => {
+            const rawCity = (row.dimensionValues?.[0]?.value || '').trim()
+            const city =
+              rawCity && rawCity !== '(not set)' ? rawCity : undefined
+            return {
+              city,
+              country: row.dimensionValues?.[1]?.value || 'Unknown',
+              device: row.dimensionValues?.[2]?.value || 'desktop',
+              activeUsers: toNumber(row.metricValues?.[0]?.value),
+              views: toNumber(row.metricValues?.[1]?.value),
+            }
+          })
+        : []
+
+    // Live events
+    const events =
+      realtimeEventsSettled.ok && realtimeEventsSettled.value
+        ? (realtimeEventsSettled.value.rows ?? []).map((row) => ({
+            name: row.dimensionValues?.[0]?.value || 'event',
+            count: toNumber(row.metricValues?.[0]?.value),
           }))
         : []
 
@@ -583,6 +774,10 @@ export async function getGa4AnalyticsReport(options: {
       available: true,
       activeUsers30m,
       pageViews30m,
+      minuteSeries,
+      devices: rtDevices,
+      countries: rtCountries,
+      events,
       topActivePages,
       recentLocations,
     }
@@ -677,7 +872,8 @@ export async function getGa4AnalyticsReport(options: {
     configured: true,
     measurementId: config.measurementId,
     propertyIdMasked: maskPropertyId(config.propertyId),
-    dateRange,
+    propertyTimeZone,
+    dateRange: resolvedDateRange,
     fetchedAt: new Date().toISOString(),
     cached: false,
     overview,
