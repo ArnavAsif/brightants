@@ -7,7 +7,7 @@ import CTAButton from '@/components/shared/CTAButton'
 import ServicePill from '@/components/services/ServicePill'
 import SeeOurWorks from '@/components/services/SeeOurWorks'
 import ToolsWeUse from '@/components/services/ToolsWeUse'
-import WorkingProcessSection from '@/components/services/WorkingProcessSection'
+import ServiceFaqSection from '@/components/services/ServiceFaqSection'
 import { getPortfolioItems } from '@/lib/db'
 import {
   getAllServiceSlugs,
@@ -112,26 +112,6 @@ export default async function ServiceDetailPage({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
               {/* Text Content */}
               <div className="lg:col-span-7 order-2 lg:order-1 text-center lg:text-left">
-                <div className="inline-flex items-center gap-3 mb-4">
-                  <span
-                    className="font-heading font-bold text-[13px] tracking-[0.14em] uppercase"
-                    style={{
-                      color:
-                        service.accent === 'blue' ? '#8AAFF0' : '#F78880',
-                      fontVariantNumeric: 'tabular-nums',
-                    }}
-                  >
-                    {service.number}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="h-px w-8 bg-white/[0.15]"
-                  />
-                  <span className="type-label text-[#A8A6B8]">
-                    Service Details
-                  </span>
-                </div>
-
                 <h1 className="type-hero text-[#F0EFFF] mb-6">
                   {service.title}
                 </h1>
@@ -145,9 +125,13 @@ export default async function ServiceDetailPage({
                 </div>
 
                 {/* Deliverable Pills */}
-                <div className="flex flex-wrap gap-2.5 justify-center lg:justify-start mb-10">
+                <div className="flex flex-wrap gap-2.5 sm:gap-3 justify-center lg:justify-start mb-10">
                   {service.deliverables.map((item) => (
-                    <ServicePill key={item} label={item} />
+                    <ServicePill
+                      key={item}
+                      label={item}
+                      accent={service.accent}
+                    />
                   ))}
                 </div>
 
@@ -189,20 +173,20 @@ export default async function ServiceDetailPage({
           </div>
         </section>
 
-        {/* See Our Works — Dual-Row Opposing Marquee */}
+        {/* See Our Works — Single-Line Marquee */}
         <SeeOurWorks
           items={portfolioItems}
           heading="See Our Works"
           eyebrow="Featured portfolio"
-          variant="dual"
+          variant="single"
           bgSurface="surface"
         />
 
         {/* Tools We Use */}
         <ToolsWeUse tools={service.tools} />
 
-        {/* Our Working Process */}
-        <WorkingProcessSection />
+        {/* FAQ Section (Avista-inspired rounded card accordion in BrightAnts colors) */}
+        <ServiceFaqSection items={service.faqs} serviceTitle={service.title} />
 
         {/* Need Some Help? CTA */}
         <section className="section bg-[#1a191c] border-t border-white/[0.06]">
@@ -272,45 +256,52 @@ export default async function ServiceDetailPage({
                 <Link
                   key={other.slug}
                   href={`/services/${other.slug}`}
-                  className="group rounded-xl bg-[#1a191c] border border-white/[0.07] p-5 flex flex-col justify-between gap-5 transition-all duration-300 hover:border-white/[0.16] hover:bg-[#191b24] hover:-translate-y-0.5"
+                  className="group relative block rounded-xl p-[1.5px] transition-all duration-300 hover:-translate-y-0.5"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-3 mb-4">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={other.illustration}
-                        alt={other.title}
-                        width={56}
-                        height={56}
-                        className="w-12 h-12 object-contain"
-                      />
-                      <span
-                        className="font-heading font-bold text-[12px] tracking-[0.12em]"
-                        style={{
-                          color:
-                            other.accent === 'blue' ? '#8AAFF0' : '#F78880',
-                        }}
-                      >
-                        {other.number}
-                      </span>
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-xl bg-white/[0.08] transition-opacity duration-300 group-hover:opacity-0"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                    style={{
+                      background:
+                        other.accent === 'blue'
+                          ? 'linear-gradient(135deg, #1A56C8 0%, #4A7DE8 50%, #E8231A 100%)'
+                          : 'linear-gradient(135deg, #E8231A 0%, #F04840 50%, #1A56C8 100%)',
+                    }}
+                  />
+                  <div className="relative h-full rounded-[10.5px] bg-[#1a191c] group-hover:bg-[#191b24] p-5 flex flex-col justify-between gap-5 transition-colors duration-300">
+                    <div>
+                      <div className="mb-4">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={other.illustration}
+                          alt={other.title}
+                          width={56}
+                          height={56}
+                          className="w-12 h-12 object-contain"
+                        />
+                      </div>
+                      <h3 className="font-heading font-bold text-[18px] text-[#F0EFFF] group-hover:text-white mb-2">
+                        {other.title}
+                      </h3>
+                      <p className="text-[13px] leading-relaxed text-[#A8A6B8] line-clamp-2">
+                        {other.shortDescription}
+                      </p>
                     </div>
-                    <h3 className="font-heading font-bold text-[18px] text-[#F0EFFF] group-hover:text-white mb-2">
-                      {other.title}
-                    </h3>
-                    <p className="text-[13px] leading-relaxed text-[#A8A6B8] line-clamp-2">
-                      {other.shortDescription}
-                    </p>
-                  </div>
 
-                  <span className="inline-flex items-center gap-1.5 text-[13px] font-heading font-semibold text-[#8AAFF0] group-hover:text-white transition-colors">
-                    Learn more
-                    <span
-                      aria-hidden="true"
-                      className="transition-transform duration-300 group-hover:translate-x-1"
-                    >
-                      →
+                    <span className="inline-flex items-center gap-1.5 text-[13px] font-heading font-semibold text-[#8AAFF0] group-hover:text-white transition-colors">
+                      Learn more
+                      <span
+                        aria-hidden="true"
+                        className="transition-transform duration-300 group-hover:translate-x-1"
+                      >
+                        →
+                      </span>
                     </span>
-                  </span>
+                  </div>
                 </Link>
               ))}
             </div>
