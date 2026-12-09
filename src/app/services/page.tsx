@@ -1,257 +1,277 @@
 ﻿import type { Metadata } from 'next'
+import Link from 'next/link'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
-import CTAButton from '@/components/shared/CTAButton'
-import { getPageContents } from '@/lib/db'
-import { parseServicesContent } from '@/lib/services-content'
+import ServicePill from '@/components/services/ServicePill'
+import SeeOurWorks from '@/components/services/SeeOurWorks'
+import ServiceContactSection from '@/components/services/ServiceContactSection'
+import { getPortfolioItems } from '@/lib/db'
+import { SERVICES_LIST, WHY_BRIGHTANTS } from '@/lib/services-data'
 
 export const revalidate = 60
 
 export const metadata: Metadata = {
-  title: 'Services',
-  description: 'BrightAnts offers web & UI design, Shopify development, CRO test design, WordPress development, design systems, and ongoing retainers for agencies.',
+  title: 'Our Services',
+  description:
+    'Explore BrightAnts services — Graphics Design, Digital Media Design, UI and UX, Web Design, and WordPress development tailored to elevate your brand.',
 }
 
 export default async function ServicesPage() {
-  const rows = await getPageContents('services')
-  const content = parseServicesContent(rows)
+  const portfolioItems = await getPortfolioItems({ publishedOnly: true })
 
   return (
     <>
       <Header />
-      <main style={{ backgroundColor: '#1a191c' }}>
-
+      <main className="bg-[#1a191c]">
         {/* Hero */}
         <section
+          className="relative overflow-hidden bg-[#1a191c]"
           style={{
-            backgroundColor: '#1a191c',
-            position: 'relative',
-            overflow: 'hidden',
-            paddingTop: 'clamp(6.5rem, 11vw, 9.5rem)',
-            paddingBottom: 'clamp(2.5rem, 6vw, 5.3rem)',
+            paddingTop: 'clamp(7rem, 12vw, 10rem)',
+            paddingBottom: 'clamp(3rem, 6vw, 5rem)',
           }}
         >
-          {/* Glows */}
-          <div style={{
-            position: 'absolute', top: '-10%', right: '-5%',
-            width: '500px', height: '500px', borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(26,86,200,0.18) 0%, transparent 70%)',
-            pointerEvents: 'none',
-          }} />
-          <div style={{
-            position: 'absolute', bottom: '-10%', left: '-5%',
-            width: '400px', height: '400px', borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(232,35,26,0.15) 0%, transparent 70%)',
-            pointerEvents: 'none',
-          }} />
+          {/* Ambient Brand Glows (echoing the signature red & blue backdrop) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -left-16 w-[460px] h-[460px] rounded-full opacity-90"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(232,35,26,0.16) 0%, transparent 70%)',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-16 -right-16 w-[520px] h-[520px] rounded-full opacity-90"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(26,86,200,0.18) 0%, transparent 70%)',
+            }}
+          />
 
-          <div className="container-site" style={{ position: 'relative' }}>
-            <div className="max-w-3xl">
-              <span className="type-label mb-5 block" style={{ color: '#A8A6B8' }}>
-                {content.hero.label}
+          <div className="container-site relative text-center">
+            <nav
+              aria-label="Breadcrumb"
+              className="inline-flex items-center gap-2 text-[13px] sm:text-[14px] font-medium text-[#A8A6B8] mb-5"
+            >
+              <Link
+                href="/"
+                className="hover:text-[#F0EFFF] transition-colors"
+              >
+                Home
+              </Link>
+              <span aria-hidden="true" className="text-[#6A6878]">
+                &gt;
               </span>
-              <h1 className="type-hero mb-6" style={{ color: '#F0EFFF' }}>
-                <span style={{
-                  background: 'linear-gradient(90deg, #1A56C8, #E8231A)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                }}>{content.hero.headlineHighlight}</span>
-                {content.hero.headlineLine1Rest ? ` ${content.hero.headlineLine1Rest}` : ''}
-                {content.hero.headlineLine2 && (
-                  <>
-                    <br />
-                    {content.hero.headlineLine2}
-                  </>
-                )}
-              </h1>
-              <p style={{ color: '#A8A6B8' }} className="type-lead max-w-2xl">
-                {content.hero.subline}
-              </p>
-            </div>
+              <span className="text-[#F0EFFF]">Services</span>
+            </nav>
+
+            <h1 className="type-hero text-[#F0EFFF] mb-5">
+              Our{' '}
+              <span className="text-grad-br">Services</span>
+            </h1>
+            <p className="type-lead text-[#A8A6B8] max-w-2xl mx-auto">
+              Creative design and development solutions crafted to help your
+              brand stand out, connect with your audience, and convert.
+            </p>
           </div>
         </section>
 
-        {/* Services detail */}
+        {/* Alternating Service Cards */}
         <section
+          className="relative bg-[#201f23] border-t border-white/[0.06]"
           style={{
-            backgroundColor: '#201f23',
-            paddingTop: 'clamp(2.5rem, 4vw, 4rem)',
-            paddingBottom: 'clamp(3.5rem, 7vw, 6.5rem)',
+            paddingTop: 'clamp(3rem, 6vw, 5rem)',
+            paddingBottom: 'clamp(4rem, 8vw, 7rem)',
           }}
         >
           <div className="container-site">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {content.services.map((svc) => (
-                <div
-                  key={`${svc.n}-${svc.name}`}
-                  className="group relative"
-                  style={{
-                    backgroundColor: '#252329',
-                    border: '1px solid rgba(255,255,255,0.07)',
-                    borderRadius: '12px',
-                    padding: 'clamp(1.5rem, 3vw, 2rem)',
-                    overflow: 'hidden',
-                    transition: 'border-color 0.3s ease',
-                  }}
-                >
-                  {/* Left border accent on hover */}
-                  <div style={{
-                    position: 'absolute',
-                    top: 0, left: 0,
-                    width: '3px',
-                    height: '100%',
-                    background: `linear-gradient(180deg, ${svc.accent}, transparent)`,
-                    opacity: 0,
-                    transition: 'opacity 0.3s ease',
-                  }} className="group-hover:opacity-100" />
+            <div className="flex flex-col gap-8 md:gap-10">
+              {SERVICES_LIST.map((service, index) => {
+                const isReversed = index % 2 !== 0
+                const accentHex =
+                  service.accent === 'blue' ? '#1A56C8' : '#E8231A'
 
-                  <div className="flex items-start gap-4 mb-4">
+                return (
+                  <Link
+                    key={service.slug}
+                    href={`/services/${service.slug}`}
+                    className="group relative block rounded-2xl bg-[#1a191c] border border-white/[0.07] p-6 sm:p-8 lg:p-12 overflow-hidden transition-all duration-500 hover:bg-[#191b24] hover:border-white/[0.15] hover:shadow-[0_24px_64px_rgba(0,0,0,0.4)]"
+                  >
+                    {/* Left accent bar on hover */}
                     <span
-                      className="font-heading font-bold text-sm flex-shrink-0 mt-1"
-                      style={{ color: svc.accent, fontVariantNumeric: 'tabular-nums' }}
-                    >
-                      {svc.n}
-                    </span>
-                    <h2 className="type-card-title" style={{ color: '#F0EFFF' }}>
-                      {svc.name}
-                    </h2>
-                  </div>
-
-                  {svc.description && (
-                    <p style={{ color: '#A8A6B8' }} className="type-body mb-5 sm:pl-8">
-                      {svc.description}
-                    </p>
-                  )}
-
-                  {svc.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-2 sm:pl-8">
-                      {svc.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          style={{
-                            fontSize: '12px',
-                            fontWeight: 500,
-                            padding: '0.3rem 0.7rem',
-                            borderRadius: '6px',
-                            border: '1px solid rgba(255,255,255,0.09)',
-                            color: '#9A98AA',
-                            letterSpacing: '0.04em',
-                            textTransform: 'uppercase',
-                          }}
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Process */}
-        <section className="section" style={{ backgroundColor: '#1a191c' }}>
-          <div className="container-site">
-            <div className="mb-14">
-              <span className="type-label mb-4 block" style={{ color: '#A8A6B8' }}>
-                {content.process.label}
-              </span>
-              <h2 className="type-section-title" style={{ color: '#F0EFFF' }}>
-                {content.process.heading}
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {content.process.steps.map((step, i) => (
-                <div key={step.step} style={{ position: 'relative' }}>
-                  {/* Connector line (not last) */}
-                  {i < content.process.steps.length - 1 && (
-                    <div
-                      className="hidden md:block"
+                      aria-hidden="true"
+                      className="absolute top-0 left-0 bottom-0 w-[3px] opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                       style={{
-                        position: 'absolute',
-                        top: '1.25rem',
-                        right: '-1rem',
-                        width: '2rem',
-                        height: '1px',
-                        background: 'linear-gradient(90deg, rgba(255,255,255,0.1), transparent)',
+                        background: `linear-gradient(180deg, ${accentHex}, transparent)`,
                       }}
                     />
-                  )}
-                  <div
-                    style={{
-                      backgroundColor: '#252329',
-                      border: '1px solid rgba(255,255,255,0.07)',
-                      borderRadius: '12px',
-                      padding: '2rem',
-                    }}
-                  >
-                    <div
-                      className="font-heading font-bold mb-4"
+
+                    {/* Subtle corner glow on hover */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                       style={{
-                        fontSize: '0.75rem',
-                        letterSpacing: '0.1em',
-                        background: i % 2 === 0
-                          ? 'linear-gradient(90deg, #1A56C8, #4A7DE8)'
-                          : 'linear-gradient(90deg, #E8231A, #F04840)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
+                        background: `radial-gradient(circle, ${accentHex}22 0%, transparent 70%)`,
                       }}
+                    />
+
+                    <div
+                      className={`relative z-10 flex flex-col md:flex-row items-center gap-8 lg:gap-14 ${
+                        isReversed ? 'md:flex-row-reverse' : ''
+                      }`}
                     >
-                      {step.step}
+                      {/* Service Illustration */}
+                      <div className="w-full md:w-[240px] lg:w-[320px] xl:w-[350px] shrink-0 flex items-center justify-center">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={service.illustration}
+                          alt={service.title}
+                          width={350}
+                          height={320}
+                          className="w-[190px] sm:w-[230px] md:w-full max-w-[330px] h-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                      </div>
+
+                      {/* Service Content */}
+                      <div className="flex-1 min-w-0 text-center md:text-left">
+                        <div className="inline-flex items-center gap-3 mb-3">
+                          <span
+                            className="font-heading font-bold text-[13px] tracking-[0.14em] uppercase"
+                            style={{
+                              color:
+                                service.accent === 'blue'
+                                  ? '#8AAFF0'
+                                  : '#F78880',
+                              fontVariantNumeric: 'tabular-nums',
+                            }}
+                          >
+                            {service.number}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="h-px w-8 bg-white/[0.14]"
+                          />
+                          <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#6A6878]">
+                            Service
+                          </span>
+                        </div>
+
+                        <h2 className="type-sub-title text-[#F0EFFF] mb-4 group-hover:text-white transition-colors">
+                          {service.title}
+                        </h2>
+
+                        <p className="type-body text-[#A8A6B8] mb-7 max-w-3xl mx-auto md:mx-0">
+                          {service.shortDescription}
+                        </p>
+
+                        {/* Deliverable Pills */}
+                        <div className="flex flex-wrap gap-2.5 justify-center md:justify-start mb-7">
+                          {service.deliverables.map((item) => (
+                            <ServicePill key={item} label={item} />
+                          ))}
+                        </div>
+
+                        {/* View Details Affordance */}
+                        <div className="inline-flex items-center gap-2 font-heading font-semibold text-[15px] text-[#8AAFF0] group-hover:text-white transition-colors">
+                          <span>Explore {service.title}</span>
+                          <span
+                            aria-hidden="true"
+                            className="inline-block transition-transform duration-300 group-hover:translate-x-1.5"
+                          >
+                            →
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                    <h3 className="type-card-title mb-3" style={{ color: '#F0EFFF' }}>
-                      {step.title}
-                    </h3>
-                    <p style={{ color: '#A8A6B8' }} className="type-body">
-                      {step.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                  </Link>
+                )
+              })}
             </div>
           </div>
         </section>
 
-        {/* CTA */}
-        <section className="section" style={{ backgroundColor: '#201f23' }}>
+        {/* See Our Work Showcase */}
+        <SeeOurWorks
+          items={portfolioItems}
+          heading="See Our Work."
+          eyebrow="Selected projects"
+          variant="single"
+          bgSurface="base"
+        />
+
+        {/* Why BrightAnts? */}
+        <section className="section bg-[#201f23]">
           <div className="container-site">
-            <div
-              style={{
-                borderRadius: '16px',
-                border: '1px solid rgba(255,255,255,0.07)',
-                padding: 'clamp(2.5rem, 5vw, 4rem)',
-                background: 'linear-gradient(135deg, rgba(26,86,200,0.08) 0%, rgba(232,35,26,0.08) 100%)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '2rem',
-                alignItems: 'flex-start',
-              }}
-              className="md:flex-row md:items-center md:justify-between"
-            >
-              <div>
-                <h2 className="type-sub-title mb-3" style={{ color: '#F0EFFF' }}>
-                  {content.cta.heading}
-                </h2>
-                <p style={{ color: '#A8A6B8' }} className="type-body">
-                  {content.cta.subheading}
-                </p>
-              </div>
+            <div className="rounded-2xl bg-[#1a191c] border border-white/[0.08] p-6 sm:p-10 lg:p-14 shadow-[0_16px_48px_rgba(0,0,0,0.35)]">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                {/* Illustration */}
+                <div className="lg:col-span-5 flex items-center justify-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={WHY_BRIGHTANTS.illustration}
+                    alt="Why choose BrightAnts target illustration"
+                    width={455}
+                    height={348}
+                    className="w-full max-w-[340px] lg:max-w-[420px] h-auto object-contain"
+                  />
+                </div>
 
-              <div className="flex flex-wrap gap-3 flex-shrink-0">
-                <CTAButton href={content.cta.primaryHref}>{content.cta.primaryText}</CTAButton>
-                {content.cta.secondaryText && (
-                  <CTAButton href={content.cta.secondaryHref} variant="secondary">
-                    {content.cta.secondaryText}
-                  </CTAButton>
-                )}
+                {/* Copy & Pillars */}
+                <div className="lg:col-span-7 text-center lg:text-left">
+                  <span
+                    className="type-label mb-3 block"
+                    style={{ color: '#A8A6B8' }}
+                  >
+                    Why choose us
+                  </span>
+                  <h2 className="type-section-title text-[#F0EFFF] mb-5">
+                    {WHY_BRIGHTANTS.heading}
+                  </h2>
+                  <p className="type-body text-[#A8A6B8] mb-8">
+                    {WHY_BRIGHTANTS.description}
+                  </p>
+
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-left max-w-xl mx-auto lg:mx-0">
+                    {WHY_BRIGHTANTS.pillars.map((pillar) => (
+                      <li
+                        key={pillar}
+                        className="flex items-center gap-3 rounded-lg bg-[#252329]/70 border border-white/[0.06] px-4 py-3"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="w-5 h-5 rounded-full bg-[#E8231A] text-white flex items-center justify-center shrink-0"
+                        >
+                          <svg
+                            width="11"
+                            height="11"
+                            viewBox="0 0 12 12"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M2.5 6.2L4.9 8.6L9.5 3.6"
+                              stroke="currentColor"
+                              strokeWidth="1.8"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </span>
+                        <span className="font-heading font-semibold text-[15px] text-[#F0EFFF]">
+                          {pillar}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </div>
           </div>
         </section>
+
+        {/* Contact Us */}
+        <ServiceContactSection />
       </main>
       <Footer />
     </>

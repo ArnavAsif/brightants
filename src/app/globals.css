@@ -418,6 +418,18 @@
     animation: marquee-scroll 32s linear infinite reverse;
   }
 
+  .marquee-wrapper:hover .marquee-track,
+  .marquee-wrapper:hover .marquee-track-reverse {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track,
+    .marquee-track-reverse {
+      animation: none;
+    }
+  }
+
   /* Clip / reveal */
   .clip-hidden  { clip-path: inset(0 0 100% 0); }
   .clip-visible { clip-path: inset(0 0 0% 0); }
