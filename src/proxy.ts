@@ -1,10 +1,9 @@
 import { withAuth, type NextRequestWithAuth } from 'next-auth/middleware'
-import type { NextFetchEvent, NextRequest } from 'next/server'
-import { updateSession } from '@/utils/supabase/middleware'
+import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server'
 
 const authMiddleware = withAuth(
-  async function middleware(req) {
-    return await updateSession(req)
+  function middleware() {
+    return NextResponse.next()
   },
   {
     callbacks: {
@@ -24,13 +23,13 @@ export async function proxy(
   if (pathname.startsWith('/admin') && !pathname.startsWith('/admin/login')) {
     return authMiddleware(req as NextRequestWithAuth, event)
   }
-  return await updateSession(req)
+  return NextResponse.next()
 }
 
 export default proxy
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|api/admin/upload|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/admin/:path*',
   ],
 }

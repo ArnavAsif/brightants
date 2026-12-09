@@ -266,7 +266,7 @@ export async function getRelatedPortfolioItems(
 }
 
 export async function getPortfolioItemById(id: string): Promise<PortfolioItem | null> {
-  if (!isValidUuid(id)) return null
+  if (!isValidUuid(id) || !isSupabaseConfigured()) return null
   const supabase = getSupabaseAdmin()
   const { data, error } = await supabase
     .from('portfolio_items')
@@ -455,7 +455,7 @@ export async function getRelatedBlogPosts(
 }
 
 export async function getBlogPostById(id: string): Promise<BlogPost | null> {
-  if (!isValidUuid(id)) return null
+  if (!isValidUuid(id) || !isSupabaseConfigured()) return null
   const supabase = getSupabaseAdmin()
   const { data, error } = await supabase
     .from('blog_posts')
@@ -680,6 +680,21 @@ export async function upsertPageContents(
   return rows.length
 }
 
+export async function deletePageContentSection(
+  page: string,
+  section: string
+): Promise<number> {
+  const supabase = getSupabaseAdmin()
+  const { data, error } = await supabase
+    .from('page_contents')
+    .delete()
+    .eq('page', page)
+    .eq('section', section)
+    .select('id')
+  throwIfError(error)
+  return data?.length ?? 0
+}
+
 // ---------- Site Settings ----------
 
 export async function getSiteSettings(): Promise<SiteSettings[]> {
@@ -691,6 +706,17 @@ export async function getSiteSettings(): Promise<SiteSettings[]> {
   const { data, error } = await supabase.from('site_settings').select('*')
   throwIfError(error)
   return (data ?? []).map(mapSiteSetting)
+}
+
+export async function getSiteSettingsMap(): Promise<Record<string, string>> {
+  return safePublicQuery('site_settings_map', {}, async () => {
+    const rows = await getSiteSettings()
+    const map: Record<string, string> = {}
+    for (const row of rows) {
+      map[row.key] = row.value
+    }
+    return map
+  })
 }
 
 export async function getPageContentCounts(): Promise<Record<string, number>> {

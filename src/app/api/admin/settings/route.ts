@@ -6,6 +6,7 @@ import {
   ALLOWED_SETTING_KEYS,
   adminError,
   adminJson,
+  isSafeHttpOrRelativeUrl,
   requireAdminSession,
 } from '@/lib/admin-api'
 
@@ -14,6 +15,8 @@ export const dynamic = 'force-dynamic'
 const putSchema = z.object({
   settings: z.record(z.string().min(1).max(80), z.string().max(2000)),
 })
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export async function GET() {
   const { response } = await requireAdminSession()
@@ -38,13 +41,20 @@ export async function PUT(req: NextRequest) {
 
     const filtered: Record<string, string> = {}
     for (const [key, value] of Object.entries(settings)) {
-      if (ALLOWED_SETTING_KEYS.has(key)) {
-        filtered[key] = value.trim()
+      if (!ALLOWED_SETTING_KEYS.has(key)) continue
+      const trimmed = value.trim()
+      if (key === 'site_email' && trimmed && !EMAIL_REGEX.test(trimmed)) {
+        return adminError('Contact email must be a valid email address', 400)
       }
+      if (key === 'linkedin_url' && trimmed && !isSafeHttpOrRelativeUrl(trimmed)) {
+        return adminError('LinkedIn URL must start with https:// or http://', 400)
+      }
+      filtered[key] = trimmed
     }
 
     await upsertSiteSettings(filtered)
     revalidatePath('/', 'layout')
+    revalidatePath('/contact')
     revalidatePath('/admin/settings')
 
     return adminJson({ success: true, updated: Object.keys(filtered).length })

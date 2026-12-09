@@ -3,6 +3,7 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import WorkPageClient from './WorkPageClient'
 import { getPortfolioItems } from '@/lib/db'
+import { getCmsPageState } from '@/lib/cms-content'
 
 export const revalidate = 60
 
@@ -12,13 +13,20 @@ export const metadata: Metadata = {
 }
 
 export default async function WorkPage() {
-  const items = await getPortfolioItems({ publishedOnly: true })
+  const [items, cmsState] = await Promise.all([
+    getPortfolioItems({ publishedOnly: true }),
+    getCmsPageState('work'),
+  ])
 
   return (
     <>
       <Header />
       <main>
-        <WorkPageClient items={items} />
+        <WorkPageClient
+          items={items}
+          cms={cmsState.values}
+          visibleSectionIds={cmsState.visibleSectionIds}
+        />
       </main>
       <Footer />
     </>

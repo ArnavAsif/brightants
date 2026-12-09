@@ -64,6 +64,52 @@ async function uploadToSupabaseStorage(
   return data.publicUrl
 }
 
+export async function GET() {
+  const { response } = await requireAdminSession()
+  if (response) return response
+
+  if (!isSupabaseConfigured()) {
+    return adminJson({ success: true, data: [] })
+  }
+
+  try {
+    const supabase = getSupabaseAdmin()
+    const { data, error } = await supabase.storage
+      .from(UPLOAD_BUCKET)
+      .list('', {
+        limit: 60,
+        sortBy: { column: 'created_at', order: 'desc' },
+      })
+
+    if (error) {
+      if (isBucketNotFoundError(error)) {
+        return adminJson({ success: true, data: [] })
+      }
+      throw error
+    }
+
+    const files = (data ?? [])
+      .filter((item) => item.name && !item.name.startsWith('.') && item.id)
+      .map((item) => {
+        const { data: pub } = supabase.storage
+          .from(UPLOAD_BUCKET)
+          .getPublicUrl(item.name)
+        return {
+          name: item.name,
+          url: pub?.publicUrl ?? '',
+          size: Number((item.metadata as { size?: number } | null)?.size ?? 0),
+          createdAt: item.created_at ?? null,
+        }
+      })
+      .filter((f) => Boolean(f.url))
+
+    return adminJson({ success: true, data: files })
+  } catch (error) {
+    console.error('Upload list error:', error)
+    return adminError('Failed to list uploaded media', 500)
+  }
+}
+
 export async function POST(req: NextRequest) {
   const { response } = await requireAdminSession()
   if (response) return response
@@ -117,13 +163,14 @@ export async function POST(req: NextRequest) {
 
     const filename = `${randomUUID()}.${outputExt}`
     const publicUrl = await uploadToSupabaseStorage(filename, outputBuffer, contentType)
+    const outMeta = await sharp(outputBuffer).metadata().catch(() => metadata)
 
     return adminJson({
       success: true,
       data: {
         url: publicUrl,
-        width: metadata.width ?? null,
-        height: metadata.height ?? null,
+        width: outMeta.width ?? metadata.width ?? null,
+        height: outMeta.height ?? metadata.height ?? null,
         size: outputBuffer.length,
       },
     })

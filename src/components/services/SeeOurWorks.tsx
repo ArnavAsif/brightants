@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { PortfolioThumb } from '@/components/shared/AbstractArt'
+import type { AllowedCmsPage } from '@/lib/admin-api'
+import { cmsField, cmsSection } from '@/lib/cms-attrs'
 
 export interface WorkShowcaseItem {
   id: string
@@ -16,8 +18,10 @@ interface SeeOurWorksProps {
   items: WorkShowcaseItem[]
   heading?: string
   eyebrow?: string
+  ctaText?: string
   variant?: 'single' | 'dual'
   bgSurface?: 'base' | 'surface'
+  cmsPageId?: AllowedCmsPage
 }
 
 const THUMB_COLORS: Record<number, string[]> = {
@@ -173,8 +177,10 @@ export default function SeeOurWorks({
   items,
   heading = 'See Our Works',
   eyebrow = 'Portfolio showcase',
+  ctaText = 'View all work →',
   variant = 'dual',
   bgSurface = 'surface',
+  cmsPageId,
 }: SeeOurWorksProps) {
   const showcaseItems = items.length > 0 ? items : FALLBACK_WORKS
 
@@ -195,22 +201,33 @@ export default function SeeOurWorks({
 
   return (
     <section
+      {...(cmsPageId ? cmsSection(cmsPageId, 'see_our_works', 'See Our Works') : {})}
       className="section relative overflow-hidden border-y border-white/[0.06]"
       style={{ backgroundColor: sectionBg }}
     >
       <div className="container-site mb-10 md:mb-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <span className="type-label mb-3 block" style={{ color: '#A8A6B8' }}>
+            <span
+              className="type-label mb-3 block"
+              style={{ color: '#A8A6B8' }}
+              {...(cmsPageId ? cmsField(cmsPageId, 'see_our_works', 'eyebrow', 'text', 'Section Eyebrow') : {})}
+            >
               {eyebrow}
             </span>
-            <h2 className="type-section-title text-[#F0EFFF]">{heading}</h2>
+            <h2
+              className="type-section-title text-[#F0EFFF]"
+              {...(cmsPageId ? cmsField(cmsPageId, 'see_our_works', 'heading', 'text', 'Section Heading') : {})}
+            >
+              {heading}
+            </h2>
           </div>
           <Link
             href="/work"
             className="link-line text-[14px] sm:text-[16px] font-medium text-[#8AAFF0] hover:text-white transition-colors self-start sm:self-end"
+            {...(cmsPageId ? cmsField(cmsPageId, 'see_our_works', 'cta_text', 'text', 'View All Link Label') : {})}
           >
-            View all work →
+            {ctaText}
           </Link>
         </div>
       </div>

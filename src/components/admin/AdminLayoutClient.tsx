@@ -12,13 +12,16 @@ const SEGMENT_LABELS: Record<string, string> = {
   inquiries: 'Inquiries',
   blog: 'Blog',
   portfolio: 'Portfolio',
-  pages: 'Site Pages',
+  pages: 'Visual CMS',
   settings: 'Settings',
   new: 'New',
   home: 'Homepage',
   about: 'About',
   services: 'Services',
+  work: 'Work',
+  pricing: 'Pricing',
   contact: 'Contact',
+  global: 'Header & Footer',
 }
 
 function buildBreadcrumbs(pathname: string) {
@@ -48,13 +51,15 @@ export default function AdminLayoutClient({
 }) {
   const pathname = usePathname()
   const isLogin = pathname === '/admin/login'
+  const isVisualCmsFullscreen =
+    pathname.startsWith('/admin/pages/') && pathname !== '/admin/pages'
 
   const [mobileOpenPathname, setMobileOpenPathname] = useState<string | null>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const mobileOpen = mobileOpenPathname === pathname
 
   useEffect(() => {
-    if (isLogin) return
+    if (isLogin || isVisualCmsFullscreen) return
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
@@ -63,11 +68,11 @@ export default function AdminLayoutClient({
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [isLogin])
+  }, [isLogin, isVisualCmsFullscreen])
 
   const breadcrumbs = useMemo(() => buildBreadcrumbs(pathname), [pathname])
 
-  if (isLogin) {
+  if (isLogin || isVisualCmsFullscreen) {
     return <>{children}</>
   }
 

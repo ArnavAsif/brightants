@@ -82,7 +82,7 @@ export default function PortfolioListClient({
 
   const patchItem = async (
     id: string,
-    patch: Partial<Pick<SerializedPortfolioItem, 'published' | 'featured'>>
+    patch: Partial<Pick<SerializedPortfolioItem, 'published' | 'featured' | 'order'>>
   ) => {
     setBusyId(id)
     setError('')
@@ -95,11 +95,54 @@ export default function PortfolioListClient({
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data.error || 'Failed to update project')
       setItems((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, ...patch } : item))
+        prev
+          .map((item) => (item.id === id ? { ...item, ...patch } : item))
+          .sort((a, b) => a.order - b.order)
       )
       router.refresh()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update project')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const moveOrder = async (index: number, direction: -1 | 1) => {
+    const targetIdx = index + direction
+    if (targetIdx < 0 || targetIdx >= filtered.length) return
+    const current = filtered[index]
+    const neighbor = filtered[targetIdx]
+    const nextCurrentOrder = neighbor.order === current.order ? Math.max(0, current.order + direction) : neighbor.order
+    const nextNeighborOrder = neighbor.order === current.order ? current.order : current.order
+
+    setBusyId(current.id)
+    setError('')
+    try {
+      const [r1, r2] = await Promise.all([
+        fetch(`/api/portfolio/${current.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ order: nextCurrentOrder }),
+        }),
+        fetch(`/api/portfolio/${neighbor.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ order: nextNeighborOrder }),
+        }),
+      ])
+      if (!r1.ok || !r2.ok) throw new Error('Failed to reorder projects')
+      setItems((prev) =>
+        prev
+          .map((it) => {
+            if (it.id === current.id) return { ...it, order: nextCurrentOrder }
+            if (it.id === neighbor.id) return { ...it, order: nextNeighborOrder }
+            return it
+          })
+          .sort((a, b) => a.order - b.order)
+      )
+      router.refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to reorder projects')
     } finally {
       setBusyId(null)
     }
@@ -257,7 +300,7 @@ export default function PortfolioListClient({
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.06]">
-                {filtered.map((item) => (
+                {filtered.map((item, idx) => (
                   <tr
                     key={item.id}
                     className="hover:bg-white/[0.025] transition-colors"
@@ -337,9 +380,29 @@ export default function PortfolioListClient({
                       </div>
                     </td>
                     <td className="px-4 py-3.5 hidden sm:table-cell">
-                      <span className="text-xs text-text-secondary tabular-nums">
-                        #{item.order}
-                      </span>
+                      <div className="inline-flex items-center gap-1">
+                        <span className="text-xs text-text-secondary tabular-nums mr-1">
+                          #{item.order}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={busyId !== null || idx === 0}
+                          onClick={() => moveOrder(idx, -1)}
+                          aria-label={`Move ${item.title} up`}
+                          className="p-1 rounded text-[#8E8C9E] hover:text-text hover:bg-white/[0.06] disabled:opacity-30 transition-colors"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyId !== null || idx === filtered.length - 1}
+                          onClick={() => moveOrder(idx, 1)}
+                          aria-label={`Move ${item.title} down`}
+                          className="p-1 rounded text-[#8E8C9E] hover:text-text hover:bg-white/[0.06] disabled:opacity-30 transition-colors"
+                        >
+                          ↓
+                        </button>
+                      </div>
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center justify-end gap-2 whitespace-nowrap">

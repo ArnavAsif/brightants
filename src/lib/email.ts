@@ -1,4 +1,6 @@
 ﻿import nodemailer from 'nodemailer'
+import { getSiteSettingsMap } from '@/lib/db'
+import { escapeHtml } from '@/lib/sanitize'
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'smtp.gmail.com',
@@ -17,9 +19,25 @@ interface InquiryEmailData {
   message: string
 }
 
+async function getBrandEmailConfig() {
+  const settings = await getSiteSettingsMap().catch(() => ({} as Record<string, string>))
+  const siteName = settings.site_name?.trim() || 'BrightAnts'
+  const siteEmail = settings.site_email?.trim() || 'hello@brightants.com'
+  return {
+    siteName,
+    siteEmail,
+    adminEmail: process.env.ADMIN_EMAIL_NOTIFY || siteEmail,
+    fromAddress: process.env.SMTP_FROM || `${siteName} <${siteEmail}>`,
+  }
+}
+
 export async function sendInquiryNotification(data: InquiryEmailData) {
-  const adminEmail = process.env.ADMIN_EMAIL_NOTIFY || 'hello@brightants.com'
-  const fromAddress = process.env.SMTP_FROM || 'BrightAnts <hello@brightants.com>'
+  const { siteName, adminEmail, fromAddress } = await getBrandEmailConfig()
+  const safeName = escapeHtml(data.name)
+  const safeEmail = escapeHtml(data.email)
+  const safeCompany = escapeHtml(data.company || '')
+  const safeMessageHtml = escapeHtml(data.message).replace(/\n/g, '<br>')
+  const safeSiteName = escapeHtml(siteName)
 
   const html = `
 <!DOCTYPE html>
@@ -43,23 +61,23 @@ export async function sendInquiryNotification(data: InquiryEmailData) {
 <body>
   <div class="container">
     <div class="header">
-      <div class="logo">BrightAnts</div>
+      <div class="logo">${safeSiteName}</div>
     </div>
     <div class="body">
       <h2 style="font-size: 22px; font-weight: 600; color: #0F0F0E; margin: 0 0 8px; letter-spacing: -0.02em;">New Inquiry</h2>
       <p style="color: #8A8880; font-size: 14px; margin: 0 0 32px;">A new contact form submission has been received.</p>
 
       <div class="label">Name</div>
-      <div class="value">${data.name}</div>
+      <div class="value">${safeName}</div>
 
       <div class="label">Email</div>
-      <div class="value"><a href="mailto:${data.email}" style="color: #0F0F0E;">${data.email}</a></div>
+      <div class="value"><a href="mailto:${encodeURIComponent(data.email)}" style="color: #0F0F0E;">${safeEmail}</a></div>
 
-      ${data.company ? `<div class="label">Company</div><div class="value">${data.company}</div>` : ''}
+      ${safeCompany ? `<div class="label">Company</div><div class="value">${safeCompany}</div>` : ''}
 
       <div class="label">Message</div>
       <div class="message-box">
-        <div class="message-text">${data.message.replace(/\n/g, '<br>')}</div>
+        <div class="message-text">${safeMessageHtml}</div>
       </div>
 
       <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/admin/inquiries" class="cta">
@@ -67,7 +85,7 @@ export async function sendInquiryNotification(data: InquiryEmailData) {
       </a>
     </div>
     <div class="footer">
-      This notification was sent automatically by BrightAnts CMS. Do not reply to this email.
+      This notification was sent automatically by ${safeSiteName} CMS. Do not reply to this email.
     </div>
   </div>
 </body>
@@ -84,7 +102,10 @@ export async function sendInquiryNotification(data: InquiryEmailData) {
 }
 
 export async function sendConfirmationEmail(data: InquiryEmailData) {
-  const fromAddress = process.env.SMTP_FROM || 'BrightAnts <hello@brightants.com>'
+  const { siteName, siteEmail, fromAddress } = await getBrandEmailConfig()
+  const safeFirstName = escapeHtml(data.name.split(' ')[0] || data.name)
+  const safeSiteName = escapeHtml(siteName)
+  const safeSiteEmail = escapeHtml(siteEmail)
 
   const html = `
 <!DOCTYPE html>
@@ -103,11 +124,11 @@ export async function sendConfirmationEmail(data: InquiryEmailData) {
 <body>
   <div class="container">
     <div class="header">
-      <div class="logo">BrightAnts</div>
+      <div class="logo">${safeSiteName}</div>
     </div>
     <div class="body">
       <h2 style="font-size: 22px; font-weight: 600; color: #0F0F0E; margin: 0 0 16px; letter-spacing: -0.02em;">
-        Thanks, ${data.name.split(' ')[0]}.
+        Thanks, ${safeFirstName}.
       </h2>
       <p style="color: #3A3A36; font-size: 15px; line-height: 1.7; margin: 0 0 16px;">
         We've received your message and will get back to you instantly.
@@ -116,11 +137,11 @@ export async function sendConfirmationEmail(data: InquiryEmailData) {
         In the meantime, feel free to explore our <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/blog" style="color: #0F0F0E;">blog</a> or learn more about <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/services" style="color: #0F0F0E;">what we do</a>.
       </p>
       <p style="color: #8A8880; font-size: 13px;">
-        — The BrightAnts Team
+        — The ${safeSiteName} Team
       </p>
     </div>
     <div class="footer">
-      BrightAnts · hello@brightants.com
+      ${safeSiteName} · ${safeSiteEmail}
     </div>
   </div>
 </body>
@@ -130,8 +151,8 @@ export async function sendConfirmationEmail(data: InquiryEmailData) {
   await transporter.sendMail({
     from: fromAddress,
     to: data.email,
-    subject: `We got your message — BrightAnts`,
+    subject: `We got your message — ${siteName}`,
     html,
-    text: `Thanks ${data.name.split(' ')[0]},\n\nWe received your message and will get back to you instantly.\n\n— The BrightAnts Team`,
+    text: `Thanks ${data.name.split(' ')[0]},\n\nWe received your message and will get back to you instantly.\n\n— The ${siteName} Team`,
   })
 }

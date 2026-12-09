@@ -8,6 +8,7 @@ import {
   isAllowedCmsPage,
   requireAdminSession,
 } from '@/lib/admin-api'
+import { getPublicPathsForCmsPage } from '@/lib/cms-schema'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,13 +19,6 @@ interface Context {
 const putSchema = z.object({
   sections: z.record(z.string().min(1).max(120), z.string().max(10000)),
 })
-
-const PAGE_PUBLIC_PATHS: Record<string, string> = {
-  home: '/',
-  about: '/about',
-  services: '/services',
-  contact: '/contact',
-}
 
 export async function GET(_req: NextRequest, { params }: Context) {
   const { response } = await requireAdminSession()
@@ -81,8 +75,13 @@ export async function PUT(req: NextRequest, { params }: Context) {
 
     const updated = await upsertPageContents(page, entries)
 
-    const publicPath = PAGE_PUBLIC_PATHS[page]
-    if (publicPath) revalidatePath(publicPath)
+    if (page === 'global') {
+      revalidatePath('/', 'layout')
+    } else {
+      for (const publicPath of getPublicPathsForCmsPage(page)) {
+        revalidatePath(publicPath)
+      }
+    }
     revalidatePath(`/admin/pages/${page}`)
     revalidatePath('/admin/pages')
 

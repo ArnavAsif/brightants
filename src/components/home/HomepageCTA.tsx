@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import CTAButton from '@/components/shared/CTAButton'
+import { cmsField, cmsSection } from '@/lib/cms-attrs'
 
 const promises = [
   {
@@ -58,12 +59,35 @@ const promises = [
 const blueGrad = 'linear-gradient(135deg, #1A56C8, #4A7DE8)'
 const redGrad  = 'linear-gradient(135deg, #8B1410, #E8231A)'
 
-export default function HomepageCTA() {
+export default function HomepageCTA({ cms = {} }: { cms?: Record<string, string> }) {
   const [hovered, setHovered] = useState<string | null>(null)
   const [expanded, setExpanded] = useState<string | null>(null)
 
+  const eyebrow = cms['cta.eyebrow'] || 'Our commitments'
+  const headingPrefix = cms['cta.heading_prefix'] || 'Every project.'
+  const headingAccent = cms['cta.heading_accent'] || 'Every time.'
+  const lead =
+    cms['cta.lead'] ||
+    'Six non-negotiables we bring to every single brief. Tap any card to read more.'
+  const cta1Text = cms['cta.cta1_text'] || 'Start your first project →'
+  const cta2Text = cms['cta.cta2_text'] || 'See our work first'
+
+  const resolvedPromises = promises.map((p, idx) => {
+    const n = idx + 1
+    return {
+      ...p,
+      n,
+      title: cms[`cta.p${n}_title`] || p.title,
+      short: cms[`cta.p${n}_short`] || p.short,
+      body: cms[`cta.p${n}_body`] || p.body,
+    }
+  })
+
   return (
-    <section className="section bg-[#1a191c] relative overflow-hidden">
+    <section
+      {...cmsSection('home', 'cta', 'Commitments & CTA')}
+      className="section bg-[#1a191c] relative overflow-hidden"
+    >
       {/* Background */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden>
         <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
@@ -78,29 +102,36 @@ export default function HomepageCTA() {
           <motion.span
             initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
             className="type-label block mb-5"
+            {...cmsField('home', 'cta', 'eyebrow', 'text', 'Section Eyebrow')}
           >
-            Our commitments
+            {eyebrow}
           </motion.span>
           <motion.h2
             initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
             className="type-section-title text-white"
           >
-            Every project.{' '}
-            <span style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-              Every time.
+            <span {...cmsField('home', 'cta', 'heading_prefix', 'text', 'Heading — Main')}>
+              {headingPrefix}
+            </span>{' '}
+            <span
+              style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}
+              {...cmsField('home', 'cta', 'heading_accent', 'text', 'Heading — Gradient Part')}
+            >
+              {headingAccent}
             </span>
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}
             className="text-[#A8A6B8] type-lead mt-5 max-w-xl mx-auto"
+            {...cmsField('home', 'cta', 'lead', 'textarea', 'Lead Paragraph')}
           >
-            Six non-negotiables we bring to every single brief. Tap any card to read more.
+            {lead}
           </motion.p>
         </div>
 
         {/* Promise cards — interactive bento grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-16">
-          {promises.map((p, i) => {
+          {resolvedPromises.map((p, i) => {
             const isHovered  = hovered  === p.id
             const isExpanded = expanded === p.id
             const grad = p.color === 'blue' ? blueGrad : redGrad
@@ -160,7 +191,10 @@ export default function HomepageCTA() {
                       {p.icon}
                     </div>
                     <div>
-                      <h3 className="type-card-title text-white transition-colors duration-300">
+                      <h3
+                        className="type-card-title text-white transition-colors duration-300"
+                        {...cmsField('home', 'cta', `p${p.n}_title`, 'text', `Commitment ${p.id} — Title`)}
+                      >
                         {p.title}
                       </h3>
                       <p
@@ -171,6 +205,7 @@ export default function HomepageCTA() {
                           WebkitTextFillColor: 'transparent',
                           backgroundClip: 'text',
                         }}
+                        {...cmsField('home', 'cta', `p${p.n}_short`, 'text', `Commitment ${p.id} — Tagline`)}
                       >
                         {p.short}
                       </p>
@@ -217,8 +252,16 @@ export default function HomepageCTA() {
           transition={{ delay: 0.3 }}
           className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-5"
         >
-          <CTAButton href="/contact" size="lg" className="w-full sm:w-auto">Start your first project →</CTAButton>
-          <CTAButton href="/work" size="lg" variant="secondary" className="w-full sm:w-auto">See our work first</CTAButton>
+          <CTAButton href="/contact" size="lg" className="w-full sm:w-auto">
+            <span {...cmsField('home', 'cta', 'cta1_text', 'text', 'Primary CTA Label')}>
+              {cta1Text}
+            </span>
+          </CTAButton>
+          <CTAButton href="/work" size="lg" variant="secondary" className="w-full sm:w-auto">
+            <span {...cmsField('home', 'cta', 'cta2_text', 'text', 'Secondary CTA Label')}>
+              {cta2Text}
+            </span>
+          </CTAButton>
         </motion.div>
       </div>
     </section>

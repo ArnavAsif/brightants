@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
+import type { AllowedCmsPage } from '@/lib/admin-api'
+import { cmsField, cmsSection } from '@/lib/cms-attrs'
 
 const badges = [
   {
@@ -38,7 +40,15 @@ function Label({ children }: { children: string }) {
   )
 }
 
-function QuickContactForm() {
+function QuickContactForm({
+  buttonLabel = 'Send message →',
+  footerNote = 'Instant response · No commitment required',
+  pageId = 'home',
+}: {
+  buttonLabel?: string
+  footerNote?: string
+  pageId?: AllowedCmsPage
+}) {
   const [form, setForm] = useState({ name: '', email: '', website: '', message: '' })
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
 
@@ -140,17 +150,57 @@ function QuickContactForm() {
       >
         <span className="absolute inset-0" style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)' }} />
         <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-400" style={{ background: 'linear-gradient(90deg, #E8231A, #1A56C8)' }} />
-        <span className="relative">{status === 'sending' ? 'Sending…' : 'Send message →'}</span>
+        <span
+          className="relative"
+          {...cmsField(pageId, 'availability', 'form_button', 'text', 'Submit Button Label')}
+        >
+          {status === 'sending' ? 'Sending…' : buttonLabel}
+        </span>
       </button>
 
-      <p className="text-center text-[#828094] text-[14px]">Instant response · No commitment required</p>
+      <p
+        className="text-center text-[#828094] text-[14px]"
+        {...cmsField(pageId, 'availability', 'form_note', 'text', 'Form Footer Note')}
+      >
+        {footerNote}
+      </p>
     </form>
   )
 }
 
-export default function Availability() {
+export default function Availability({
+  cms = {},
+  pageId = 'home',
+}: {
+  cms?: Record<string, string>
+  pageId?: AllowedCmsPage
+}) {
+  const statusLabel = cms['availability.status'] || 'Available now'
+  const headingPrefix = cms['availability.heading_prefix'] || 'Ready to start'
+  const headingAccent = cms['availability.heading_accent'] || 'this week.'
+  const lead =
+    cms['availability.lead'] ||
+    "We keep capacity open for new briefs. Fill the form — you'll hear from us in minutes."
+  const formHeading = cms['availability.form_heading'] || 'Tell us about your project'
+  const formSubline = cms['availability.form_subline'] || 'No commitment. No sales call. Instant reply.'
+  const formButton = cms['availability.form_button'] || 'Send message →'
+  const formNote = cms['availability.form_note'] || 'Instant response · No commitment required'
+
+  const resolvedBadges = badges.map((b, idx) => {
+    const n = idx + 1
+    return {
+      ...b,
+      n,
+      title: cms[`availability.badge${n}_title`] || b.title,
+      desc: cms[`availability.badge${n}_desc`] || b.desc,
+    }
+  })
+
   return (
-    <section className="section bg-[#1a191c] relative overflow-hidden">
+    <section
+      {...cmsSection(pageId, 'availability', 'Availability & Quick Contact')}
+      className="section bg-[#1a191c] relative overflow-hidden"
+    >
       <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(135deg, rgba(26,86,200,0.06) 0%, rgba(232,35,26,0.04) 100%)' }} aria-hidden />
       <div className="absolute inset-x-0 top-0 h-px" style={{ background: 'linear-gradient(90deg, transparent, #1A56C8, #E8231A, transparent)' }} aria-hidden />
       <div className="absolute bottom-0 right-0 w-72 h-72 rounded-full pointer-events-none opacity-[0.07]" style={{ background: 'radial-gradient(circle, #E8231A, transparent)' }} aria-hidden />
@@ -171,22 +221,36 @@ export default function Availability() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-60" style={{ background: '#1A56C8' }} />
                 <span className="relative inline-flex h-3 w-3 rounded-full" style={{ background: '#1A56C8' }} />
               </span>
-              <span className="type-label" style={{ color: '#8AAFF0' }}>Available now</span>
+              <span
+                className="type-label"
+                style={{ color: '#8AAFF0' }}
+                {...cmsField(pageId, 'availability', 'status', 'text', 'Status Label')}
+              >
+                {statusLabel}
+              </span>
             </div>
 
             <h2 className="type-section-title text-white mb-4">
-              Ready to start{' '}
-              <span style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-                this week.
+              <span {...cmsField(pageId, 'availability', 'heading_prefix', 'text', 'Heading — Start')}>
+                {headingPrefix}
+              </span>{' '}
+              <span
+                style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}
+                {...cmsField(pageId, 'availability', 'heading_accent', 'text', 'Heading — Gradient Part')}
+              >
+                {headingAccent}
               </span>
             </h2>
-            <p className="text-[#A8A6B8] type-lead mb-10 max-w-md">
-              We keep capacity open for new briefs. Fill the form — you&apos;ll hear from us in minutes.
+            <p
+              className="text-[#A8A6B8] type-lead mb-10 max-w-md"
+              {...cmsField(pageId, 'availability', 'lead', 'textarea', 'Lead Paragraph')}
+            >
+              {lead}
             </p>
 
             {/* Feature badges — 2×2 grid */}
             <div className="grid grid-cols-2 gap-3">
-              {badges.map((b, i) => {
+              {resolvedBadges.map((b, i) => {
                 const isBlue = b.color === 'blue'
                 const grad   = isBlue ? 'linear-gradient(135deg, #1A56C8, #4A7DE8)' : 'linear-gradient(135deg, #8B1410, #E8231A)'
                 const dimBg  = isBlue ? 'rgba(26,86,200,0.07)' : 'rgba(232,35,26,0.07)'
@@ -195,7 +259,7 @@ export default function Availability() {
 
                 return (
                   <motion.div
-                    key={b.title}
+                    key={b.n}
                     initial={{ opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
@@ -211,10 +275,20 @@ export default function Availability() {
                     >
                       {b.icon}
                     </div>
-                    <p className="font-heading font-bold text-white text-[16px] mb-1" style={{ letterSpacing: '-0.01em' }}>
+                    <p
+                      className="font-heading font-bold text-white text-[16px] mb-1"
+                      style={{ letterSpacing: '-0.01em' }}
+                      {...(pageId === 'home' ? cmsField(pageId, 'availability', `badge${b.n}_title`, 'text', `Badge ${b.n} — Title`) : {})}
+                    >
                       {b.title}
                     </p>
-                    <p className="text-[14px]" style={{ color: labelC }}>{b.desc}</p>
+                    <p
+                      className="text-[14px]"
+                      style={{ color: labelC }}
+                      {...(pageId === 'home' ? cmsField(pageId, 'availability', `badge${b.n}_desc`, 'text', `Badge ${b.n} — Subtitle`) : {})}
+                    >
+                      {b.desc}
+                    </p>
                   </motion.div>
                 )
               })}
@@ -231,11 +305,23 @@ export default function Availability() {
           >
             <div className="rounded-2xl p-5 sm:p-7 border" style={{ background: '#201f23', borderColor: 'rgba(255,255,255,0.07)' }}>
               <div className="h-[2px] rounded-full mb-5" style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)' }} />
-              <h3 className="type-card-title text-white mb-1.5">
-                Tell us about your project
+              <h3
+                className="type-card-title text-white mb-1.5"
+                {...cmsField(pageId, 'availability', 'form_heading', 'text', 'Form Heading')}
+              >
+                {formHeading}
               </h3>
-              <p className="text-[#8E8C9E] type-body-sm mb-5">No commitment. No sales call. Instant reply.</p>
-              <QuickContactForm />
+              <p
+                className="text-[#8E8C9E] type-body-sm mb-5"
+                {...cmsField(pageId, 'availability', 'form_subline', 'text', 'Form Subtitle')}
+              >
+                {formSubline}
+              </p>
+              <QuickContactForm
+                buttonLabel={formButton}
+                footerNote={formNote}
+                pageId={pageId}
+              />
             </div>
           </motion.div>
 

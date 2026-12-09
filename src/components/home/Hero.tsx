@@ -4,6 +4,7 @@ import { useRef } from 'react'
 import Image from 'next/image'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import CTAButton from '@/components/shared/CTAButton'
+import { cmsField, cmsSection } from '@/lib/cms-attrs'
 import {
   FigmaIcon,
   ReactIcon,
@@ -45,14 +46,40 @@ const marqueeItems = [
   'UI Design', 'White-label Delivery', 'Expert Retainers', 'Global Time Zones',
 ]
 
-export default function Hero() {
+const DEFAULT_MASCOT = 'https://brightants.com/assets/hero-ant-CJ4ECHM-.png'
+
+export default function Hero({ cms = {} }: { cms?: Record<string, string> }) {
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const y       = useTransform(scrollYProgress, [0, 1], ['0%', '8%'])
   const opacity = useTransform(scrollYProgress, [0.4, 0.98], [1, 0])
 
+  const pillText = cms['hero.pill'] || 'The team that you can rely on'
+  const line1 = cms['hero.headline_line1'] || 'Expert work.'
+  const line2 = cms['hero.headline_line2'] || 'Shipped fast.'
+  const subline =
+    cms['hero.subline'] ||
+    'Expert design & development overflow for agencies and product teams. Delivered in 24 hours. White-labelled. No fluff.'
+  const cta1Text = cms['hero.cta1_text'] || 'Start a project →'
+  const cta2Text = cms['hero.cta2_text'] || 'View our work'
+  const mascotImage = cms['hero.mascot_image'] || DEFAULT_MASCOT
+
+  const resolvedStats = stats.map((s, idx) => {
+    const n = idx + 1
+    return {
+      valueKey: `stat${n}_value`,
+      labelKey: `stat${n}_label`,
+      value: cms[`hero.stat${n}_value`] || s.value,
+      label: cms[`hero.stat${n}_label`] || s.label,
+    }
+  })
+
   return (
-    <section ref={ref} className="relative bg-[#1a191c] flex flex-col overflow-x-clip">
+    <section
+      ref={ref}
+      {...cmsSection('home', 'hero', 'Hero Banner')}
+      className="relative bg-[#1a191c] flex flex-col overflow-x-clip"
+    >
 
       {/* ── Background — own overflow-hidden so glows can bleed outside ── */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden>
@@ -85,33 +112,56 @@ export default function Hero() {
                 style={{ borderColor: 'rgba(26,86,200,0.4)', background: 'rgba(26,86,200,0.08)', color: '#8AAFF0', fontFamily: 'var(--font-figtree)' }}
               >
                 <span className="w-2 h-2 rounded-full bg-[#1A56C8]" />
-                The team that you can rely on
+                <span {...cmsField('home', 'hero', 'pill', 'text', 'Top Badge Text')}>
+                  {pillText}
+                </span>
               </span>
             </motion.div>
 
             {/* Headline */}
             <div className="mb-6 sm:mb-8 space-y-1">
               <LineReveal delay={0.3}>
-                <h1 className="type-hero text-white">
-                  Expert work.
+                <h1
+                  className="type-hero text-white"
+                  {...cmsField('home', 'hero', 'headline_line1', 'text', 'Headline — Line 1')}
+                >
+                  {line1}
                 </h1>
               </LineReveal>
               <LineReveal delay={0.42}>
-                <h1 className="type-hero" style={{ background: 'linear-gradient(90deg, #1A56C8 0%, #4A7DE8 50%, #E8231A 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-                  Shipped fast.
+                <h1
+                  className="type-hero"
+                  style={{ background: 'linear-gradient(90deg, #1A56C8 0%, #4A7DE8 50%, #E8231A 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}
+                  {...cmsField('home', 'hero', 'headline_line2', 'text', 'Headline — Line 2')}
+                >
+                  {line2}
                 </h1>
               </LineReveal>
             </div>
 
             {/* Subline */}
-            <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75, duration: 0.7 }} className="text-[#A8A6B8] type-lead max-w-lg mb-8 sm:mb-10">
-              Expert design &amp; development overflow for agencies and product teams. Delivered in 24 hours. White-labelled. No fluff.
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.75, duration: 0.7 }}
+              className="text-[#A8A6B8] type-lead max-w-lg mb-8 sm:mb-10"
+              {...cmsField('home', 'hero', 'subline', 'textarea', 'Subline Paragraph')}
+            >
+              {subline}
             </motion.p>
 
             {/* CTAs */}
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.7 }} className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 sm:items-center">
-              <CTAButton href="/contact" size="lg" className="w-full sm:w-auto">Start a project →</CTAButton>
-              <CTAButton href="/work" size="lg" variant="secondary" className="w-full sm:w-auto">View our work</CTAButton>
+              <CTAButton href="/contact" size="lg" className="w-full sm:w-auto">
+                <span {...cmsField('home', 'hero', 'cta1_text', 'text', 'Primary CTA Label')}>
+                  {cta1Text}
+                </span>
+              </CTAButton>
+              <CTAButton href="/work" size="lg" variant="secondary" className="w-full sm:w-auto">
+                <span {...cmsField('home', 'hero', 'cta2_text', 'text', 'Secondary CTA Label')}>
+                  {cta2Text}
+                </span>
+              </CTAButton>
             </motion.div>
           </div>
 
@@ -122,7 +172,7 @@ export default function Hero() {
             transition={{ delay: 0.45, duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 xl:col-span-6 mt-2 lg:mt-0"
           >
-            <AntHeroVisual />
+            <AntHeroVisual mascotImage={mascotImage} />
           </motion.div>
         </div>
       </motion.div>
@@ -140,22 +190,27 @@ export default function Hero() {
       >
         <div className="container-site">
           <div className="grid grid-cols-2 md:grid-cols-4">
-            {stats.map((s, i) => (
+            {resolvedStats.map((s, i) => (
               <div
-                key={s.label}
+                key={s.valueKey}
                 className={`py-6 px-3 sm:py-8 sm:px-6 text-center group cursor-default border-white/[0.06] ${
                   i % 2 === 0 ? 'border-r' : 'md:border-r'
                 } ${i < 2 ? 'border-b md:border-b-0' : ''} ${
-                  i === stats.length - 1 ? 'md:border-r-0' : ''
+                  i === resolvedStats.length - 1 ? 'md:border-r-0' : ''
                 }`}
               >
                 <div
                   className="font-heading font-black text-white mb-2 transition-transform duration-300 group-hover:scale-105 text-[36px] md:text-[48px] lg:text-[60px]"
                   style={{ lineHeight: 1, letterSpacing: '-0.04em' }}
+                  {...cmsField('home', 'hero', s.valueKey, 'text', `Stat ${i + 1} — Value`)}
                 >
                   {s.value}
                 </div>
-                <div className="text-[12px] sm:text-[14px] font-semibold uppercase tracking-widest" style={{ color: i % 2 === 0 ? '#8AAFF0' : '#F78880', fontFamily: 'var(--font-figtree)' }}>
+                <div
+                  className="text-[12px] sm:text-[14px] font-semibold uppercase tracking-widest"
+                  style={{ color: i % 2 === 0 ? '#8AAFF0' : '#F78880', fontFamily: 'var(--font-figtree)' }}
+                  {...cmsField('home', 'hero', s.labelKey, 'text', `Stat ${i + 1} — Label`)}
+                >
                   {s.label}
                 </div>
               </div>
@@ -268,7 +323,8 @@ const floatingToolPills: Array<{
 ]
 
 /* ── Ant Hero Visual ── */
-function AntHeroVisual() {
+function AntHeroVisual({ mascotImage }: { mascotImage: string }) {
+  const isDefaultMascot = mascotImage === DEFAULT_MASCOT
   return (
     <div className="relative w-full max-w-[440px] sm:max-w-[560px] lg:max-w-none mx-auto flex items-center justify-center min-h-[395px] sm:min-h-[490px] lg:min-h-[600px]">
 
@@ -309,15 +365,29 @@ function AntHeroVisual() {
         transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
         className="relative z-10 w-[230px] sm:w-[350px] md:w-[400px] lg:w-[560px]"
       >
-        <Image
-          src="https://brightants.com/assets/hero-ant-CJ4ECHM-.png"
-          alt="BrightAnts mascot"
-          width={560}
-          height={560}
-          style={{ height: 'auto', width: '100%' }}
-          className="object-contain select-none"
-          preload
-        />
+        {isDefaultMascot ? (
+          <Image
+            src={mascotImage}
+            alt="BrightAnts mascot"
+            width={560}
+            height={560}
+            style={{ height: 'auto', width: '100%' }}
+            className="object-contain select-none"
+            preload
+            {...cmsField('home', 'hero', 'mascot_image', 'image', 'Hero Mascot Image')}
+          />
+        ) : (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={mascotImage}
+            alt="BrightAnts mascot"
+            width={560}
+            height={560}
+            style={{ height: 'auto', width: '100%' }}
+            className="object-contain select-none"
+            {...cmsField('home', 'hero', 'mascot_image', 'image', 'Hero Mascot Image')}
+          />
+        )}
       </motion.div>
 
       {/* Floating tool logo pills — 11 tools scattered around the ant image */}

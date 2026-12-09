@@ -28,7 +28,7 @@ export async function getAdminSession() {
   const session = await getServerSession(authOptions)
   if (!session?.user) return null
   const role = (session.user as { role?: string }).role
-  if (role && role !== 'admin') return null
+  if (role !== 'admin') return null
   return session
 }
 
@@ -66,7 +66,32 @@ export const optionalSafeUrlSchema = z
   .optional()
   .transform((v) => (v && v.length > 0 ? v : null))
 
-export const ALLOWED_CMS_PAGES = ['home', 'about', 'services', 'contact'] as const
+export const safeUrlArraySchema = z
+  .array(
+    z
+      .string()
+      .trim()
+      .min(1)
+      .max(2048)
+      .refine(isSafeHttpOrRelativeUrl, 'URL must start with https://, http://, or /')
+  )
+  .max(20)
+
+export const ALLOWED_CMS_PAGES = [
+  'home',
+  'about',
+  'services',
+  'service-graphics-design',
+  'service-digital-media-design',
+  'service-ui-and-ux',
+  'service-web-design',
+  'service-wordpress',
+  'work',
+  'pricing',
+  'blog',
+  'contact',
+  'global',
+] as const
 export type AllowedCmsPage = (typeof ALLOWED_CMS_PAGES)[number]
 
 export function isAllowedCmsPage(page: string): page is AllowedCmsPage {

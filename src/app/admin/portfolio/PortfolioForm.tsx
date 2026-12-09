@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { cn, slugify } from '@/lib/utils'
+import { uploadAdminImage } from '@/lib/admin-upload'
 import {
   AdminButton,
   AdminCard,
@@ -38,6 +39,7 @@ export interface PortfolioFormInitialData {
   solution: string
   tags: string
   coverImage: string
+  images?: string[]
   link: string
   featured: boolean
   order: number
@@ -54,6 +56,7 @@ const DEFAULT_FORM: PortfolioFormInitialData = {
   solution: '',
   tags: '',
   coverImage: '',
+  images: [],
   link: '',
   featured: false,
   order: 0,
@@ -68,11 +71,15 @@ export default function PortfolioForm({
   const isEditing = Boolean(initialData?.id)
   const router = useRouter()
 
-  const [form, setForm] = useState<PortfolioFormInitialData>(
-    initialData ?? DEFAULT_FORM
-  )
+  const [form, setForm] = useState<PortfolioFormInitialData>({
+    ...DEFAULT_FORM,
+    ...(initialData ?? {}),
+    images: initialData?.images ?? [],
+  })
   const [slugTouched, setSlugTouched] = useState(isEditing)
   const [saving, setSaving] = useState(false)
+  const [uploadingGallery, setUploadingGallery] = useState(false)
+  const galleryInputRef = useRef<HTMLInputElement>(null)
   const [deleting, setDeleting] = useState(false)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [feedback, setFeedback] = useState<{
@@ -113,6 +120,7 @@ export default function PortfolioForm({
       solution: form.solution.trim() || null,
       tags: tagsArray,
       coverImage: form.coverImage.trim() || null,
+      images: (form.images ?? []).filter(Boolean),
       link: form.link.trim() || null,
       featured: form.featured,
       order: Number.isFinite(form.order) && form.order >= 0 ? form.order : 0,
@@ -140,6 +148,9 @@ export default function PortfolioForm({
         return
       }
 
+      if (data.data?.slug) {
+        setForm((prev) => ({ ...prev, slug: data.data.slug }))
+      }
       setFeedback({ tone: 'success', message: 'Project changes saved.' })
       router.refresh()
     } catch (err) {
@@ -418,6 +429,82 @@ export default function PortfolioForm({
               value={form.coverImage}
               onChange={(url) => update('coverImage', url)}
             />
+          </AdminCard>
+
+          <AdminCard className="p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xs font-semibold uppercase text-[#8E8C9E]">
+                Project Gallery ({(form.images ?? []).length})
+              </h2>
+              <button
+                type="button"
+                disabled={uploadingGallery}
+                onClick={() => galleryInputRef.current?.click()}
+                className="text-xs font-medium text-blue-pale hover:text-text disabled:opacity-50"
+              >
+                {uploadingGallery ? 'Uploading...' : '+ Add image'}
+              </button>
+              <input
+                ref={galleryInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0]
+                  if (!file) return
+                  setUploadingGallery(true)
+                  setFeedback(null)
+                  try {
+                    const url = await uploadAdminImage(file)
+                    update('images', [...(form.images ?? []), url])
+                  } catch (err) {
+                    setFeedback({
+                      tone: 'error',
+                      message:
+                        err instanceof Error ? err.message : 'Gallery upload failed',
+                    })
+                  } finally {
+                    setUploadingGallery(false)
+                    if (galleryInputRef.current) galleryInputRef.current.value = ''
+                  }
+                }}
+              />
+            </div>
+
+            {(form.images ?? []).length === 0 ? (
+              <p className="text-xs text-[#8E8C9E]">
+                Optional showcase screenshots displayed on the case study page.
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 gap-2.5">
+                {(form.images ?? []).map((imgUrl, idx) => (
+                  <div
+                    key={`${imgUrl}-${idx}`}
+                    className="relative group rounded-lg overflow-hidden border border-white/[0.10] bg-[#18171b] aspect-[16/10]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={imgUrl}
+                      alt={`Gallery image ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      aria-label="Remove gallery image"
+                      onClick={() =>
+                        update(
+                          'images',
+                          (form.images ?? []).filter((_, i) => i !== idx)
+                        )
+                      }
+                      className="absolute top-1.5 right-1.5 size-6 rounded-md bg-black/75 text-white text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-red transition-all"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </AdminCard>
 
           {isEditing && (

@@ -1,6 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
+import { cmsField, cmsSection } from '@/lib/cms-attrs'
 import {
   FigmaIcon,
   IllustratorIcon,
@@ -34,9 +35,19 @@ const tools = [
   { name: 'WordPress',      category: 'CMS Platform',       color: '#21759B', icon: <WordPressIcon size={38} /> },
 ]
 
-export default function TrustedPartners() {
+export default function TrustedPartners({ cms = {} }: { cms?: Record<string, string> }) {
+  const eyebrow = cms['trusted_partners.eyebrow'] || 'Our trusted partners'
+  const headingPrefix = cms['trusted_partners.heading_prefix'] || 'The tools we'
+  const headingAccent = cms['trusted_partners.heading_accent'] || 'master.'
+  const description =
+    cms['trusted_partners.description'] ||
+    'From pixel-perfect design to production-ready code — we work fluently across the tools your team already uses.'
+
   return (
-    <section className="section bg-[#1a191c] relative overflow-hidden">
+    <section
+      {...cmsSection('home', 'trusted_partners', 'Tools We Master')}
+      className="section bg-[#1a191c] relative overflow-hidden"
+    >
       {/* Subtle top border */}
       <div className="absolute top-0 inset-x-0 h-px" style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.07), transparent)' }} aria-hidden />
 
@@ -49,15 +60,28 @@ export default function TrustedPartners() {
           transition={{ duration: 0.7 }}
           className="text-center mb-14"
         >
-          <span className="type-label block mb-4">Our trusted partners</span>
+          <span
+            className="type-label block mb-4"
+            {...cmsField('home', 'trusted_partners', 'eyebrow', 'text', 'Section Eyebrow')}
+          >
+            {eyebrow}
+          </span>
           <h2 className="type-section-title text-white">
-            The tools we{' '}
-            <span style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-              master.
+            <span {...cmsField('home', 'trusted_partners', 'heading_prefix', 'text', 'Heading — Main')}>
+              {headingPrefix}
+            </span>{' '}
+            <span
+              style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}
+              {...cmsField('home', 'trusted_partners', 'heading_accent', 'text', 'Heading — Gradient Word')}
+            >
+              {headingAccent}
             </span>
           </h2>
-          <p className="text-[#A8A6B8] type-lead mt-4 max-w-xl mx-auto">
-            From pixel-perfect design to production-ready code — we work fluently across the tools your team already uses.
+          <p
+            className="text-[#A8A6B8] type-lead mt-4 max-w-xl mx-auto"
+            {...cmsField('home', 'trusted_partners', 'description', 'textarea', 'Section Description')}
+          >
+            {description}
           </p>
         </motion.div>
 

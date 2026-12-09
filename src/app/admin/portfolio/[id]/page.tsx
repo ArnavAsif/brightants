@@ -23,6 +23,14 @@ export default async function EditPortfolioPage({ params }: Props) {
     tags = []
   }
 
+  let images: string[] = []
+  try {
+    const parsed = JSON.parse(item.images)
+    if (Array.isArray(parsed)) images = parsed.map(String).filter(Boolean)
+  } catch {
+    images = []
+  }
+
   return (
     <PortfolioForm
       initialData={{
@@ -36,6 +44,7 @@ export default async function EditPortfolioPage({ params }: Props) {
         solution: item.solution ?? '',
         tags: tags.join(', '),
         coverImage: item.coverImage ?? '',
+        images,
         link: item.link ?? '',
         featured: item.featured,
         order: item.order,

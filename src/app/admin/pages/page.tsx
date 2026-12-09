@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { getPageContentCounts } from '@/lib/db'
+import { CMS_PAGES } from '@/lib/cms-schema'
+import { getCmsPageState } from '@/lib/cms-content'
 import {
   AdminCard,
   AdminLinkButton,
@@ -8,107 +9,133 @@ import {
   StatusBadge,
 } from '@/components/admin/ui'
 
-export const metadata: Metadata = { title: 'Site Pages' }
+export const metadata: Metadata = { title: 'Visual CMS' }
 export const dynamic = 'force-dynamic'
 
-const EDITABLE_PAGES = [
-  {
-    key: 'home',
-    name: 'Homepage',
-    href: '/admin/pages/home',
-    liveHref: '/',
-    description:
-      'Hero headlines & stats, Services intro, Why Us reasons, 4-step Process, Client Testimonials, Availability quote, and CTA.',
-    sections: 7,
-  },
-  {
-    key: 'services',
-    name: 'Services',
-    href: '/admin/pages/services',
-    liveHref: '/services',
-    description:
-      'Hero copy, up to 8 Service cards (with descriptions, tags & accents), 3-step Process, and CTA.',
-    sections: 4,
-  },
-  {
-    key: 'about',
-    name: 'About',
-    href: '/admin/pages/about',
-    liveHref: '/about',
-    description:
-      'Hero copy, Mission quote & story, 4 Stats, up to 4 Team cards (with photos), 4 Core Values, and CTA.',
-    sections: 6,
-  },
-  {
-    key: 'contact',
-    name: 'Contact',
-    href: '/admin/pages/contact',
-    liveHref: '/contact',
-    description:
-      'Contact hero, direct email, response time messaging, and 5 frequently asked questions.',
-    sections: 3,
-  },
-]
+export default async function AdminPagesHub() {
+  const states = await Promise.all(CMS_PAGES.map((p) => getCmsPageState(p.id)))
 
-export default async function AdminPagesPage() {
-  const counts = await getPageContentCounts()
+  const groups: Array<{
+    key: 'main' | 'services' | 'global'
+    title: string
+    subtitle: string
+  }> = [
+    {
+      key: 'main',
+      title: 'Core Website Pages',
+      subtitle: 'Click any page to open the live Shopify-style Visual Editor.',
+    },
+    {
+      key: 'services',
+      title: 'Service Detail Pages',
+      subtitle: 'Dedicated landing pages for each BrightAnts service offering.',
+    },
+    {
+      key: 'global',
+      title: 'Global Layout',
+      subtitle: 'Shared Header navigation, brand logos, and Footer copy across every page.',
+    },
+  ]
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <AdminPageHeader
-        title="Site Pages"
-        description="Manage structured copy and section content across your public marketing pages."
+        title="Visual CMS"
+        description="Edit your real public website visually — click directly on text or images, hide/show sections, reorder sections, and manage Trash safely."
+        actions={
+          <AdminLinkButton href="/admin/pages/home" variant="primary" size="md">
+            Launch Homepage Editor →
+          </AdminLinkButton>
+        }
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {EDITABLE_PAGES.map((page) => {
-          const savedFields = counts[page.key] ?? 0
-          return (
-            <AdminCard
-              key={page.key}
-              className="p-5 flex flex-col justify-between gap-5 hover:border-white/[0.16] transition-colors"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-3 mb-2">
-                  <div>
-                    <h2 className="font-heading font-semibold text-base text-text">
-                      {page.name}
-                    </h2>
-                    <p className="text-xs font-mono text-[#8E8C9E] mt-0.5">
-                      {page.liveHref}
-                    </p>
-                  </div>
-                  <StatusBadge tone={savedFields > 0 ? 'success' : 'neutral'}>
-                    <span className="tabular-nums">{savedFields} saved fields</span>
-                  </StatusBadge>
-                </div>
-                <p className="text-sm text-text-secondary leading-relaxed mt-3 text-pretty">
-                  {page.description}
-                </p>
-              </div>
+      {groups.map((grp) => {
+        const items = states.filter((s) => s.group === grp.key)
+        return (
+          <section key={grp.key} className="space-y-3.5">
+            <div>
+              <h2 className="text-sm font-heading font-semibold text-text">
+                {grp.title}
+              </h2>
+              <p className="text-xs text-[#8E8C9E] mt-0.5">{grp.subtitle}</p>
+            </div>
 
-              <div className="flex items-center justify-between pt-4 border-t border-white/[0.06]">
-                <span className="text-xs text-[#8E8C9E] tabular-nums">
-                  {page.sections} editable sections
-                </span>
-                <div className="flex items-center gap-2">
-                  <Link
-                    href={page.liveHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-2.5 py-1.5 rounded-lg text-xs text-text-secondary hover:text-text hover:bg-white/[0.06] transition-colors"
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {items.map((pageState) => {
+                const visibleCount = pageState.sections.filter(
+                  (s) => s.isVisible && !s.isDeleted
+                ).length
+                const hiddenCount = pageState.sections.filter(
+                  (s) => !s.isVisible && !s.isDeleted
+                ).length
+                const deletedCount = pageState.sections.filter(
+                  (s) => s.isDeleted
+                ).length
+
+                return (
+                  <AdminCard
+                    key={pageState.pageId}
+                    className="p-5 flex flex-col justify-between gap-4 hover:border-blue-light/35 transition-colors"
                   >
-                    Preview ↗
-                  </Link>
-                  <AdminLinkButton href={page.href} variant="secondary" size="sm">
-                    Edit page →
-                  </AdminLinkButton>
-                </div>
-              </div>
-            </AdminCard>
-          )
-        })}
-      </div>
+                    <div className="space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h3 className="font-heading font-semibold text-base text-text truncate">
+                            {pageState.name}
+                          </h3>
+                          <p className="text-xs font-mono text-[#8E8C9E] truncate mt-0.5">
+                            {pageState.publicPath}
+                          </p>
+                        </div>
+                        <StatusBadge tone="success" dot>
+                          {visibleCount} live
+                        </StatusBadge>
+                      </div>
+
+                      <p className="text-xs text-text-secondary leading-relaxed">
+                        {pageState.description}
+                      </p>
+
+                      {(hiddenCount > 0 || deletedCount > 0) && (
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                          {hiddenCount > 0 && (
+                            <StatusBadge tone="warning">
+                              {hiddenCount} hidden
+                            </StatusBadge>
+                          )}
+                          {deletedCount > 0 && (
+                            <StatusBadge tone="danger">
+                              {deletedCount} in Trash
+                            </StatusBadge>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/[0.06]">
+                      <Link
+                        href={pageState.publicPath}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs text-[#8E8C9E] hover:text-text transition-colors"
+                      >
+                        View live ↗
+                      </Link>
+                      <AdminLinkButton
+                        href={`/admin/pages/${pageState.pageId}`}
+                        variant="secondary"
+                        size="sm"
+                      >
+                        Open Visual Editor →
+                      </AdminLinkButton>
+                    </div>
+                  </AdminCard>
+                )
+              })}
+            </div>
+          </section>
+        )
+      })}
     </div>
   )
 }

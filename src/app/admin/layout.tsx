@@ -23,7 +23,8 @@ export default async function AdminLayout({
   const session = await getServerSession(authOptions)
 
   let unreadInquiries = 0
-  if (session?.user) {
+  const userRole = (session?.user as { role?: string } | undefined)?.role
+  if (session?.user && userRole === 'admin') {
     try {
       const stats = await getAdminStats()
       unreadInquiries = stats.newInquiries

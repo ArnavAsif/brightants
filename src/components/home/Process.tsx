@@ -1,29 +1,61 @@
 ﻿'use client'
 
 import { motion } from 'framer-motion'
+import { cmsField, cmsSection } from '@/lib/cms-attrs'
 
-const steps = [
+const defaultSteps = [
   { n: '01', title: 'Brief us', body: 'Drop us a message or fill the contact form. Tell us what you need, your deadline, and any references. No lengthy discovery calls needed.' },
-  { n: '02', title: 'We scope & confirm', body: 'instantly we confirm the brief, agree on timeline and pricing, and you\'re assigned a dedicated expert.' },
+  { n: '02', title: 'We scope & confirm', body: "instantly we confirm the brief, agree on timeline and pricing, and you're assigned a dedicated expert." },
   { n: '03', title: 'We deliver', body: 'Your work lands in your inbox — usually instantly. Figma files, dev-ready code, or whatever format you need.' },
-  { n: '04', title: 'Refine & repeat', body: 'Unlimited revisions until it\'s perfect. Then we\'re ready for your next task — many clients work with us every week.' },
+  { n: '04', title: 'Refine & repeat', body: "Unlimited revisions until it's perfect. Then we're ready for your next task — many clients work with us every week." },
 ]
 
-export default function Process() {
+export default function Process({ cms = {} }: { cms?: Record<string, string> }) {
+  const eyebrow = cms['process.eyebrow'] || 'How it works'
+  const headingPrefix = cms['process.heading_prefix'] || 'From brief to'
+  const headingAccent = cms['process.heading_accent'] || 'delivered'
+  const headingSuffix = cms['process.heading_suffix'] || 'in 24h.'
+
+  const steps = defaultSteps.map((s, idx) => {
+    const n = idx + 1
+    return {
+      ...s,
+      titleKey: `step${n}_title`,
+      bodyKey: `step${n}_body`,
+      title: cms[`process.step${n}_title`] || s.title,
+      body: cms[`process.step${n}_body`] || s.body,
+    }
+  })
+
   return (
-    <section className="section bg-[#1a191c] relative overflow-hidden">
+    <section
+      {...cmsSection('home', 'process', 'How It Works')}
+      className="section bg-[#1a191c] relative overflow-hidden"
+    >
       {/* Blue glow centre */}
       <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px pointer-events-none opacity-10" style={{ background: 'linear-gradient(90deg, transparent, #1A56C8, #E8231A, transparent)' }} aria-hidden />
 
       <div className="container-site">
         <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }} className="text-center mb-12 md:mb-16">
-          <span className="type-label mb-4 block">How it works</span>
+          <span
+            className="type-label mb-4 block"
+            {...cmsField('home', 'process', 'eyebrow', 'text', 'Section Eyebrow')}
+          >
+            {eyebrow}
+          </span>
           <h2 className="type-section-title text-white">
-            From brief to{' '}
-            <span style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-              delivered
+            <span {...cmsField('home', 'process', 'heading_prefix', 'text', 'Heading — Start')}>
+              {headingPrefix}
+            </span>{' '}
+            <span
+              style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}
+              {...cmsField('home', 'process', 'heading_accent', 'text', 'Heading — Gradient Word')}
+            >
+              {headingAccent}
+            </span>{' '}
+            <span {...cmsField('home', 'process', 'heading_suffix', 'text', 'Heading — End')}>
+              {headingSuffix}
             </span>
-            {' '}in 24h.
           </h2>
         </motion.div>
 
@@ -55,8 +87,18 @@ export default function Process() {
                   </div>
                 </div>
 
-                <h3 className="type-card-title text-white mb-3">{s.title}</h3>
-                <p className="text-[#A8A6B8] type-body">{s.body}</p>
+                <h3
+                  className="type-card-title text-white mb-3"
+                  {...cmsField('home', 'process', s.titleKey, 'text', `Step ${s.n} — Title`)}
+                >
+                  {s.title}
+                </h3>
+                <p
+                  className="text-[#A8A6B8] type-body"
+                  {...cmsField('home', 'process', s.bodyKey, 'textarea', `Step ${s.n} — Body`)}
+                >
+                  {s.body}
+                </p>
               </motion.div>
             ))}
           </div>

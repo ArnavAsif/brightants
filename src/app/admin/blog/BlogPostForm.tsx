@@ -80,6 +80,7 @@ export default function BlogPostForm({
     initialData ?? DEFAULT_FORM
   )
   const [slugTouched, setSlugTouched] = useState(isEditing)
+  const [readTimeTouched, setReadTimeTouched] = useState(isEditing)
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
@@ -97,7 +98,7 @@ export default function BlogPostForm({
       if (field === 'title' && !slugTouched) {
         next.slug = slugify(String(value))
       }
-      if (field === 'content') {
+      if (field === 'content' && !readTimeTouched) {
         next.readTime = readTime(String(value))
       }
       return next
@@ -110,7 +111,8 @@ export default function BlogPostForm({
       return
     }
     const plainContent = form.content.replace(/<[^>]*>/g, '').trim()
-    if (!plainContent) {
+    const hasEmbeddedImage = /<img\b/i.test(form.content)
+    if (!plainContent && !hasEmbeddedImage) {
       setFeedback({ tone: 'error', message: 'Post content cannot be empty.' })
       return
     }
@@ -123,9 +125,7 @@ export default function BlogPostForm({
     const publishedAt =
       nextPublish === true
         ? form.publishedAt || new Date().toISOString()
-        : nextPublish === false
-          ? null
-          : form.publishedAt
+        : form.publishedAt ?? null
 
     const payload = {
       title: form.title.trim(),
@@ -399,6 +399,7 @@ export default function BlogPostForm({
                 max={120}
                 value={form.readTime}
                 onChange={(e) => {
+                  setReadTimeTouched(true)
                   const parsed = parseInt(e.target.value, 10)
                   updateField('readTime', Number.isNaN(parsed) ? 1 : parsed)
                 }}

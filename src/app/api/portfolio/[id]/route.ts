@@ -14,6 +14,7 @@ import {
   isValidUuid,
   optionalSafeUrlSchema,
   requireAdminSession,
+  safeUrlArraySchema,
 } from '@/lib/admin-api'
 import { slugify } from '@/lib/utils'
 
@@ -31,7 +32,7 @@ const portfolioPatchSchema = z.object({
   solution: z.string().trim().max(4000).nullable().optional(),
   tags: z.array(z.string().trim().min(1).max(60)).max(20).optional(),
   coverImage: optionalSafeUrlSchema,
-  images: z.array(z.string().trim().max(2048)).max(20).optional(),
+  images: safeUrlArraySchema.optional(),
   link: optionalSafeUrlSchema,
   featured: z.boolean().optional(),
   order: z.coerce.number().int().min(0).max(9999).optional(),
@@ -82,11 +83,14 @@ export async function PATCH(req: NextRequest, { params }: Context) {
       return adminError('Portfolio item not found', 404)
     }
 
-    const cleanSlug = data.slug ? slugify(data.slug) : undefined
+    const cleanSlug = data.slug !== undefined ? slugify(data.slug) : undefined
+    if (data.slug !== undefined && !cleanSlug) {
+      return adminError('A valid URL slug is required', 400)
+    }
 
     const item = await updatePortfolioItem(id, {
       ...data,
-      slug: cleanSlug || undefined,
+      slug: cleanSlug,
     })
 
     if (!item) {
@@ -97,6 +101,8 @@ export async function PATCH(req: NextRequest, { params }: Context) {
     revalidatePath('/work')
     revalidatePath(`/work/${existing.slug}`)
     revalidatePath(`/work/${item.slug}`)
+    revalidatePath('/services')
+    revalidatePath('/services/[slug]', 'page')
     revalidatePath('/admin')
     revalidatePath('/admin/portfolio')
 
@@ -137,6 +143,8 @@ export async function DELETE(_req: NextRequest, { params }: Context) {
     revalidatePath('/')
     revalidatePath('/work')
     revalidatePath(`/work/${existing.slug}`)
+    revalidatePath('/services')
+    revalidatePath('/services/[slug]', 'page')
     revalidatePath('/admin')
     revalidatePath('/admin/portfolio')
 

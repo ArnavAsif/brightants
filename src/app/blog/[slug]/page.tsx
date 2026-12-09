@@ -9,6 +9,7 @@ import {
   getRelatedBlogPosts,
 } from '@/lib/db'
 import { formatDate } from '@/lib/utils'
+import { sanitizeBlogHtml } from '@/lib/sanitize'
 
 export const revalidate = 60
 
@@ -115,7 +116,7 @@ export default async function BlogPostPage({ params }: Props) {
               <div className="lg:col-span-7 lg:col-start-3">
                 <div
                   className="prose-brightants"
-                  dangerouslySetInnerHTML={{ __html: post.content }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(post.content) }}
                 />
               </div>
             </div>

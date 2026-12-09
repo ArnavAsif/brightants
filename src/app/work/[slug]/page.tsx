@@ -32,7 +32,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const item = await getPortfolioItemBySlug(slug)
+  const item = await getPortfolioItemBySlug(slug, { publishedOnly: true })
   if (!item) return { title: 'Not Found' }
   return {
     title: item.title,
@@ -50,6 +50,12 @@ export default async function WorkDetailPage({ params }: Props) {
 
   let tags: string[] = []
   try { tags = JSON.parse(item.tags) } catch {}
+
+  let galleryImages: string[] = []
+  try {
+    const parsed = JSON.parse(item.images)
+    if (Array.isArray(parsed)) galleryImages = parsed.map(String).filter(Boolean)
+  } catch {}
 
   const colorIdx = item.order % 6
   const colors = THUMB_COLORS[colorIdx] || THUMB_COLORS[0]
@@ -112,6 +118,29 @@ export default async function WorkDetailPage({ params }: Props) {
                         <p className="text-text-secondary type-body">{item.solution}</p>
                       </div>
                     )}
+                  </div>
+                )}
+
+                {/* Gallery images */}
+                {galleryImages.length > 0 && (
+                  <div className="mb-12 space-y-6">
+                    <h2 className="type-card-title text-text">Project Gallery</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                      {galleryImages.map((imgUrl, idx) => (
+                        <div
+                          key={`${imgUrl}-${idx}`}
+                          className="rounded-xl overflow-hidden border border-white/[0.08] bg-card"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={imgUrl}
+                            alt={`${item.title} — preview ${idx + 1}`}
+                            loading="lazy"
+                            className="w-full h-auto object-cover"
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
 

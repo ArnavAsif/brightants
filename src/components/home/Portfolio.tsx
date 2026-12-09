@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { PortfolioThumb } from '@/components/shared/AbstractArt'
 import CTAButton from '@/components/shared/CTAButton'
+import { cmsField, cmsSection } from '@/lib/cms-attrs'
 
 const THUMB_COLORS: Record<number, string[]> = {
   0: ['#4F46E5', '#7C3AED'],
@@ -28,13 +29,17 @@ interface PortfolioItem {
 
 interface PortfolioSectionProps {
   items: PortfolioItem[]
+  cms?: Record<string, string>
 }
 
-export default function Portfolio({ items }: PortfolioSectionProps) {
+export default function Portfolio({ items, cms = {} }: PortfolioSectionProps) {
   const displayItems = items.slice(0, 3)
+  const eyebrow = cms['portfolio.eyebrow'] || 'Selected work'
+  const heading = cms['portfolio.heading'] || 'Crafted with intention.'
+  const ctaText = cms['portfolio.cta_text'] || 'View all work →'
 
   return (
-    <section className="section bg-base">
+    <section {...cmsSection('home', 'portfolio', 'Selected Work')} className="section bg-base">
       <div className="container-site">
 
         {/* Section header */}
@@ -46,9 +51,17 @@ export default function Portfolio({ items }: PortfolioSectionProps) {
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             className="md:col-span-7"
           >
-            <span className="type-label mb-5 block">Selected work</span>
-            <h2 className="type-section-title text-text">
-              Crafted with intention.
+            <span
+              className="type-label mb-5 block"
+              {...cmsField('home', 'portfolio', 'eyebrow', 'text', 'Section Eyebrow')}
+            >
+              {eyebrow}
+            </span>
+            <h2
+              className="type-section-title text-text"
+              {...cmsField('home', 'portfolio', 'heading', 'text', 'Section Heading')}
+            >
+              {heading}
             </h2>
           </motion.div>
           <motion.div
@@ -61,8 +74,9 @@ export default function Portfolio({ items }: PortfolioSectionProps) {
             <Link
               href="/work"
               className="link-line text-[14px] sm:text-[16px] font-medium text-[#8AAFF0] hover:text-[#8AAFF0]-dark transition-colors duration-300"
+              {...cmsField('home', 'portfolio', 'cta_text', 'text', 'View All Link Label')}
             >
-              View all work →
+              {ctaText}
             </Link>
           </motion.div>
         </div>
@@ -147,7 +161,11 @@ export default function Portfolio({ items }: PortfolioSectionProps) {
           transition={{ delay: 0.3, duration: 0.6 }}
           className="mt-12 flex justify-center"
         >
-          <CTAButton href="/work" variant="secondary">View all work →</CTAButton>
+          <CTAButton href="/work" variant="secondary">
+            <span {...cmsField('home', 'portfolio', 'cta_text', 'text', 'View All Link Label')}>
+              {ctaText}
+            </span>
+          </CTAButton>
         </motion.div>
       </div>
     </section>

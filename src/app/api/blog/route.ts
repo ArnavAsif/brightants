@@ -16,6 +16,7 @@ import {
   requireAdminSession,
 } from '@/lib/admin-api'
 import { slugify } from '@/lib/utils'
+import { sanitizeBlogHtml } from '@/lib/sanitize'
 
 export const dynamic = 'force-dynamic'
 
@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
       title: data.title,
       slug: finalSlug,
       excerpt: data.excerpt,
-      content: data.content,
+      content: sanitizeBlogHtml(data.content),
       coverImage: data.coverImage ?? null,
       category: data.category,
       published: data.published,

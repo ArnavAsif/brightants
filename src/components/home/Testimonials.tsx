@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useInView } from 'framer-motion'
+import { cmsField, cmsSection } from '@/lib/cms-attrs'
 
 const AUTO_ADVANCE_MS = 5000
 
@@ -69,17 +70,42 @@ function BorderProgress({
   )
 }
 
-const testimonials = [
+const defaultTestimonials = [
   { quote: "BrightAnts has been our secret weapon for two years. Every brief lands exactly right, every time — and faster than I thought possible.", author: 'Sarah Chen', role: 'Creative Director, Momentum Agency', initials: 'SC', color: '#1A56C8', gradEnd: '#4A7DE8' },
   { quote: "I was sceptical about white-label at first. Now I couldn't run my agency without them. Expert quality, agency-beating turnaround times.", author: 'James Whitfield', role: 'Founder, Apex Digital', initials: 'JW', color: '#E8231A', gradEnd: '#F04840' },
   { quote: "We scaled from 3 to 12 concurrent client projects without hiring a single person. BrightAnts made that possible.", author: 'Priya Nair', role: 'Head of Design, Velocity Co', initials: 'PN', color: '#1A56C8', gradEnd: '#4A7DE8' },
   { quote: "The design quality is genuinely top-tier. Our clients think we have a 20-person in-house team. We have two.", author: 'Tom Eriksson', role: 'MD, Nordic Digital Studio', initials: 'TE', color: '#E8231A', gradEnd: '#F04840' },
 ]
 
-export default function Testimonials() {
+function makeInitials(name: string, fallback: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return fallback
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+}
+
+export default function Testimonials({ cms = {} }: { cms?: Record<string, string> }) {
   const sectionRef = useRef<HTMLElement>(null)
   const isInView = useInView(sectionRef, { amount: 0.25 })
   const [active, setActive] = useState(0)
+
+  const eyebrow = cms['testimonials.eyebrow'] || 'Client feedback'
+  const headingPrefix = cms['testimonials.heading_prefix'] || 'What our clients'
+  const headingAccent = cms['testimonials.heading_accent'] || 'say.'
+
+  const testimonials = defaultTestimonials.map((item, idx) => {
+    const n = idx + 1
+    const author = cms[`testimonials.t${n}_author`] || item.author
+    return {
+      ...item,
+      n,
+      quote: cms[`testimonials.t${n}_quote`] || item.quote,
+      author,
+      role: cms[`testimonials.t${n}_role`] || item.role,
+      initials: makeInitials(author, item.initials),
+    }
+  })
+
   const t = testimonials[active]
 
   useEffect(() => {
@@ -90,10 +116,14 @@ export default function Testimonials() {
     }, AUTO_ADVANCE_MS)
 
     return () => window.clearTimeout(timer)
-  }, [active, isInView])
+  }, [active, isInView, testimonials.length])
 
   return (
-    <section ref={sectionRef} className="section bg-[#201f23] relative overflow-hidden">
+    <section
+      ref={sectionRef}
+      {...cmsSection('home', 'testimonials', 'Client Testimonials')}
+      className="section bg-[#201f23] relative overflow-hidden"
+    >
       {/* Decorative orbs */}
       <div className="absolute top-0 right-0 w-96 h-96 rounded-full pointer-events-none opacity-[0.06]" style={{ background: 'radial-gradient(circle, #1A56C8, transparent)' }} aria-hidden />
       <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full pointer-events-none opacity-[0.06]" style={{ background: 'radial-gradient(circle, #E8231A, transparent)' }} aria-hidden />
@@ -108,11 +138,21 @@ export default function Testimonials() {
           transition={{ duration: 0.7 }}
           className="mb-10 md:mb-16"
         >
-          <span className="type-label block mb-4">Client feedback</span>
+          <span
+            className="type-label block mb-4"
+            {...cmsField('home', 'testimonials', 'eyebrow', 'text', 'Section Eyebrow')}
+          >
+            {eyebrow}
+          </span>
           <h2 className="type-section-title text-white">
-            What our clients{' '}
-            <span style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-              say.
+            <span {...cmsField('home', 'testimonials', 'heading_prefix', 'text', 'Heading — Main')}>
+              {headingPrefix}
+            </span>{' '}
+            <span
+              style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}
+              {...cmsField('home', 'testimonials', 'heading_accent', 'text', 'Heading — Gradient Word')}
+            >
+              {headingAccent}
             </span>
           </h2>
         </motion.div>
@@ -150,6 +190,7 @@ export default function Testimonials() {
                 <p
                   className="font-heading font-semibold text-white leading-snug text-[22px] md:text-[28px] lg:text-[36px]"
                   style={{ letterSpacing: '-0.025em', lineHeight: 1.32 }}
+                  {...cmsField('home', 'testimonials', `t${t.n}_quote`, 'textarea', `Testimonial ${t.n} — Quote`)}
                 >
                   {t.quote}
                 </p>
@@ -167,10 +208,18 @@ export default function Testimonials() {
                     {t.initials}
                   </div>
                   <div>
-                    <p className="font-heading font-semibold text-white text-[16px] sm:text-[18px]" style={{ letterSpacing: '-0.01em' }}>
+                    <p
+                      className="font-heading font-semibold text-white text-[16px] sm:text-[18px]"
+                      style={{ letterSpacing: '-0.01em' }}
+                      {...cmsField('home', 'testimonials', `t${t.n}_author`, 'text', `Testimonial ${t.n} — Author`)}
+                    >
                       {t.author}
                     </p>
-                    <p className="text-[14px] mt-0.5" style={{ color: '#8E8C9E' }}>
+                    <p
+                      className="text-[14px] mt-0.5"
+                      style={{ color: '#8E8C9E' }}
+                      {...cmsField('home', 'testimonials', `t${t.n}_role`, 'text', `Testimonial ${t.n} — Role`)}
+                    >
                       {t.role}
                     </p>
                   </div>

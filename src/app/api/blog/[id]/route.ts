@@ -12,6 +12,7 @@ import {
   requireAdminSession,
 } from '@/lib/admin-api'
 import { slugify } from '@/lib/utils'
+import { sanitizeBlogHtml } from '@/lib/sanitize'
 
 const patchSchema = z.object({
   title: z.string().trim().min(1).max(300).optional(),
@@ -80,7 +81,10 @@ export async function PATCH(
       return adminError('Post not found', 404)
     }
 
-    const normalizedSlug = data.slug ? slugify(data.slug) : undefined
+    const normalizedSlug = data.slug !== undefined ? slugify(data.slug) : undefined
+    if (data.slug !== undefined && !normalizedSlug) {
+      return adminError('A valid URL slug is required', 400)
+    }
     const nextPublishedAt =
       data.publishedAt !== undefined
         ? data.publishedAt
@@ -90,7 +94,8 @@ export async function PATCH(
 
     const updated = await updateBlogPost(id, {
       ...data,
-      slug: normalizedSlug || undefined,
+      content: data.content !== undefined ? sanitizeBlogHtml(data.content) : undefined,
+      slug: normalizedSlug,
       seoTitle: data.seoTitle === '' ? null : data.seoTitle,
       seoDesc: data.seoDesc === '' ? null : data.seoDesc,
       publishedAt: nextPublishedAt,

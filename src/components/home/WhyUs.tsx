@@ -1,19 +1,41 @@
 ﻿'use client'
 
 import { motion } from 'framer-motion'
+import { cmsField, cmsSection } from '@/lib/cms-attrs'
 
-const reasons = [
+const defaultReasons = [
   { n: '01', title: 'Expert-level team', body: 'Every project is handled by experienced designers and developers — agency-tested, self-directed, and ready to deliver from day one.' },
   { n: '02', title: '24h turnaround', body: 'Most tasks delivered same or next business day. We work to your deadlines, not ours.' },
-  { n: '03', title: 'White-label delivery', body: 'Your brand, your credit. We work invisibly behind your agency — clients never know we\'re involved.' },
+  { n: '03', title: 'White-label delivery', body: "Your brand, your credit. We work invisibly behind your agency — clients never know we're involved." },
   { n: '04', title: 'Fixed, clear pricing', body: 'Project-based or retainer. No surprise invoices, no scope creep, no awkward calls.' },
-  { n: '05', title: 'Unlimited revisions', body: 'We iterate until it\'s right. Your satisfaction is the only milestone that matters.' },
+  { n: '05', title: 'Unlimited revisions', body: "We iterate until it's right. Your satisfaction is the only milestone that matters." },
   { n: '06', title: 'Scale up or down', body: 'Ramp from a single task to a full team overflow model in days — not months.' },
 ]
 
-export default function WhyUs() {
+export default function WhyUs({ cms = {} }: { cms?: Record<string, string> }) {
+  const eyebrow = cms['whyus.eyebrow'] || 'Why BrightAnts'
+  const headingLine1 = cms['whyus.heading_line1'] || 'The agency'
+  const headingLine2 = cms['whyus.heading_line2'] || 'behind agencies.'
+  const subheading =
+    cms['whyus.subheading'] ||
+    "We understand exactly what agencies need — because we've built for the world's best. Reliable, quiet, and exceptional."
+
+  const reasons = defaultReasons.map((r, idx) => {
+    const n = idx + 1
+    return {
+      ...r,
+      titleKey: `r${n}_title`,
+      bodyKey: `r${n}_body`,
+      title: cms[`whyus.r${n}_title`] || r.title,
+      body: cms[`whyus.r${n}_body`] || r.body,
+    }
+  })
+
   return (
-    <section className="section bg-[#201f23] relative overflow-hidden">
+    <section
+      {...cmsSection('home', 'whyus', 'Why BrightAnts')}
+      className="section bg-[#201f23] relative overflow-hidden"
+    >
       {/* Red glow bottom-left */}
       <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full pointer-events-none opacity-[0.07]" style={{ background: 'radial-gradient(circle, #E8231A, transparent)' }} aria-hidden />
 
@@ -23,16 +45,29 @@ export default function WhyUs() {
           {/* Left sticky col */}
           <div className="lg:col-span-4 lg:sticky lg:top-28">
             <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}>
-              <span className="type-label mb-4 block">Why BrightAnts</span>
+              <span
+                className="type-label mb-4 block"
+                {...cmsField('home', 'whyus', 'eyebrow', 'text', 'Section Eyebrow')}
+              >
+                {eyebrow}
+              </span>
               <h2 className="type-section-title text-white mb-6">
-                The agency
+                <span {...cmsField('home', 'whyus', 'heading_line1', 'text', 'Heading — Line 1')}>
+                  {headingLine1}
+                </span>
                 <br />
-                <span style={{ background: 'linear-gradient(135deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-                  behind agencies.
+                <span
+                  style={{ background: 'linear-gradient(135deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}
+                  {...cmsField('home', 'whyus', 'heading_line2', 'text', 'Heading — Line 2')}
+                >
+                  {headingLine2}
                 </span>
               </h2>
-              <p className="text-[#A8A6B8] type-body">
-                We understand exactly what agencies need — because we&apos;ve built for the world&apos;s best. Reliable, quiet, and exceptional.
+              <p
+                className="text-[#A8A6B8] type-body"
+                {...cmsField('home', 'whyus', 'subheading', 'textarea', 'Subheading')}
+              >
+                {subheading}
               </p>
 
               {/* Mini slash divider — logo motif */}
@@ -60,8 +95,18 @@ export default function WhyUs() {
                     {r.n}
                   </span>
                   <div>
-                    <h3 className="type-card-title text-white mb-2">{r.title}</h3>
-                    <p className="text-[#A8A6B8] type-body">{r.body}</p>
+                    <h3
+                      className="type-card-title text-white mb-2"
+                      {...cmsField('home', 'whyus', r.titleKey, 'text', `Reason ${r.n} — Title`)}
+                    >
+                      {r.title}
+                    </h3>
+                    <p
+                      className="text-[#A8A6B8] type-body"
+                      {...cmsField('home', 'whyus', r.bodyKey, 'textarea', `Reason ${r.n} — Body`)}
+                    >
+                      {r.body}
+                    </p>
                   </div>
                 </div>
               </motion.div>

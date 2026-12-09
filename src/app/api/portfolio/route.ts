@@ -9,6 +9,7 @@ import {
   isDuplicateKeyError,
   optionalSafeUrlSchema,
   requireAdminSession,
+  safeUrlArraySchema,
 } from '@/lib/admin-api'
 import { slugify } from '@/lib/utils'
 
@@ -24,7 +25,7 @@ const portfolioCreateSchema = z.object({
   solution: z.string().trim().max(4000).nullable().optional(),
   tags: z.array(z.string().trim().min(1).max(60)).max(20).optional().default([]),
   coverImage: optionalSafeUrlSchema,
-  images: z.array(z.string().trim().max(2048)).max(20).optional().default([]),
+  images: safeUrlArraySchema.optional().default([]),
   link: optionalSafeUrlSchema,
   featured: z.boolean().optional().default(false),
   order: z.coerce.number().int().min(0).max(9999).optional().default(0),
@@ -100,6 +101,8 @@ export async function POST(req: NextRequest) {
     revalidatePath('/')
     revalidatePath('/work')
     revalidatePath(`/work/${item.slug}`)
+    revalidatePath('/services')
+    revalidatePath('/services/[slug]', 'page')
     revalidatePath('/admin')
     revalidatePath('/admin/portfolio')
 

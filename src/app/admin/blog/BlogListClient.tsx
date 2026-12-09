@@ -81,15 +81,16 @@ export default function BlogListClient({
     setBusyId(post.id)
     setError('')
     const nextPublished = !post.published
+    const nextPublishedAt = nextPublished
+      ? post.publishedAt || new Date().toISOString()
+      : post.publishedAt
     try {
       const res = await fetch(`/api/blog/${post.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           published: nextPublished,
-          publishedAt: nextPublished
-            ? post.publishedAt || new Date().toISOString()
-            : null,
+          publishedAt: nextPublishedAt,
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -100,9 +101,7 @@ export default function BlogListClient({
             ? {
                 ...p,
                 published: nextPublished,
-                publishedAt: nextPublished
-                  ? p.publishedAt || new Date().toISOString()
-                  : null,
+                publishedAt: nextPublishedAt,
               }
             : p
         )

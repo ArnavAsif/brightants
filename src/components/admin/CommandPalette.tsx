@@ -21,13 +21,17 @@ const COMMANDS: CommandItem[] = [
   { id: 'inq', label: 'Inquiries Inbox', group: 'Navigation', hint: 'Client messages', href: '/admin/inquiries' },
   { id: 'blog', label: 'Blog Posts', group: 'Navigation', hint: 'Manage articles', href: '/admin/blog' },
   { id: 'port', label: 'Portfolio Projects', group: 'Navigation', hint: 'Case studies', href: '/admin/portfolio' },
-  { id: 'pages', label: 'Site Pages Hub', group: 'Navigation', hint: 'All editable pages', href: '/admin/pages' },
+  { id: 'pages', label: 'Visual CMS Pages Hub', group: 'Navigation', hint: 'All editable pages', href: '/admin/pages' },
   { id: 'settings', label: 'Site Settings', group: 'Navigation', hint: 'Brand, SEO & social', href: '/admin/settings' },
   { id: 'live-site', label: 'Open Live Website', group: 'Navigation', hint: 'Opens in new tab', href: '/', external: true },
-  { id: 'edit-home', label: 'Edit Homepage Content', group: 'Page Editors', hint: 'Hero, Why Us, CTA', href: '/admin/pages/home' },
-  { id: 'edit-services', label: 'Edit Services Page', group: 'Page Editors', hint: 'Service descriptions', href: '/admin/pages/services' },
-  { id: 'edit-about', label: 'Edit About Page', group: 'Page Editors', hint: 'Story & values', href: '/admin/pages/about' },
-  { id: 'edit-contact', label: 'Edit Contact Page', group: 'Page Editors', hint: 'Details & FAQs', href: '/admin/pages/contact' },
+  { id: 'edit-home', label: 'Visual Editor: Homepage', group: 'Page Editors', hint: 'Hero, Services, CTA', href: '/admin/pages/home' },
+  { id: 'edit-services', label: 'Visual Editor: Services', group: 'Page Editors', hint: 'Services & illustrations', href: '/admin/pages/services' },
+  { id: 'edit-about', label: 'Visual Editor: About', group: 'Page Editors', hint: 'Story, team & values', href: '/admin/pages/about' },
+  { id: 'edit-work', label: 'Visual Editor: Work', group: 'Page Editors', hint: 'Portfolio page copy', href: '/admin/pages/work' },
+  { id: 'edit-pricing', label: 'Visual Editor: Pricing', group: 'Page Editors', hint: 'Plans, projects & FAQs', href: '/admin/pages/pricing' },
+  { id: 'edit-blog', label: 'Visual Editor: Blog', group: 'Page Editors', hint: 'Blog hero & labels', href: '/admin/pages/blog' },
+  { id: 'edit-contact', label: 'Visual Editor: Contact', group: 'Page Editors', hint: 'Details & FAQs', href: '/admin/pages/contact' },
+  { id: 'edit-global', label: 'Visual Editor: Header & Footer', group: 'Page Editors', hint: 'Logos, nav & footer', href: '/admin/pages/global' },
 ]
 
 export default function CommandPalette({
