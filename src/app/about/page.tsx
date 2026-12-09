@@ -45,8 +45,8 @@ export default async function AboutPage() {
               backgroundColor: '#1a191c',
               position: 'relative',
               overflow: 'hidden',
-              paddingTop: 'clamp(6.5rem, 11vw, 9.5rem)',
-              paddingBottom: 'clamp(2.5rem, 6vw, 5.3rem)',
+              paddingTop: 'clamp(7rem, 12vw, 10rem)',
+              paddingBottom: 'clamp(3rem, 6vw, 5rem)',
             }}
           >
             <div style={{
@@ -63,42 +63,44 @@ export default async function AboutPage() {
             }} />
 
             <div className="container-site" style={{ position: 'relative' }}>
-              <span
-                className="type-label mb-6 block"
-                style={{ color: '#A8A6B8' }}
-                {...cmsField('about', 'hero', 'label', 'text', 'Eyebrow')}
-              >
-                {content.hero.label}
-              </span>
-              <h1 className="type-hero mb-8" style={{ color: '#F0EFFF' }}>
-                <span {...cmsField('about', 'hero', 'headline_line1', 'text', 'Headline — Line 1')}>
-                  {content.hero.headlineLine1}
+              <div className="max-w-4xl mx-auto text-center">
+                <span
+                  className="type-label mb-5 block"
+                  style={{ color: '#A8A6B8' }}
+                  {...cmsField('about', 'hero', 'label', 'text', 'Eyebrow')}
+                >
+                  {content.hero.label}
                 </span>
-                {content.hero.headlineLine2 && (
-                  <>
-                    {' '}
-                    <br />
-                    <span
-                      style={{
-                        background: 'linear-gradient(90deg, #1A56C8, #E8231A)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
-                      }}
-                      {...cmsField('about', 'hero', 'headline_line2', 'text', 'Headline — Line 2')}
-                    >
-                      {content.hero.headlineLine2}
-                    </span>
-                  </>
-                )}
-              </h1>
-              <p
-                className="type-lead max-w-xl"
-                style={{ color: '#A8A6B8' }}
-                {...cmsField('about', 'hero', 'subline', 'textarea', 'Subline')}
-              >
-                {content.hero.subline}
-              </p>
+                <h1 className="type-hero mb-6" style={{ color: '#F0EFFF' }}>
+                  <span {...cmsField('about', 'hero', 'headline_line1', 'text', 'Headline — Line 1')}>
+                    {content.hero.headlineLine1}
+                  </span>
+                  {content.hero.headlineLine2 && (
+                    <>
+                      {' '}
+                      <br />
+                      <span
+                        style={{
+                          background: 'linear-gradient(90deg, #1A56C8, #E8231A)',
+                          WebkitBackgroundClip: 'text',
+                          WebkitTextFillColor: 'transparent',
+                          backgroundClip: 'text',
+                        }}
+                        {...cmsField('about', 'hero', 'headline_line2', 'text', 'Headline — Line 2')}
+                      >
+                        {content.hero.headlineLine2}
+                      </span>
+                    </>
+                  )}
+                </h1>
+                <p
+                  className="type-lead max-w-2xl mx-auto"
+                  style={{ color: '#A8A6B8' }}
+                  {...cmsField('about', 'hero', 'subline', 'textarea', 'Subline')}
+                >
+                  {content.hero.subline}
+                </p>
+              </div>
             </div>
           </section>
         )

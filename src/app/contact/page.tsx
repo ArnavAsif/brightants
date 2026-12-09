@@ -61,8 +61,8 @@ export default async function ContactPage() {
               backgroundColor: '#1a191c',
               position: 'relative',
               overflow: 'hidden',
-              paddingTop: 'clamp(6.5rem, 11vw, 9.5rem)',
-              paddingBottom: 'clamp(2.5rem, 6vw, 5.3rem)',
+              paddingTop: 'clamp(7rem, 12vw, 10rem)',
+              paddingBottom: 'clamp(3rem, 6vw, 5rem)',
             }}
           >
             <div style={{
@@ -79,38 +79,40 @@ export default async function ContactPage() {
             }} />
 
             <div className="container-site" style={{ position: 'relative' }}>
-              <span
-                className="type-label mb-6 block"
-                style={{ color: '#A8A6B8' }}
-                {...cmsField('contact', 'hero', 'eyebrow', 'text', 'Eyebrow')}
-              >
-                {v['hero.eyebrow'] || 'Get in touch'}
-              </span>
-              <h1 className="type-hero mb-8" style={{ color: '#F0EFFF' }}>
-                <span {...cmsField('contact', 'hero', 'headline_line1', 'text', 'Headline — Line 1')}>
-                  {v['hero.headline_line1'] || "Let's build something"}
-                </span>
-                <br />
+              <div className="max-w-3xl mx-auto text-center">
                 <span
-                  style={{
-                    background: 'linear-gradient(90deg, #1A56C8, #E8231A)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text',
-                  }}
-                  {...cmsField('contact', 'hero', 'headline_line2', 'text', 'Headline — Line 2')}
+                  className="type-label mb-5 block"
+                  style={{ color: '#A8A6B8' }}
+                  {...cmsField('contact', 'hero', 'eyebrow', 'text', 'Eyebrow')}
                 >
-                  {v['hero.headline_line2'] || 'great together.'}
+                  {v['hero.eyebrow'] || 'Get in touch'}
                 </span>
-              </h1>
-              <p
-                className="type-lead max-w-lg"
-                style={{ color: '#A8A6B8' }}
-                {...cmsField('contact', 'hero', 'lead', 'textarea', 'Lead Paragraph')}
-              >
-                {v['hero.lead'] ||
-                  "Fill in the form and we'll get back to you instantly. No sales call required — just tell us what you need."}
-              </p>
+                <h1 className="type-hero mb-6" style={{ color: '#F0EFFF' }}>
+                  <span {...cmsField('contact', 'hero', 'headline_line1', 'text', 'Headline — Line 1')}>
+                    {v['hero.headline_line1'] || "Let's build something"}
+                  </span>
+                  <br />
+                  <span
+                    style={{
+                      background: 'linear-gradient(90deg, #1A56C8, #E8231A)',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                      backgroundClip: 'text',
+                    }}
+                    {...cmsField('contact', 'hero', 'headline_line2', 'text', 'Headline — Line 2')}
+                  >
+                    {v['hero.headline_line2'] || 'great together.'}
+                  </span>
+                </h1>
+                <p
+                  className="type-lead max-w-2xl mx-auto"
+                  style={{ color: '#A8A6B8' }}
+                  {...cmsField('contact', 'hero', 'lead', 'textarea', 'Lead Paragraph')}
+                >
+                  {v['hero.lead'] ||
+                    "Fill in the form and we'll get back to you instantly. No sales call required — just tell us what you need."}
+                </p>
+              </div>
             </div>
           </section>
         )

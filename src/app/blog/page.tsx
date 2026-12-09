@@ -37,8 +37,8 @@ export default async function BlogPage() {
               backgroundColor: '#1a191c',
               position: 'relative',
               overflow: 'hidden',
-              paddingTop: 'clamp(6.5rem, 11vw, 9.5rem)',
-              paddingBottom: 'clamp(2.5rem, 6vw, 5.3rem)',
+              paddingTop: 'clamp(7rem, 12vw, 10rem)',
+              paddingBottom: 'clamp(3rem, 6vw, 5rem)',
             }}
           >
             <div style={{
@@ -55,38 +55,40 @@ export default async function BlogPage() {
             }} />
 
             <div className="container-site" style={{ position: 'relative' }}>
-              <span
-                className="type-label mb-6 block"
-                style={{ color: '#A8A6B8' }}
-                {...cmsField('blog', 'hero', 'eyebrow', 'text', 'Eyebrow')}
-              >
-                {v['hero.eyebrow'] || 'Perspectives'}
-              </span>
-              <h1 className="type-hero mb-8" style={{ color: '#F0EFFF' }}>
-                <span {...cmsField('blog', 'hero', 'heading_prefix', 'text', 'Heading — Line 1')}>
-                  {v['hero.heading_prefix'] || 'Notes on craft'}
-                </span>
-                <br />
+              <div className="max-w-3xl mx-auto text-center">
                 <span
-                  style={{
-                    background: 'linear-gradient(90deg, #1A56C8, #E8231A)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text',
-                  }}
-                  {...cmsField('blog', 'hero', 'heading_accent', 'text', 'Heading — Line 2')}
+                  className="type-label mb-5 block"
+                  style={{ color: '#A8A6B8' }}
+                  {...cmsField('blog', 'hero', 'eyebrow', 'text', 'Eyebrow')}
                 >
-                  {v['hero.heading_accent'] || '& practice.'}
+                  {v['hero.eyebrow'] || 'Perspectives'}
                 </span>
-              </h1>
-              <p
-                className="type-lead max-w-xl"
-                style={{ color: '#A8A6B8' }}
-                {...cmsField('blog', 'hero', 'lead', 'textarea', 'Lead Paragraph')}
-              >
-                {v['hero.lead'] ||
-                  'Thinking out loud on design, development, and building digital products that actually perform.'}
-              </p>
+                <h1 className="type-hero mb-6" style={{ color: '#F0EFFF' }}>
+                  <span {...cmsField('blog', 'hero', 'heading_prefix', 'text', 'Heading — Line 1')}>
+                    {v['hero.heading_prefix'] || 'Notes on craft'}
+                  </span>
+                  <br />
+                  <span
+                    style={{
+                      background: 'linear-gradient(90deg, #1A56C8, #E8231A)',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                      backgroundClip: 'text',
+                    }}
+                    {...cmsField('blog', 'hero', 'heading_accent', 'text', 'Heading — Line 2')}
+                  >
+                    {v['hero.heading_accent'] || '& practice.'}
+                  </span>
+                </h1>
+                <p
+                  className="type-lead max-w-2xl mx-auto"
+                  style={{ color: '#A8A6B8' }}
+                  {...cmsField('blog', 'hero', 'lead', 'textarea', 'Lead Paragraph')}
+                >
+                  {v['hero.lead'] ||
+                    'Thinking out loud on design, development, and building digital products that actually perform.'}
+                </p>
+              </div>
             </div>
           </section>
         )

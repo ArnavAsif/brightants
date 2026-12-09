@@ -73,61 +73,70 @@ export default function WorkPageClient({
           <section
             key="hero"
             {...cmsSection('work', 'hero', 'Work Hero')}
-            className="section bg-base relative overflow-hidden"
-            style={{ paddingTop: 'clamp(6.5rem, 11vw, 10rem)' }}
+            className="relative overflow-hidden bg-[#1a191c]"
+            style={{
+              paddingTop: 'clamp(7rem, 12vw, 10rem)',
+              paddingBottom: 'clamp(3rem, 6vw, 5rem)',
+            }}
           >
-            <div className="container-site">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
-                <div className="lg:col-span-6">
-                  <motion.span
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.6 }}
-                    className="type-label mb-6 block"
-                    {...cmsField('work', 'hero', 'eyebrow', 'text', 'Eyebrow')}
-                  >
-                    {cms['hero.eyebrow'] || 'Our portfolio'}
-                  </motion.span>
-                  <div className="overflow-hidden mb-8">
-                    <motion.h1
-                      initial={{ y: '110%' }}
-                      animate={{ y: 0 }}
-                      transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-                      className="heading-xl font-heading text-text"
-                      {...cmsField('work', 'hero', 'heading', 'text', 'Heading')}
-                    >
-                      {cms['hero.heading'] || 'Our Work'}
-                    </motion.h1>
-                  </div>
-                  <motion.p
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                    className="text-text-secondary type-lead max-w-lg"
-                    {...cmsField('work', 'hero', 'lead', 'textarea', 'Lead Paragraph')}
-                  >
-                    {cms['hero.lead'] ||
-                      "From full e-commerce rebuilds to design systems and CRO programmes — work we're proud to show."}
-                  </motion.p>
-                </div>
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.2, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-                  className="lg:col-span-6 hidden lg:block"
+            {/* Ambient Brand Glows */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 -left-16 w-[460px] h-[460px] rounded-full opacity-90"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(232,35,26,0.16) 0%, transparent 70%)',
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-16 -right-16 w-[520px] h-[520px] rounded-full opacity-90"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(26,86,200,0.18) 0%, transparent 70%)',
+              }}
+            />
+
+            <div className="container-site relative">
+              <div className="max-w-3xl mx-auto text-center">
+                <motion.span
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.6 }}
+                  className="type-label mb-5 block"
+                  style={{ color: '#A8A6B8' }}
+                  {...cmsField('work', 'hero', 'eyebrow', 'text', 'Eyebrow')}
                 >
-                  <div className="aspect-[16/9] w-full flex items-center justify-center">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={cms['hero.hero_image'] || '/work-hero.svg'}
-                      alt="BrightAnts web design and development showcase illustration"
-                      width={1600}
-                      height={900}
-                      className="w-full h-full object-contain select-none scale-110 xl:scale-[1.18]"
-                      {...cmsField('work', 'hero', 'hero_image', 'image', 'Hero Artwork Image')}
-                    />
-                  </div>
-                </motion.div>
+                  {cms['hero.eyebrow'] || 'Our portfolio'}
+                </motion.span>
+                <div className="overflow-hidden mb-6">
+                  <motion.h1
+                    initial={{ y: '110%' }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                    className="type-hero text-[#F0EFFF]"
+                  >
+                    <span {...cmsField('work', 'hero', 'heading_prefix', 'text', 'Heading — Start')}>
+                      {cms['hero.heading_prefix'] || 'Our'}
+                    </span>{' '}
+                    <span
+                      className="text-grad-br"
+                      {...cmsField('work', 'hero', 'heading_accent', 'text', 'Heading — Gradient Word')}
+                    >
+                      {cms['hero.heading_accent'] || 'Work'}
+                    </span>
+                  </motion.h1>
+                </div>
+                <motion.p
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                  className="type-lead text-[#A8A6B8] max-w-2xl mx-auto"
+                  {...cmsField('work', 'hero', 'lead', 'textarea', 'Lead Paragraph')}
+                >
+                  {cms['hero.lead'] ||
+                    "From full e-commerce rebuilds to design systems and CRO programmes — work we're proud to show."}
+                </motion.p>
               </div>
             </div>
           </section>

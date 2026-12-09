@@ -177,15 +177,19 @@ export default function PricingPageClient({
           <section
             key="hero"
             {...cmsSection('pricing', 'hero', 'Pricing Hero')}
-            className="section relative overflow-hidden"
-            style={{ backgroundColor: '#1a191c', paddingTop: 'clamp(6.5rem, 11vw, 10rem)' }}
+            className="relative overflow-hidden"
+            style={{
+              backgroundColor: '#1a191c',
+              paddingTop: 'clamp(7rem, 12vw, 10rem)',
+              paddingBottom: 'clamp(3rem, 6vw, 5rem)',
+            }}
           >
             <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(26,86,200,0.14) 0%, transparent 65%)' }} />
             <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(232,35,26,0.10) 0%, transparent 65%)' }} />
 
             <div className="container-site relative text-center">
               <span
-                className="type-label block mb-6"
+                className="type-label block mb-5"
                 style={{ color: '#A8A6B8' }}
                 {...cmsField('pricing', 'hero', 'eyebrow', 'text', 'Eyebrow')}
               >
@@ -203,7 +207,7 @@ export default function PricingPageClient({
                 </span>
               </h1>
               <p
-                className="text-[#A8A6B8] type-lead max-w-xl mx-auto mb-10"
+                className="text-[#A8A6B8] type-lead max-w-2xl mx-auto mb-10"
                 {...cmsField('pricing', 'hero', 'lead', 'textarea', 'Lead Paragraph')}
               >
                 {effectiveCms['hero.lead'] ||

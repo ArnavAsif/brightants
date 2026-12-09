@@ -58,7 +58,7 @@ export default async function ServicesPage() {
             />
 
             <div className="container-site relative">
-              <div className="max-w-3xl">
+              <div className="max-w-3xl mx-auto text-center">
                 <span
                   className="type-label mb-5 block"
                   style={{ color: '#A8A6B8' }}
@@ -79,7 +79,7 @@ export default async function ServicesPage() {
                   </span>
                 </h1>
                 <p
-                  className="type-lead text-[#A8A6B8] max-w-2xl"
+                  className="type-lead text-[#A8A6B8] max-w-2xl mx-auto"
                   {...cmsField('services', 'hero', 'lead', 'textarea', 'Lead Paragraph')}
                 >
                   {v['hero.lead'] ||

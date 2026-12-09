@@ -830,13 +830,14 @@ export const CMS_PAGES: CmsPageDefinition[] = [
       {
         id: 'hero',
         name: 'Work Hero',
-        description: 'Eyebrow, heading, lead text, and hero artwork.',
+        description: 'Centered eyebrow, gradient heading, and lead paragraph.',
         reorderable: true,
         hideable: true,
         deletable: true,
         fields: [
           { key: 'eyebrow', label: 'Eyebrow', type: 'text', defaultValue: 'Our portfolio' },
-          { key: 'heading', label: 'Heading', type: 'text', defaultValue: 'Our Work' },
+          { key: 'heading_prefix', label: 'Heading — Start', type: 'text', defaultValue: 'Our' },
+          { key: 'heading_accent', label: 'Heading — Gradient Word', type: 'text', defaultValue: 'Work' },
           {
             key: 'lead',
             label: 'Lead Paragraph',
@@ -844,7 +845,6 @@ export const CMS_PAGES: CmsPageDefinition[] = [
             defaultValue:
               "From full e-commerce rebuilds to design systems and CRO programmes — work we're proud to show.",
           },
-          { key: 'hero_image', label: 'Hero Artwork Image', type: 'image', defaultValue: '/work-hero.svg' },
         ],
       },
       {
