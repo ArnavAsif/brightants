@@ -1,5 +1,7 @@
-﻿import type { Metadata } from 'next'
+﻿import { Suspense } from 'react'
+import type { Metadata } from 'next'
 import { Figtree, Roboto } from 'next/font/google'
+import GoogleAnalytics from '@/components/analytics/GoogleAnalytics'
 import PageTransition from '@/components/shared/PageTransition'
 import './globals.css'
 
@@ -71,10 +73,17 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
+  const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID
+
   return (
     <html lang="en" className={`${figtree.variable} ${roboto.variable}`}>
       <body className="bg-base text-text antialiased">
         <PageTransition>{children}</PageTransition>
+        {gaMeasurementId && (
+          <Suspense fallback={null}>
+            <GoogleAnalytics measurementId={gaMeasurementId} />
+          </Suspense>
+        )}
       </body>
     </html>
   )

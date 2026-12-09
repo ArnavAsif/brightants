@@ -60,6 +60,7 @@ export default async function AdminDashboard() {
   ]
 
   const quickActions = [
+    { href: '/admin/analytics', label: 'Website analytics', desc: 'GA4 visitors, top pages & traffic' },
     { href: '/admin/blog/new', label: 'Write blog post', desc: 'Draft or publish a new article' },
     { href: '/admin/portfolio/new', label: 'Add portfolio project', desc: 'Publish a new case study' },
     { href: '/admin/pages/home', label: 'Edit homepage', desc: 'Hero, services, testimonials & CTA' },

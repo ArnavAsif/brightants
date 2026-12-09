@@ -518,3 +518,50 @@
     pointer-events: none;
   }
 }
+
+/* ─── Site-Wide BrightAnts Custom Brand Cursors ───────────── */
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body,
+  .cursor-default {
+    cursor: url("data:image/png;base64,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") 2 0, auto;
+  }
+
+  a,
+  a *,
+  button:not(:disabled),
+  button:not(:disabled) *,
+  [role="button"]:not(:disabled),
+  [role="button"]:not(:disabled) *,
+  [role="tab"],
+  [role="link"],
+  [role="switch"],
+  summary,
+  summary *,
+  select,
+  label[for],
+  input[type="submit"]:not(:disabled),
+  input[type="button"]:not(:disabled),
+  input[type="reset"]:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  .cursor-pointer,
+  .cursor-pointer *,
+  [data-cursor="pointer"] {
+    cursor: url("data:image/png;base64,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") 3 0, pointer;
+  }
+
+  input:not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,
+  [contenteditable="true"],
+  .tiptap,
+  .tiptap * {
+    cursor: text;
+  }
+
+  :disabled,
+  :disabled *,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}

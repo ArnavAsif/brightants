@@ -49,27 +49,23 @@ export default async function ServicesPage() {
             }}
           />
 
-          <div className="container-site relative text-center">
-            <nav
-              aria-label="Breadcrumb"
-              className="inline-flex items-center gap-2 text-[13px] sm:text-[14px] font-medium text-[#A8A6B8] mb-5"
-            >
-              <Link href="/" className="hover:text-[#F0EFFF] transition-colors">
-                Home
-              </Link>
-              <span aria-hidden="true" className="text-[#6A6878]">
-                &gt;
+          <div className="container-site relative">
+            <div className="max-w-3xl">
+              <span
+                className="type-label mb-5 block"
+                style={{ color: '#A8A6B8' }}
+              >
+                What we offer
               </span>
-              <span className="text-[#F0EFFF]">Services</span>
-            </nav>
 
-            <h1 className="type-hero text-[#F0EFFF] mb-5">
-              Our <span className="text-grad-br">Services</span>
-            </h1>
-            <p className="type-lead text-[#A8A6B8] max-w-2xl mx-auto">
-              Creative design and development solutions crafted to help your
-              brand stand out, connect with your audience, and convert.
-            </p>
+              <h1 className="type-hero text-[#F0EFFF] mb-6">
+                Our <span className="text-grad-br">Services</span>
+              </h1>
+              <p className="type-lead text-[#A8A6B8] max-w-2xl">
+                Creative design and development solutions crafted to help your
+                brand stand out, connect with your audience, and convert.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -92,85 +88,100 @@ export default async function ServicesPage() {
                   <Link
                     key={service.slug}
                     href={`/services/${service.slug}`}
-                    className="group relative block rounded-2xl p-[1.5px] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.45)]"
+                    className="group relative block rounded-2xl bg-[#1a191c] border border-white/[0.07] p-6 sm:p-8 lg:p-12 overflow-hidden transition-colors duration-500 hover:bg-[#191b24] hover:shadow-[0_24px_64px_rgba(0,0,0,0.45)]"
                   >
-                    {/* Resting subtle full-card border */}
+                    {/* Left border — fades top to bottom */}
                     <span
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-2xl bg-white/[0.08] transition-opacity duration-500 group-hover:opacity-0"
-                    />
-
-                    {/* Full-card brand gradient border on hover */}
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                      className="pointer-events-none absolute top-0 bottom-0 left-0 w-[2.5px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20"
                       style={{
-                        background:
-                          service.accent === 'blue'
-                            ? 'linear-gradient(135deg, #1A56C8 0%, #4A7DE8 45%, #E8231A 100%)'
-                            : 'linear-gradient(135deg, #E8231A 0%, #F04840 45%, #1A56C8 100%)',
+                        background: `linear-gradient(180deg, ${accentHex} 0%, transparent 100%)`,
                       }}
                     />
 
-                    {/* Card Inner Surface */}
-                    <div className="relative rounded-[14.5px] bg-[#1a191c] p-6 sm:p-8 lg:p-12 overflow-hidden transition-colors duration-500 group-hover:bg-[#191b24]">
-                      {/* Subtle corner glow on hover */}
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                        style={{
-                          background: `radial-gradient(circle, ${accentHex}22 0%, transparent 70%)`,
-                        }}
-                      />
+                    {/* Right border — fades top to bottom */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-0 bottom-0 right-0 w-[2.5px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20"
+                      style={{
+                        background: `linear-gradient(180deg, ${accentHex} 0%, transparent 100%)`,
+                      }}
+                    />
 
-                      <div
-                        className={`relative z-10 flex flex-col md:flex-row items-center gap-8 lg:gap-14 ${
-                          isReversed ? 'md:flex-row-reverse' : ''
-                        }`}
-                      >
-                        {/* Service Illustration */}
-                        <div className="w-full md:w-[240px] lg:w-[320px] xl:w-[350px] shrink-0 flex items-center justify-center">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={service.illustration}
-                            alt={service.title}
-                            width={350}
-                            height={320}
-                            className="w-[190px] sm:w-[230px] md:w-full max-w-[330px] h-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                          />
+                    {/* Top border — fades left to right */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-0 left-0 right-0 h-[2.5px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20"
+                      style={{
+                        background: `linear-gradient(90deg, ${accentHex} 0%, transparent 100%)`,
+                      }}
+                    />
+
+                    {/* Bottom border — fades left to right */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-0 left-0 right-0 h-[2.5px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20"
+                      style={{
+                        background: `linear-gradient(90deg, ${accentHex} 0%, transparent 100%)`,
+                      }}
+                    />
+
+                    {/* Subtle corner glow on hover */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                      style={{
+                        background: `radial-gradient(circle, ${accentHex}22 0%, transparent 70%)`,
+                      }}
+                    />
+
+                    <div
+                      className={`relative z-10 flex flex-col md:flex-row items-center gap-8 lg:gap-14 ${
+                        isReversed ? 'md:flex-row-reverse' : ''
+                      }`}
+                    >
+                      {/* Service Illustration */}
+                      <div className="w-full md:w-[240px] lg:w-[320px] xl:w-[350px] shrink-0 flex items-center justify-center">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={service.illustration}
+                          alt={service.title}
+                          width={350}
+                          height={320}
+                          className="w-[190px] sm:w-[230px] md:w-full max-w-[330px] h-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                      </div>
+
+                      {/* Service Content */}
+                      <div className="flex-1 min-w-0 text-center md:text-left">
+                        <h2 className="type-sub-title text-[#F0EFFF] mb-4 group-hover:text-white transition-colors">
+                          {service.title}
+                        </h2>
+
+                        <p className="type-body text-[#A8A6B8] mb-7 max-w-3xl mx-auto md:mx-0">
+                          {service.shortDescription}
+                        </p>
+
+                        {/* Highlighted Deliverable Pills */}
+                        <div className="flex flex-wrap gap-2.5 sm:gap-3 justify-center md:justify-start mb-8">
+                          {service.deliverables.map((item) => (
+                            <ServicePill
+                              key={item}
+                              label={item}
+                              accent={service.accent}
+                            />
+                          ))}
                         </div>
 
-                        {/* Service Content */}
-                        <div className="flex-1 min-w-0 text-center md:text-left">
-                          <h2 className="type-sub-title text-[#F0EFFF] mb-4 group-hover:text-white transition-colors">
-                            {service.title}
-                          </h2>
-
-                          <p className="type-body text-[#A8A6B8] mb-7 max-w-3xl mx-auto md:mx-0">
-                            {service.shortDescription}
-                          </p>
-
-                          {/* Highlighted Deliverable Pills */}
-                          <div className="flex flex-wrap gap-2.5 sm:gap-3 justify-center md:justify-start mb-8">
-                            {service.deliverables.map((item) => (
-                              <ServicePill
-                                key={item}
-                                label={item}
-                                accent={service.accent}
-                              />
-                            ))}
-                          </div>
-
-                          {/* View Details Affordance */}
-                          <div className="inline-flex items-center gap-2 font-heading font-semibold text-[15px] text-[#8AAFF0] group-hover:text-white transition-colors">
-                            <span>Explore {service.title}</span>
-                            <span
-                              aria-hidden="true"
-                              className="inline-block transition-transform duration-300 group-hover:translate-x-1.5"
-                            >
-                              →
-                            </span>
-                          </div>
+                        {/* View Details Affordance */}
+                        <div className="inline-flex items-center gap-2 font-heading font-semibold text-[15px] text-[#8AAFF0] group-hover:text-white transition-colors">
+                          <span>Explore {service.title}</span>
+                          <span
+                            aria-hidden="true"
+                            className="inline-block transition-transform duration-300 group-hover:translate-x-1.5"
+                          >
+                            →
+                          </span>
                         </div>
                       </div>
                     </div>

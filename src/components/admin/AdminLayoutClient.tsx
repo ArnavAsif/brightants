@@ -8,6 +8,7 @@ import CommandPalette from './CommandPalette'
 
 const SEGMENT_LABELS: Record<string, string> = {
   admin: 'Dashboard',
+  analytics: 'Analytics',
   inquiries: 'Inquiries',
   blog: 'Blog',
   portfolio: 'Portfolio',

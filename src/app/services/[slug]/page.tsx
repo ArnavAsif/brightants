@@ -252,28 +252,48 @@ export default async function ServiceDetailPage({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {otherServices.map((other) => (
-                <Link
-                  key={other.slug}
-                  href={`/services/${other.slug}`}
-                  className="group relative block rounded-xl p-[1.5px] transition-all duration-300 hover:-translate-y-0.5"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-xl bg-white/[0.08] transition-opacity duration-300 group-hover:opacity-0"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                    style={{
-                      background:
-                        other.accent === 'blue'
-                          ? 'linear-gradient(135deg, #1A56C8 0%, #4A7DE8 50%, #E8231A 100%)'
-                          : 'linear-gradient(135deg, #E8231A 0%, #F04840 50%, #1A56C8 100%)',
-                    }}
-                  />
-                  <div className="relative h-full rounded-[10.5px] bg-[#1a191c] group-hover:bg-[#191b24] p-5 flex flex-col justify-between gap-5 transition-colors duration-300">
-                    <div>
+              {otherServices.map((other) => {
+                const otherAccentHex =
+                  other.accent === 'blue' ? '#1A56C8' : '#E8231A'
+
+                return (
+                  <Link
+                    key={other.slug}
+                    href={`/services/${other.slug}`}
+                    className="group relative rounded-xl bg-[#1a191c] hover:bg-[#191b24] border border-white/[0.07] p-5 flex flex-col justify-between gap-5 overflow-hidden transition-colors duration-300 hover:shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+                  >
+                    {/* Left & Right borders — fade top to bottom */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-0 bottom-0 left-0 w-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
+                      style={{
+                        background: `linear-gradient(180deg, ${otherAccentHex} 0%, transparent 100%)`,
+                      }}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-0 bottom-0 right-0 w-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
+                      style={{
+                        background: `linear-gradient(180deg, ${otherAccentHex} 0%, transparent 100%)`,
+                      }}
+                    />
+                    {/* Top & Bottom borders — fade left to right */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
+                      style={{
+                        background: `linear-gradient(90deg, ${otherAccentHex} 0%, transparent 100%)`,
+                      }}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
+                      style={{
+                        background: `linear-gradient(90deg, ${otherAccentHex} 0%, transparent 100%)`,
+                      }}
+                    />
+
+                    <div className="relative z-10">
                       <div className="mb-4">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -292,7 +312,7 @@ export default async function ServiceDetailPage({
                       </p>
                     </div>
 
-                    <span className="inline-flex items-center gap-1.5 text-[13px] font-heading font-semibold text-[#8AAFF0] group-hover:text-white transition-colors">
+                    <span className="relative z-10 inline-flex items-center gap-1.5 text-[13px] font-heading font-semibold text-[#8AAFF0] group-hover:text-white transition-colors">
                       Learn more
                       <span
                         aria-hidden="true"
@@ -301,9 +321,9 @@ export default async function ServiceDetailPage({
                         →
                       </span>
                     </span>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                )
+              })}
             </div>
           </div>
         </section>

@@ -17,6 +17,7 @@ const COMMANDS: CommandItem[] = [
   { id: 'new-post', label: 'New Blog Post', group: 'Create', hint: 'Write an article', href: '/admin/blog/new' },
   { id: 'new-port', label: 'New Portfolio Item', group: 'Create', hint: 'Add case study', href: '/admin/portfolio/new' },
   { id: 'dash', label: 'Dashboard Overview', group: 'Navigation', hint: 'Stats & activity', href: '/admin' },
+  { id: 'analytics', label: 'Website Analytics', group: 'Navigation', hint: 'GA4 traffic & reports', href: '/admin/analytics' },
   { id: 'inq', label: 'Inquiries Inbox', group: 'Navigation', hint: 'Client messages', href: '/admin/inquiries' },
   { id: 'blog', label: 'Blog Posts', group: 'Navigation', hint: 'Manage articles', href: '/admin/blog' },
   { id: 'port', label: 'Portfolio Projects', group: 'Navigation', hint: 'Case studies', href: '/admin/portfolio' },
