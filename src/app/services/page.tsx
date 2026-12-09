@@ -118,38 +118,21 @@ export default async function ServicesPage() {
                     <Link
                       key={service.slug}
                       href={`/services/${service.slug}`}
-                      className="group relative block rounded-2xl bg-[#1a191c] border border-white/[0.07] p-6 sm:p-8 lg:p-12 overflow-hidden transition-colors duration-500 hover:bg-[#191b24] hover:shadow-[0_24px_64px_rgba(0,0,0,0.45)]"
+                      className="group relative block rounded-2xl bg-transparent p-6 sm:p-8 lg:p-12 overflow-hidden transition-all duration-500 hover:bg-[#191b24] hover:shadow-[0_24px_64px_rgba(0,0,0,0.45)]"
                     >
-                      {/* Left border — fades top to bottom */}
+                      {/* Hover-only rounded gradient border — blue: right to bottom-left, red: left to bottom-right */}
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute top-0 bottom-0 left-0 w-[2.5px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20"
+                        className="pointer-events-none absolute inset-0 rounded-2xl p-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20"
                         style={{
-                          background: `linear-gradient(180deg, ${accentHex} 0%, transparent 100%)`,
-                        }}
-                      />
-                      {/* Right border — fades top to bottom */}
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-0 bottom-0 right-0 w-[2.5px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20"
-                        style={{
-                          background: `linear-gradient(180deg, ${accentHex} 0%, transparent 100%)`,
-                        }}
-                      />
-                      {/* Top border — fades left to right */}
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-0 left-0 right-0 h-[2.5px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20"
-                        style={{
-                          background: `linear-gradient(90deg, ${accentHex} 0%, transparent 100%)`,
-                        }}
-                      />
-                      {/* Bottom border — fades left to right */}
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[2.5px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20"
-                        style={{
-                          background: `linear-gradient(90deg, ${accentHex} 0%, transparent 100%)`,
+                          background: `linear-gradient(${
+                            service.accent === 'red' ? 'to bottom right' : 'to bottom left'
+                          }, ${accentHex} 0%, ${accentHex}66 42%, transparent 92%)`,
+                          WebkitMask:
+                            'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                          WebkitMaskComposite: 'xor',
+                          mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                          maskComposite: 'exclude',
                         }}
                       />
                       {/* Subtle corner glow on hover */}
