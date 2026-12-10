@@ -2,7 +2,7 @@
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import ContactForm from '@/components/shared/ContactForm'
-import CTAButton from '@/components/shared/CTAButton'
+import BottomCtaSection from '@/components/shared/BottomCtaSection'
 import { getCmsPageState } from '@/lib/cms-content'
 import { cmsField, cmsSection } from '@/lib/cms-attrs'
 
@@ -240,48 +240,21 @@ export default async function ContactPage() {
 
       case 'agency_cta':
         return (
-          <section
+          <BottomCtaSection
             key="agency_cta"
-            {...cmsSection('contact', 'agency_cta', 'Agency CTA Strip')}
-            className="section-sm"
-            style={{ backgroundColor: '#1a191c', borderTop: '1px solid rgba(255,255,255,0.07)' }}
-          >
-            <div className="container-site">
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '1.5rem',
-                  alignItems: 'flex-start',
-                }}
-                className="md:flex-row md:items-center md:justify-between"
-              >
-                <div>
-                  <p
-                    className="type-sub-title mb-1.5"
-                    style={{ color: '#F0EFFF' }}
-                    {...cmsField('contact', 'agency_cta', 'heading', 'text', 'Heading')}
-                  >
-                    {v['agency_cta.heading'] || 'Working with an agency?'}
-                  </p>
-                  <p
-                    className="type-body"
-                    style={{ color: '#A8A6B8' }}
-                    {...cmsField('contact', 'agency_cta', 'subtitle', 'textarea', 'Subtitle')}
-                  >
-                    {v['agency_cta.subtitle'] ||
-                      "We specialise in white-label support. Let's talk about how we can plug in."}
-                  </p>
-                </div>
-
-                <CTAButton href="/contact" className="flex-shrink-0">
-                  <span {...cmsField('contact', 'agency_cta', 'button_text', 'text', 'Button Label')}>
-                    {v['agency_cta.button_text'] || 'Get in touch →'}
-                  </span>
-                </CTAButton>
-              </div>
-            </div>
-          </section>
+            surface="base"
+            heading={v['agency_cta.heading'] || 'Working with an agency?'}
+            subtitle={
+              v['agency_cta.subtitle'] ||
+              "We specialise in white-label support. Let's talk about how we can plug in."
+            }
+            buttonText={v['agency_cta.button_text'] || 'Get in touch →'}
+            buttonHref="/contact"
+            sectionCmsAttrs={cmsSection('contact', 'agency_cta', 'Agency CTA Strip')}
+            headingCmsAttrs={cmsField('contact', 'agency_cta', 'heading', 'text', 'Heading')}
+            subtitleCmsAttrs={cmsField('contact', 'agency_cta', 'subtitle', 'textarea', 'Subtitle')}
+            buttonCmsAttrs={cmsField('contact', 'agency_cta', 'button_text', 'text', 'Button Label')}
+          />
         )
 
       default:

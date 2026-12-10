@@ -371,7 +371,7 @@ function AntHeroVisual({ mascotImage }: { mascotImage: string }) {
             alt="BrightAnts mascot"
             width={560}
             height={560}
-            style={{ height: 'auto', width: '100%' }}
+            style={{ height: 'auto', width: '100%', filter: 'grayscale(100%)' }}
             className="object-contain select-none"
             preload
             {...cmsField('home', 'hero', 'mascot_image', 'image', 'Hero Mascot Image')}
@@ -383,7 +383,7 @@ function AntHeroVisual({ mascotImage }: { mascotImage: string }) {
             alt="BrightAnts mascot"
             width={560}
             height={560}
-            style={{ height: 'auto', width: '100%' }}
+            style={{ height: 'auto', width: '100%', filter: 'grayscale(100%)' }}
             className="object-contain select-none"
             {...cmsField('home', 'hero', 'mascot_image', 'image', 'Hero Mascot Image')}
           />

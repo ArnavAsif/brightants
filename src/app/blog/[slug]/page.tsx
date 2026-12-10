@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
+import BottomCtaSection from '@/components/shared/BottomCtaSection'
 import {
   getBlogPostBySlug,
   getPublishedBlogSlugs,
@@ -203,21 +204,13 @@ export default async function BlogPostPage({ params }: Props) {
         )}
 
         {/* CTA */}
-        <section className="section-sm bg-base border-t border-white/[0.07]">
-          <div className="container-site">
-            <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-              <h2 className="type-sub-title text-text">
-                Want to work with us?
-              </h2>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 bg-[#1A56C8] text-white text-[16px] font-semibold px-7 py-3.5 rounded-xl hover:bg-[#1244A0] transition-colors flex-shrink-0"
-              >
-                Start a project →
-              </Link>
-            </div>
-          </div>
-        </section>
+        <BottomCtaSection
+          surface={related.length > 0 ? 'surface' : 'base'}
+          heading="Want to work with us?"
+          subtitle="Have a design or development brief in mind? Let's turn your ideas into production-ready work."
+          buttonText="Start a project →"
+          buttonHref="/contact"
+        />
       </main>
       <Footer />
     </>

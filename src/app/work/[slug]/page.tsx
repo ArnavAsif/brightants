@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
+import BottomCtaSection from '@/components/shared/BottomCtaSection'
 import {
   getPortfolioItemBySlug,
   getPublishedPortfolioSlugs,
@@ -241,19 +242,13 @@ export default async function WorkDetailPage({ params }: Props) {
         )}
 
         {/* Final CTA */}
-        <section className="section-sm bg-base border-t border-white/[0.07]">
-          <div className="container-site text-center">
-            <h2 className="font-heading text-2xl font-semibold text-text mb-4">
-              Interested in similar work? Let&apos;s talk →
-            </h2>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 bg-[#1A56C8] text-white text-[16px] font-semibold px-8 py-4 rounded-xl hover:bg-[#1244A0] transition-colors duration-300"
-            >
-              Start a conversation
-            </Link>
-          </div>
-        </section>
+        <BottomCtaSection
+          surface={relatedItems.length > 0 ? 'base' : 'surface'}
+          heading="Interested in similar work?"
+          subtitle="Tell us about your project and we'll get back to you within 24 hours."
+          buttonText="Start a conversation →"
+          buttonHref="/contact"
+        />
       </main>
       <Footer />
     </>

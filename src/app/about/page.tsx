@@ -1,7 +1,7 @@
 ﻿import type { Metadata } from 'next'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
-import CTAButton from '@/components/shared/CTAButton'
+import BottomCtaSection from '@/components/shared/BottomCtaSection'
 import { getPageContents } from '@/lib/db'
 import { parseAboutContent } from '@/lib/about-content'
 import { resolveCmsPageFromRows } from '@/lib/cms-content'
@@ -441,42 +441,17 @@ export default async function AboutPage() {
 
       case 'cta':
         return (
-          <section
+          <BottomCtaSection
             key="cta"
-            {...cmsSection('about', 'cta', 'Bottom CTA')}
-            className="section"
-            style={{ backgroundColor: '#1a191c' }}
-          >
-            <div className="container-site">
-              <div
-                style={{
-                  borderRadius: '16px',
-                  border: '1px solid rgba(255,255,255,0.07)',
-                  padding: 'clamp(2.5rem, 5vw, 4rem)',
-                  background: 'linear-gradient(135deg, rgba(26,86,200,0.08) 0%, rgba(232,35,26,0.08) 100%)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '2rem',
-                  alignItems: 'flex-start',
-                }}
-                className="md:flex-row md:items-center md:justify-between"
-              >
-                <h2
-                  className="type-sub-title"
-                  style={{ color: '#F0EFFF' }}
-                  {...cmsField('about', 'cta', 'heading', 'text', 'CTA Heading')}
-                >
-                  {content.cta.heading}
-                </h2>
-
-                <CTAButton href={content.cta.buttonHref} className="flex-shrink-0">
-                  <span {...cmsField('about', 'cta', 'button_text', 'text', 'Button Label')}>
-                    {content.cta.buttonText}
-                  </span>
-                </CTAButton>
-              </div>
-            </div>
-          </section>
+            surface="base"
+            heading={content.cta.heading}
+            subtitle="Tell us about your team and what you're building. We'll plug right in and deliver within 24 hours."
+            buttonText={content.cta.buttonText}
+            buttonHref="https://wa.me/8801309296713"
+            sectionCmsAttrs={cmsSection('about', 'cta', 'Bottom CTA')}
+            headingCmsAttrs={cmsField('about', 'cta', 'heading', 'text', 'CTA Heading')}
+            buttonCmsAttrs={cmsField('about', 'cta', 'button_text', 'text', 'Button Label')}
+          />
         )
 
       default:

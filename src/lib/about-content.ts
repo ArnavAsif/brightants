@@ -154,7 +154,7 @@ export const ABOUT_DEFAULTS: Record<string, string> = {
   // CTA
   'cta.heading': 'Sound like the right fit?',
   'cta.button_text': 'Start a conversation →',
-  'cta.button_href': '/contact',
+  'cta.button_href': 'https://wa.me/8801309296713',
 }
 
 export const ABOUT_SEED_ROWS: Array<{

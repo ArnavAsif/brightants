@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { PortfolioThumb } from '@/components/shared/AbstractArt'
-import CTAButton from '@/components/shared/CTAButton'
+import BottomCtaSection from '@/components/shared/BottomCtaSection'
 import { cmsField, cmsSection } from '@/lib/cms-attrs'
 
 const THUMB_COLORS: Record<number, string[]> = {
@@ -258,32 +258,21 @@ export default function WorkPageClient({
 
       case 'cta':
         return (
-          <section
+          <BottomCtaSection
             key="cta"
-            {...cmsSection('work', 'cta', 'Bottom CTA')}
-            className="section-sm bg-surface border-t border-white/[0.07]"
-          >
-            <div className="container-site text-center">
-              <h2
-                className="font-heading text-2xl font-semibold text-text mb-4"
-                {...cmsField('work', 'cta', 'heading', 'text', 'Heading')}
-              >
-                {cms['cta.heading'] || 'Interested in working together?'}
-              </h2>
-              <p
-                className="text-text-secondary mb-8 max-w-lg mx-auto"
-                {...cmsField('work', 'cta', 'subtitle', 'textarea', 'Subtitle')}
-              >
-                {cms['cta.subtitle'] ||
-                  "Tell us about your project and we'll get back to you instantly."}
-              </p>
-              <CTAButton href="/contact" size="lg">
-                <span {...cmsField('work', 'cta', 'button_text', 'text', 'Button Label')}>
-                  {cms['cta.button_text'] || 'Start a project →'}
-                </span>
-              </CTAButton>
-            </div>
-          </section>
+            surface="surface"
+            heading={cms['cta.heading'] || 'Interested in working together?'}
+            subtitle={
+              cms['cta.subtitle'] ||
+              "Tell us about your project and we'll get back to you instantly."
+            }
+            buttonText={cms['cta.button_text'] || 'Start a project →'}
+            buttonHref="/contact"
+            sectionCmsAttrs={cmsSection('work', 'cta', 'Bottom CTA')}
+            headingCmsAttrs={cmsField('work', 'cta', 'heading', 'text', 'Heading')}
+            subtitleCmsAttrs={cmsField('work', 'cta', 'subtitle', 'textarea', 'Subtitle')}
+            buttonCmsAttrs={cmsField('work', 'cta', 'button_text', 'text', 'Button Label')}
+          />
         )
 
       default:

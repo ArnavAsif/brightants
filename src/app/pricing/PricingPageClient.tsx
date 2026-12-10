@@ -1,8 +1,8 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import CTAButton from '@/components/shared/CTAButton'
+import BottomCtaSection from '@/components/shared/BottomCtaSection'
 import FaqAccordion from '@/components/shared/FaqAccordion'
 import { cmsField, cmsSection } from '@/lib/cms-attrs'
 import {
@@ -199,7 +199,8 @@ export default function PricingPageClient({
               <h1 className="type-hero mb-6" style={{ color: '#F0EFFF' }}>
                 <span {...cmsField('pricing', 'hero', 'heading_line1', 'text', 'Heading — Line 1')}>
                   {effectiveCms['hero.heading_line1'] || 'No surprises.'}
-                </span>{' '}
+                </span>
+                <br />
                 <span
                   style={{ background: 'linear-gradient(90deg, #1A56C8, #E8231A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}
                   {...cmsField('pricing', 'hero', 'heading_line2', 'text', 'Heading — Line 2')}
@@ -567,384 +568,29 @@ export default function PricingPageClient({
           </section>
         )
 
-      case 'cta': {
-        const ctaHeading = effectiveCms['cta.heading'] || 'Ready to get started?'
-        const ctaHeadingWords = ctaHeading.trim().split(/\s+/)
-        const ctaHeadingAccent =
-          ctaHeadingWords.length > 1 ? ctaHeadingWords[ctaHeadingWords.length - 1] : ''
-        const ctaHeadingPrefix =
-          ctaHeadingWords.length > 1 ? ctaHeadingWords.slice(0, -1).join(' ') : ctaHeading
-
+      case 'cta':
         return (
-          <section
+          <BottomCtaSection
             key="cta"
-            {...cmsSection('pricing', 'cta', 'Bottom CTA')}
-            className="relative"
-            style={{
-              backgroundColor: '#201f23',
-              borderTop: '1px solid rgba(255,255,255,0.06)',
-              paddingBlock: 'clamp(3.25rem, 6vw, 5.3rem)',
-            }}
-          >
-            <div className="container-site">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                {/* Left Column — Pill Badge, Bold Display Heading & Lead */}
-                <div className="lg:col-span-7 text-left">
-                  {/* Brand Slash Pill Badge */}
-                  <div
-                    className="inline-flex items-center rounded-full"
-                    style={{
-                      gap: '10px',
-                      padding: '8px 18px',
-                      marginBottom: '28px',
-                      border: '1px solid rgba(255,255,255,0.12)',
-                      backgroundColor: 'rgba(26,25,28,0.65)',
-                    }}
-                  >
-                    <span className="inline-flex items-center" style={{ gap: '3.5px' }} aria-hidden="true">
-                      <span
-                        className="inline-block rounded-full"
-                        style={{
-                          width: '2.5px',
-                          height: '14px',
-                          backgroundColor: '#1A56C8',
-                          transform: 'skewX(-16deg)',
-                        }}
-                      />
-                      <span
-                        className="inline-block rounded-full"
-                        style={{
-                          width: '2.5px',
-                          height: '14px',
-                          backgroundColor: '#4A7DE8',
-                          transform: 'skewX(-16deg)',
-                        }}
-                      />
-                      <span
-                        className="inline-block rounded-full"
-                        style={{
-                          width: '2.5px',
-                          height: '14px',
-                          backgroundColor: '#E8231A',
-                          transform: 'skewX(-16deg)',
-                        }}
-                      />
-                    </span>
-                    <span
-                      style={{
-                        fontFamily: 'var(--font-figtree), system-ui, sans-serif',
-                        fontSize: '14px',
-                        fontWeight: 500,
-                        color: '#F0EFFF',
-                        letterSpacing: '-0.01em',
-                      }}
-                      {...cmsField('pricing', 'cta', 'badge', 'text', 'Top Badge Label')}
-                    >
-                      {effectiveCms['cta.badge'] || "Let's Collaborate"}
-                    </span>
-                  </div>
-
-                  {/* Display Heading */}
-                  <h2
-                    className="text-white"
-                    style={{
-                      fontFamily: 'var(--font-figtree), system-ui, sans-serif',
-                      fontSize: 'clamp(2.5rem, 4.8vw, 4.25rem)',
-                      fontWeight: 800,
-                      lineHeight: 1.05,
-                      letterSpacing: '-0.035em',
-                      marginBottom: '24px',
-                      maxWidth: '540px',
-                    }}
-                    {...cmsField('pricing', 'cta', 'heading', 'text', 'Heading')}
-                  >
-                    {ctaHeadingAccent ? (
-                      <>
-                        {ctaHeadingPrefix}{' '}
-                        <span
-                          style={{
-                            background: 'linear-gradient(90deg, #1E6BFF 0%, #7C5CFF 48%, #F0283C 100%)',
-                            WebkitBackgroundClip: 'text',
-                            WebkitTextFillColor: 'transparent',
-                            backgroundClip: 'text',
-                          }}
-                        >
-                          {ctaHeadingAccent}
-                        </span>
-                      </>
-                    ) : (
-                      ctaHeading
-                    )}
-                  </h2>
-
-                  {/* Lead Copy */}
-                  <p
-                    className="text-[#A8A6B8]"
-                    style={{
-                      fontSize: 'clamp(1rem, 1.25vw, 1.125rem)',
-                      lineHeight: 1.65,
-                      maxWidth: '470px',
-                    }}
-                    {...cmsField('pricing', 'cta', 'lead', 'textarea', 'Lead Paragraph')}
-                  >
-                    {effectiveCms['cta.lead'] ||
-                      "Tell us about your agency and what you need. We'll confirm which plan fits and kick off within 24 hours."}
-                  </p>
-                </div>
-
-                {/* Right Column — Gradient-Border Action Card */}
-                <div className="lg:col-span-5 flex lg:justify-end">
-                  <div
-                    className="w-full"
-                    style={{
-                      maxWidth: '460px',
-                      borderRadius: '24px',
-                      padding: '32px 32px 26px',
-                      background:
-                        'linear-gradient(125deg, #1c1f2b 0%, #1a191c 28%, #1a191c 72%, #251a1d 100%) padding-box, linear-gradient(120deg, #2563EB 0%, rgba(160,158,185,0.22) 50%, #E8231A 100%) border-box',
-                      border: '1.5px solid transparent',
-                      boxShadow:
-                        '-8px 0 26px -16px rgba(26,86,200,0.4), 8px 0 26px -16px rgba(232,35,26,0.4), 0 18px 44px rgba(0,0,0,0.38)',
-                    }}
-                  >
-                    {/* Pill Gradient Primary CTA */}
-                    <Link
-                      href="/contact"
-                      className="relative flex w-full items-center justify-center rounded-full text-white overflow-hidden group transition-transform duration-300"
-                      style={{
-                        padding: '16px 28px',
-                        fontFamily: 'var(--font-figtree), system-ui, sans-serif',
-                        fontSize: '17px',
-                        fontWeight: 600,
-                        letterSpacing: '-0.01em',
-                      }}
-                    >
-                      <span
-                        className="absolute inset-0"
-                        style={{
-                          background: 'linear-gradient(90deg, #0F6BFF 0%, #2457D6 35%, #E8231A 100%)',
-                        }}
-                      />
-                      <span
-                        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                        style={{
-                          background: 'linear-gradient(90deg, #E8231A 0%, #2457D6 65%, #0F6BFF 100%)',
-                        }}
-                      />
-                      <span
-                        className="relative"
-                        {...cmsField('pricing', 'cta', 'cta1_text', 'text', 'Primary Button Label')}
-                      >
-                        {effectiveCms['cta.cta1_text'] || 'Start a conversation →'}
-                      </span>
-                    </Link>
-
-                    {/* Divider */}
-                    <div
-                      style={{
-                        height: '1px',
-                        width: '100%',
-                        backgroundColor: 'rgba(255,255,255,0.08)',
-                        marginTop: '28px',
-                        marginBottom: '24px',
-                      }}
-                    />
-
-                    {/* 3-Column Trust Row */}
-                    <div className="grid grid-cols-3 text-center">
-                      {/* Instant Response */}
-                      <div
-                        className="flex flex-col items-center"
-                        style={{
-                          gap: '10px',
-                          padding: '2px 8px',
-                          borderRight: '1px solid rgba(255,255,255,0.09)',
-                        }}
-                      >
-                        <svg
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          aria-hidden="true"
-                          style={{ color: '#2F80FF' }}
-                        >
-                          <path
-                            d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z"
-                            fill="currentColor"
-                          />
-                        </svg>
-                        <span
-                          style={{
-                            fontSize: '13px',
-                            fontWeight: 500,
-                            lineHeight: 1.35,
-                            color: '#E2E0EE',
-                          }}
-                        >
-                          Instant
-                          <span className="block">Response</span>
-                        </span>
-                      </div>
-
-                      {/* NDA Available */}
-                      <div
-                        className="flex flex-col items-center"
-                        style={{
-                          gap: '10px',
-                          padding: '2px 8px',
-                          borderRight: '1px solid rgba(255,255,255,0.09)',
-                        }}
-                      >
-                        <svg
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          aria-hidden="true"
-                          style={{ color: '#F0EFFF' }}
-                        >
-                          <path
-                            d="M7 10V7.5C7 4.74 9.24 2.5 12 2.5C14.76 2.5 17 4.74 17 7.5V10"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                          />
-                          <rect
-                            x="5"
-                            y="10"
-                            width="14"
-                            height="11"
-                            rx="2.5"
-                            fill="currentColor"
-                          />
-                          <circle cx="12" cy="15.2" r="1.35" fill="#1a191c" />
-                          <path
-                            d="M12 16.2V18"
-                            stroke="#1a191c"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                        <span
-                          style={{
-                            fontSize: '13px',
-                            fontWeight: 500,
-                            lineHeight: 1.35,
-                            color: '#E2E0EE',
-                          }}
-                        >
-                          NDA
-                          <span className="block">Available</span>
-                        </span>
-                      </div>
-
-                      {/* Flexible Engagement */}
-                      <div
-                        className="flex flex-col items-center"
-                        style={{
-                          gap: '10px',
-                          padding: '2px 8px',
-                        }}
-                      >
-                        <svg
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          aria-hidden="true"
-                          style={{ color: '#F03E3E' }}
-                        >
-                          <path
-                            d="M20 11A8 8 0 0 0 6.34 5.34L4 7.5"
-                            stroke="currentColor"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                          <path
-                            d="M4 3.5V7.5H8"
-                            stroke="currentColor"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                          <path
-                            d="M4 13A8 8 0 0 0 17.66 18.66L20 16.5"
-                            stroke="currentColor"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                          <path
-                            d="M20 20.5V16.5H16"
-                            stroke="currentColor"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                        <span
-                          style={{
-                            fontSize: '13px',
-                            fontWeight: 500,
-                            lineHeight: 1.35,
-                            color: '#E2E0EE',
-                          }}
-                        >
-                          Flexible
-                          <span className="block">Engagement</span>
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Footer Reply Note */}
-                    <div
-                      className="flex items-center justify-center"
-                      style={{
-                        marginTop: '24px',
-                        gap: '8px',
-                        fontSize: '13px',
-                        color: '#9A98AA',
-                      }}
-                    >
-                      <svg
-                        width="15"
-                        height="15"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        aria-hidden="true"
-                        className="flex-shrink-0"
-                        style={{ color: '#B4B2C4' }}
-                      >
-                        <circle
-                          cx="12"
-                          cy="12"
-                          r="9"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                        />
-                        <path
-                          d="M12 7.5V12L15 13.8"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                      <span
-                        {...cmsField('pricing', 'cta', 'reply_note', 'text', 'Card Footer Note')}
-                      >
-                        {effectiveCms['cta.reply_note'] || 'Usually reply within 24 hours'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+            surface="surface"
+            showTrustRow
+            badge={effectiveCms['cta.badge'] || "Let's Collaborate"}
+            heading={effectiveCms['cta.heading'] || 'Ready to get started?'}
+            subtitle={
+              effectiveCms['cta.lead'] ||
+              "Tell us about your agency and what you need. We'll confirm which plan fits and kick off within 24 hours."
+            }
+            buttonText={effectiveCms['cta.cta1_text'] || 'Start a conversation →'}
+            buttonHref="https://wa.me/8801309296713"
+            replyNote={effectiveCms['cta.reply_note'] || 'Usually reply within 24 hours'}
+            sectionCmsAttrs={cmsSection('pricing', 'cta', 'Bottom CTA')}
+            badgeCmsAttrs={cmsField('pricing', 'cta', 'badge', 'text', 'Top Badge Label')}
+            headingCmsAttrs={cmsField('pricing', 'cta', 'heading', 'text', 'Heading')}
+            subtitleCmsAttrs={cmsField('pricing', 'cta', 'lead', 'textarea', 'Lead Paragraph')}
+            buttonCmsAttrs={cmsField('pricing', 'cta', 'cta1_text', 'text', 'Primary Button Label')}
+            replyNoteCmsAttrs={cmsField('pricing', 'cta', 'reply_note', 'text', 'Card Footer Note')}
+          />
         )
-      }
 
       default:
         return null
