@@ -2,6 +2,8 @@ export interface ServiceTool {
   name: string
   labelLines: string[]
   icon: string
+  category: string
+  color: string
 }
 
 export interface ServiceFaqItem {
@@ -47,21 +49,29 @@ export const SERVICES_LIST: ServiceDetail[] = [
         name: 'Adobe Photoshop',
         labelLines: ['Adobe', 'Photoshop'],
         icon: '/services/tools/photoshop.svg',
+        category: 'Photo Editing',
+        color: '#31A8FF',
       },
       {
         name: 'Adobe Illustrator',
         labelLines: ['Adobe', 'Illustrator'],
         icon: '/services/tools/illustrator.svg',
+        category: 'Vector Design',
+        color: '#FF9A00',
       },
       {
         name: 'Adobe Lightroom',
         labelLines: ['Adobe', 'Lightroom'],
         icon: '/services/tools/lightroom.svg',
+        category: 'Photo Retouching',
+        color: '#31A8FF',
       },
       {
         name: 'Canva',
         labelLines: ['Canva'],
         icon: '/services/tools/canva.svg',
+        category: 'Visual Design',
+        color: '#00C4CC',
       },
     ],
     faqs: [
@@ -119,21 +129,29 @@ export const SERVICES_LIST: ServiceDetail[] = [
         name: 'Adobe Photoshop',
         labelLines: ['Adobe', 'Photoshop'],
         icon: '/services/tools/photoshop.svg',
+        category: 'Photo Editing',
+        color: '#31A8FF',
       },
       {
         name: 'Adobe Illustrator',
         labelLines: ['Adobe', 'Illustrator'],
         icon: '/services/tools/illustrator.svg',
+        category: 'Vector Design',
+        color: '#FF9A00',
       },
       {
         name: 'Adobe Lightroom',
         labelLines: ['Adobe', 'Lightroom'],
         icon: '/services/tools/lightroom.svg',
+        category: 'Photo Retouching',
+        color: '#31A8FF',
       },
       {
         name: 'Canva',
         labelLines: ['Canva'],
         icon: '/services/tools/canva.svg',
+        category: 'Visual Design',
+        color: '#00C4CC',
       },
     ],
     faqs: [
@@ -189,21 +207,29 @@ export const SERVICES_LIST: ServiceDetail[] = [
         name: 'Figma',
         labelLines: ['Figma'],
         icon: '/services/tools/figma.svg',
+        category: 'UI & Design',
+        color: '#F24E1E',
       },
       {
         name: 'Adobe XD',
         labelLines: ['Adobe', 'XD'],
         icon: '/services/tools/xd.svg',
+        category: 'UI & Prototyping',
+        color: '#FF61F6',
       },
       {
         name: 'Adobe Photoshop',
         labelLines: ['Adobe', 'Photoshop'],
         icon: '/services/tools/photoshop.svg',
+        category: 'Photo Editing',
+        color: '#31A8FF',
       },
       {
         name: 'Adobe Illustrator',
         labelLines: ['Adobe', 'Illustrator'],
         icon: '/services/tools/illustrator.svg',
+        category: 'Vector Design',
+        color: '#FF9A00',
       },
     ],
     faqs: [
@@ -260,21 +286,29 @@ export const SERVICES_LIST: ServiceDetail[] = [
         name: 'Figma',
         labelLines: ['Figma'],
         icon: '/services/tools/figma.svg',
+        category: 'UI & Design',
+        color: '#F24E1E',
       },
       {
         name: 'Adobe XD',
         labelLines: ['Adobe', 'XD'],
         icon: '/services/tools/xd.svg',
+        category: 'UI & Prototyping',
+        color: '#FF61F6',
       },
       {
         name: 'Adobe Photoshop',
         labelLines: ['Adobe', 'Photoshop'],
         icon: '/services/tools/photoshop.svg',
+        category: 'Photo Editing',
+        color: '#31A8FF',
       },
       {
         name: 'Adobe Illustrator',
         labelLines: ['Adobe', 'Illustrator'],
         icon: '/services/tools/illustrator.svg',
+        category: 'Vector Design',
+        color: '#FF9A00',
       },
     ],
     faqs: [
@@ -330,21 +364,29 @@ export const SERVICES_LIST: ServiceDetail[] = [
         name: 'Elementor',
         labelLines: ['Elementor'],
         icon: '/services/tools/elementor.svg',
+        category: 'Page Builder',
+        color: '#DB3157',
       },
       {
         name: 'Beaver Builder',
         labelLines: ['Beaver', 'Builder'],
         icon: '/services/tools/beaver-builder.svg',
+        category: 'Page Builder',
+        color: '#2B8FD9',
       },
       {
         name: 'Divi',
         labelLines: ['Divi'],
         icon: '/services/tools/divi.svg',
+        category: 'Theme & Builder',
+        color: '#8969FF',
       },
       {
         name: 'SeedProd',
         labelLines: ['SeedProd'],
         icon: '/services/tools/seedprod.svg',
+        category: 'Landing Pages',
+        color: '#FF7A2F',
       },
     ],
     faqs: [

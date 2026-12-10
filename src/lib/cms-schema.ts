@@ -50,6 +50,13 @@ function buildServiceDetailPage(svc: ServiceItem): CmsPageDefinition {
   const toolFields: CmsFieldDefinition[] = [
     { key: 'eyebrow', label: 'Section Eyebrow', type: 'text', defaultValue: 'Our stack' },
     { key: 'heading', label: 'Section Heading', type: 'text', defaultValue: 'Tools We Use' },
+    {
+      key: 'description',
+      label: 'Section Description',
+      type: 'textarea',
+      defaultValue:
+        'From pixel-perfect design to production-ready execution — we work fluently across the industry-standard tools powering this service.',
+    },
   ]
   svc.tools.forEach((tool, idx) => {
     const n = idx + 1
@@ -59,6 +66,12 @@ function buildServiceDetailPage(svc: ServiceItem): CmsPageDefinition {
         label: `Tool ${n} Name`,
         type: 'text',
         defaultValue: tool.labelLines.join(' '),
+      },
+      {
+        key: `tool${n}_category`,
+        label: `Tool ${n} Category`,
+        type: 'text',
+        defaultValue: tool.category,
       },
       {
         key: `tool${n}_icon`,
@@ -74,19 +87,13 @@ function buildServiceDetailPage(svc: ServiceItem): CmsPageDefinition {
       key: 'eyebrow',
       label: 'FAQ Eyebrow',
       type: 'text',
-      defaultValue: 'Frequently asked questions',
+      defaultValue: 'FAQ',
     },
     {
       key: 'heading',
       label: 'FAQ Heading',
       type: 'text',
       defaultValue: `${svc.title} FAQs`,
-    },
-    {
-      key: 'subtitle',
-      label: 'FAQ Subtitle',
-      type: 'textarea',
-      defaultValue: `Quick answers to the most common questions about our ${svc.title.toLowerCase()} process, deliverables, and turnaround.`,
     },
   ]
   svc.faqs.forEach((faq, idx) => {

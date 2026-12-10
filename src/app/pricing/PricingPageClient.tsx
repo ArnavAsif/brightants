@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import CTAButton from '@/components/shared/CTAButton'
+import FaqAccordion from '@/components/shared/FaqAccordion'
 import { cmsField, cmsSection } from '@/lib/cms-attrs'
 import {
   DEFAULT_PLAN_FEATURES,
@@ -106,7 +107,6 @@ export default function PricingPageClient({
   visibleSectionIds?: string[]
 }) {
   const [annual, setAnnual] = useState(false)
-  const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [liveOverrides, setLiveOverrides] = useState<Record<string, string>>({})
 
   useEffect(() => {
@@ -551,43 +551,16 @@ export default function PricingPageClient({
                   </h2>
                 </div>
 
-                <div className="space-y-0">
-                  {faqs.map((faq, i) => (
-                    <div key={faq.n} style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-                      <button
-                        onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                        className="w-full text-left py-5 flex items-center justify-between gap-4 group"
-                        style={{ fontFamily: 'var(--font-figtree)' }}
-                      >
-                        <span
-                          className="font-semibold text-white group-hover:text-[#8AAFF0] transition-colors duration-200 text-[16px] sm:text-[18px]"
-                          {...cmsField('pricing', 'faq', `q${faq.n}`, 'text', `Question ${faq.n}`)}
-                        >
-                          {faq.q}
-                        </span>
-                        <span
-                          className="flex-shrink-0 w-7 h-7 rounded-full border flex items-center justify-center text-lg font-light transition-all duration-300"
-                          style={{
-                            borderColor: openFaq === i ? 'rgba(26,86,200,0.5)' : 'rgba(255,255,255,0.12)',
-                            background: openFaq === i ? 'rgba(26,86,200,0.1)' : 'transparent',
-                            color: openFaq === i ? '#8AAFF0' : '#6A6878',
-                            transform: openFaq === i ? 'rotate(45deg)' : 'none',
-                          }}
-                        >
-                          +
-                        </span>
-                      </button>
-                      {openFaq === i && (
-                        <p
-                          className="text-[#A8A6B8] type-body pb-5"
-                          {...cmsField('pricing', 'faq', `a${faq.n}`, 'textarea', `Answer ${faq.n}`)}
-                        >
-                          {faq.a}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
+                <FaqAccordion
+                  idPrefix="pricing-faq"
+                  items={faqs.map((faq) => ({
+                    id: faq.n,
+                    question: faq.q,
+                    answer: faq.a,
+                    questionCmsAttrs: cmsField('pricing', 'faq', `q${faq.n}`, 'text', `Question ${faq.n}`),
+                    answerCmsAttrs: cmsField('pricing', 'faq', `a${faq.n}`, 'textarea', `Answer ${faq.n}`),
+                  }))}
+                />
               </div>
             </div>
           </section>
