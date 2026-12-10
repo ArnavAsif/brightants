@@ -341,19 +341,19 @@ const floatingMiniAnts: Array<{
     zClass: 'z-[6]',
     rotate: -14,
     opacity: 1,
-    filter: 'grayscale(100%) blur(0.1px) brightness(0.84)',
+    filter: 'grayscale(100%)  brightness(0.84)',
     anim: { y: [0, -6, 0], duration: 5.6, delay: 0.2 },
   },
   {
     // 2. Mid-far — higher & further right above the wing (clean gap toward React / Next.js)
     id: 'mini-ant-upper-right',
-    posClass: 'top-[17%] left-[64%] sm:top-[16%] sm:left-[64%] lg:top-[17%] lg:left-[64%]',
-    sizeClass: 'w-[38px] sm:w-[50px] lg:w-[64px]',
+    posClass: 'top-[17%] left-[64%] sm:top-[16%] sm:left-[64%] lg:top-[32%] lg:left-[64%]',
+    sizeClass: 'w-[38px] sm:w-[50px] lg:w-[84px]',
     zClass: 'z-[8]',
     rotate: 9,
-    opacity: 0.72,
-    filter: 'grayscale(100%) blur(0.6px) brightness(0.92)',
-    anim: { y: [0, 8, 0], duration: 5.1, delay: 1.0 },
+    opacity: 1,
+    filter: 'grayscale(100%)  brightness(1)',
+    anim: { y: [0, 8, 0], duration: 5.1, delay: 2 },
   },
   {
     // 3. Mid-distance — left side, smaller & airy
@@ -363,18 +363,18 @@ const floatingMiniAnts: Array<{
     zClass: 'z-[8]',
     rotate: -7,
     opacity: 0.74,
-    filter: 'grayscale(100%) blur(0.5px) brightness(0.94)',
+    filter: 'grayscale(100%)  brightness(0.94)',
     anim: { y: [0, -7, 0], duration: 4.9, delay: 0.5 },
   },
   {
     // 4. Far background — lower-left below front leg
     id: 'mini-ant-lower-left',
-    posClass: 'top-[73%] left-[25%] sm:top-[73%] sm:left-[26%] lg:top-[64%] lg:left-[25%]',
-    sizeClass: 'w-[32px] sm:w-[44px] lg:w-[54px]',
+    posClass: 'top-[73%] left-[25%] sm:top-[73%] sm:left-[26%] lg:top-[54%] lg:left-[28%]',
+    sizeClass: 'w-[32px] sm:w-[44px] lg:w-[90px]',
     zClass: 'z-[6]',
     rotate: 12,
     opacity: 0.8,
-    filter: 'grayscale(100%) blur(0.7px) brightness(0.86)',
+    filter: 'grayscale(100%)  brightness(0.86)',
     anim: { y: [0, 6, 0], duration: 5.8, delay: 1.5 },
   },
   {
@@ -386,7 +386,7 @@ const floatingMiniAnts: Array<{
     rotate: -6,
     opacity: 0.96,
     filter: 'grayscale(100%) contrast(1.06) brightness(1.06) drop-shadow(0 14px 18px rgba(0,0,0,0.55))',
-    anim: { y: [0, -11, 0], duration: 4.4, delay: 0.8 },
+    anim: { y: [0, -11, 0], duration: 4.4, delay: 0 },
   },
 ]
 
