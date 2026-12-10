@@ -145,14 +145,15 @@ export default async function ServicesPage() {
 
                       <div className="relative z-10 flex flex-col md:flex-row items-center gap-8 lg:gap-14">
                         {/* Service Illustration */}
-                        <div className="w-full md:w-[240px] lg:w-[320px] xl:w-[350px] shrink-0 flex items-center justify-center">
+                        <div className="shrink-0 flex items-center justify-center">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={illustration}
                             alt={title}
-                            width={350}
-                            height={320}
-                            className="w-[190px] sm:w-[230px] md:w-full max-w-[330px] h-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                            width={270}
+                            height={247}
+                            className="h-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                            style={{ width: 'clamp(190px, 34vw, 270px)', height: 'auto' }}
                             {...cmsField('services', 'services_list', `svc${n}_image`, 'image', `Service ${n} — Illustration`)}
                           />
                         </div>
