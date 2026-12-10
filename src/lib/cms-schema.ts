@@ -1282,6 +1282,7 @@ export const CMS_PAGES: CmsPageDefinition[] = [
           { key: 'nav_work', label: 'Nav Link — Work', type: 'text', defaultValue: 'Work' },
           { key: 'nav_about', label: 'Nav Link — About', type: 'text', defaultValue: 'About' },
           { key: 'nav_blog', label: 'Nav Link — Blog', type: 'text', defaultValue: 'Blog' },
+          { key: 'nav_contact', label: 'Nav Link — Contact Us', type: 'text', defaultValue: 'Contact Us' },
           { key: 'cta_text', label: 'Header CTA Button', type: 'text', defaultValue: 'Start a project →' },
         ],
       },

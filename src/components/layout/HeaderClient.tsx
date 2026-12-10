@@ -23,6 +23,7 @@ export default function HeaderClient({ cms = {} }: HeaderClientProps) {
     { href: '/work', key: 'nav_work', label: cms['header.nav_work'] || 'Work' },
     { href: '/about', key: 'nav_about', label: cms['header.nav_about'] || 'About' },
     { href: '/blog', key: 'nav_blog', label: cms['header.nav_blog'] || 'Blog' },
+    { href: '/contact', key: 'nav_contact', label: cms['header.nav_contact'] || 'Contact Us' },
   ]
   const logoSrc = cms['header.logo_image'] || '/logo.png'
   const ctaText = cms['header.cta_text'] || 'Start a project →'
