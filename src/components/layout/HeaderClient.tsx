@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import Logo from '@/components/shared/Logo'
@@ -26,6 +27,7 @@ export default function HeaderClient({ cms = {} }: HeaderClientProps) {
     { href: '/contact', key: 'nav_contact', label: cms['header.nav_contact'] || 'Contact Us' },
   ]
   const logoSrc = cms['header.logo_image'] || '/logo.png'
+  const mobileLogoSrc = cms['header.mobile_logo_image'] || '/logo-mobile.png'
   const ctaText = cms['header.cta_text'] || 'Start a project →'
 
   useEffect(() => {
@@ -51,13 +53,44 @@ export default function HeaderClient({ cms = {} }: HeaderClientProps) {
       >
         <div className="container-site flex items-center justify-between gap-4 lg:gap-8">
 
-          {/* Logo */}
-          <Logo
-            size="md"
-            src={logoSrc}
-            imgAttrs={cmsField('global', 'header', 'logo_image', 'image', 'Header Logo Image')}
-            className="w-[144px] sm:w-[160px] lg:w-[192px] h-auto"
-          />
+          {/* Mobile Logo (< md) */}
+          <Link
+            href="/"
+            className="inline-flex md:hidden items-center flex-shrink-0"
+            aria-label="BrightAnts home"
+          >
+            {mobileLogoSrc === '/logo-mobile.png' ? (
+              <Image
+                src={mobileLogoSrc}
+                alt="BrightAnts"
+                width={40}
+                height={40}
+                className="w-9 h-9 sm:w-10 sm:h-10 object-contain"
+                preload
+                {...cmsField('global', 'header', 'mobile_logo_image', 'image', 'Mobile Logo Image')}
+              />
+            ) : (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={mobileLogoSrc}
+                alt="BrightAnts"
+                width={40}
+                height={40}
+                className="w-9 h-9 sm:w-10 sm:h-10 object-contain"
+                {...cmsField('global', 'header', 'mobile_logo_image', 'image', 'Mobile Logo Image')}
+              />
+            )}
+          </Link>
+
+          {/* Desktop Logo (>= md) */}
+          <div className="hidden md:inline-flex items-center flex-shrink-0">
+            <Logo
+              size="md"
+              src={logoSrc}
+              imgAttrs={cmsField('global', 'header', 'logo_image', 'image', 'Header Logo Image')}
+              className="w-[152px] lg:w-[192px] h-auto"
+            />
+          </div>
 
           {/* Desktop nav */}
           <nav className="hidden md:flex items-center gap-0.5 lg:gap-1">

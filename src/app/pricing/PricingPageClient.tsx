@@ -492,8 +492,7 @@ export default function PricingPageClient({
                 {projectPricing.map((item, i) => (
                   <div
                     key={item.n}
-                    className="rounded-xl p-6 border group hover:border-[#1A56C8]/30 transition-all duration-300"
-                    style={{ background: '#252329', borderColor: 'rgba(255,255,255,0.07)' }}
+                    className="rounded-xl p-6 border border-white/[0.07] bg-card group hover:bg-elevated hover:border-white/[0.13] transition-colors duration-300"
                   >
                     <div className="flex items-start justify-between gap-4 mb-4">
                       <div className="w-8 h-8 rounded-lg flex items-center justify-center text-[14px] font-bold font-heading" style={{ background: i % 2 === 0 ? 'rgba(26,86,200,0.15)' : 'rgba(232,35,26,0.15)', color: i % 2 === 0 ? '#8AAFF0' : '#F78880' }}>

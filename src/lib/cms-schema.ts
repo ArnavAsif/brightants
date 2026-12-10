@@ -1277,6 +1277,7 @@ export const CMS_PAGES: CmsPageDefinition[] = [
         deletable: false,
         fields: [
           { key: 'logo_image', label: 'Header Logo Image', type: 'image', defaultValue: '/logo.png' },
+          { key: 'mobile_logo_image', label: 'Mobile Logo Image', type: 'image', defaultValue: '/logo-mobile.png' },
           { key: 'nav_services', label: 'Nav Link — Services', type: 'text', defaultValue: 'Services' },
           { key: 'nav_pricing', label: 'Nav Link — Pricing', type: 'text', defaultValue: 'Pricing' },
           { key: 'nav_work', label: 'Nav Link — Work', type: 'text', defaultValue: 'Work' },
