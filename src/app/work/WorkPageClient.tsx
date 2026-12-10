@@ -260,7 +260,7 @@ export default function WorkPageClient({
         return (
           <BottomCtaSection
             key="cta"
-            surface="surface"
+            seamlessTop
             heading={cms['cta.heading'] || 'Interested in working together?'}
             subtitle={
               cms['cta.subtitle'] ||

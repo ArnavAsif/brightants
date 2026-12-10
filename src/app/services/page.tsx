@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
-import Availability from '@/components/home/Availability'
+import BottomCtaSection from '@/components/shared/BottomCtaSection'
 import ServicePill from '@/components/services/ServicePill'
 import SeeOurWorks from '@/components/services/SeeOurWorks'
 import { getPortfolioItems } from '@/lib/db'
@@ -223,8 +223,26 @@ export default async function ServicesPage() {
           />
         )
 
-      case 'availability':
-        return <Availability key="availability" cms={v} pageId="services" />
+      case 'cta':
+        return (
+          <BottomCtaSection
+            key="cta"
+            seamlessTop
+            badge={v['cta.badge'] || "Let's Collaborate"}
+            heading={v['cta.heading'] || 'Ready to start your project?'}
+            subtitle={
+              v['cta.subtitle'] ||
+              "Tell us what your team needs — we'll confirm scope and kick off within 24 hours."
+            }
+            buttonText={v['cta.button_text'] || 'Start a project →'}
+            buttonHref="/contact"
+            sectionCmsAttrs={cmsSection('services', 'cta', 'Bottom CTA')}
+            badgeCmsAttrs={cmsField('services', 'cta', 'badge', 'text', 'Top Badge Label')}
+            headingCmsAttrs={cmsField('services', 'cta', 'heading', 'text', 'Heading')}
+            subtitleCmsAttrs={cmsField('services', 'cta', 'subtitle', 'textarea', 'Subtitle')}
+            buttonCmsAttrs={cmsField('services', 'cta', 'button_text', 'text', 'Button Label')}
+          />
+        )
 
       default:
         return null

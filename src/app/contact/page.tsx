@@ -242,7 +242,6 @@ export default async function ContactPage() {
         return (
           <BottomCtaSection
             key="agency_cta"
-            surface="base"
             heading={v['agency_cta.heading'] || 'Working with an agency?'}
             subtitle={
               v['agency_cta.subtitle'] ||

@@ -443,7 +443,6 @@ export default async function AboutPage() {
         return (
           <BottomCtaSection
             key="cta"
-            surface="base"
             heading={content.cta.heading}
             subtitle="Tell us about your team and what you're building. We'll plug right in and deliver within 24 hours."
             buttonText={content.cta.buttonText}

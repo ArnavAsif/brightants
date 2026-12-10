@@ -243,7 +243,7 @@ export default async function WorkDetailPage({ params }: Props) {
 
         {/* Final CTA */}
         <BottomCtaSection
-          surface={relatedItems.length > 0 ? 'base' : 'surface'}
+          seamlessTop={relatedItems.length === 0}
           heading="Interested in similar work?"
           subtitle="Tell us about your project and we'll get back to you within 24 hours."
           buttonText="Start a conversation →"

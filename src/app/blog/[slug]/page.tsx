@@ -205,7 +205,7 @@ export default async function BlogPostPage({ params }: Props) {
 
         {/* CTA */}
         <BottomCtaSection
-          surface={related.length > 0 ? 'surface' : 'base'}
+          seamlessTop={related.length > 0}
           heading="Want to work with us?"
           subtitle="Have a design or development brief in mind? Let's turn your ideas into production-ready work."
           buttonText="Start a project →"

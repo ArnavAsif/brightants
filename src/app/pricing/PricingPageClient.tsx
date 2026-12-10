@@ -571,9 +571,7 @@ export default function PricingPageClient({
         return (
           <BottomCtaSection
             key="cta"
-            surface="surface"
-            showTrustRow
-            boxed
+            seamlessTop
             badge={effectiveCms['cta.badge'] || "Let's Collaborate"}
             heading={effectiveCms['cta.heading'] || 'Ready to get started?'}
             subtitle={

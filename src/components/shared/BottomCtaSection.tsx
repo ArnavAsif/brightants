@@ -9,6 +9,7 @@ interface BottomCtaSectionProps {
   replyNote?: string
   showTrustRow?: boolean
   boxed?: boolean
+  seamlessTop?: boolean
   surface?: 'base' | 'surface'
   sectionCmsAttrs?: Record<string, string>
   badgeCmsAttrs?: Record<string, string>
@@ -25,8 +26,9 @@ export default function BottomCtaSection({
   buttonText,
   buttonHref = '/contact',
   replyNote = 'Usually reply within 24 hours',
-  showTrustRow = false,
-  boxed = false,
+  showTrustRow = true,
+  boxed = true,
+  seamlessTop = false,
   surface = 'surface',
   sectionCmsAttrs,
   badgeCmsAttrs,
@@ -512,8 +514,13 @@ export default function BottomCtaSection({
       className="relative"
       style={{
         backgroundColor: sectionBg,
-        borderTop: boxed ? 'none' : '1px solid rgba(255,255,255,0.06)',
-        paddingTop: boxed ? 'clamp(1.25rem, 2.5vw, 2.25rem)' : 'clamp(3.25rem, 6vw, 5.3rem)',
+        borderTop: boxed && seamlessTop ? 'none' : '1px solid rgba(255,255,255,0.06)',
+        paddingTop:
+          boxed && seamlessTop
+            ? 'clamp(1.25rem, 2.5vw, 2.25rem)'
+            : boxed
+              ? 'clamp(3.5rem, 6vw, 5.5rem)'
+              : 'clamp(3.25rem, 6vw, 5.3rem)',
         paddingBottom: boxed ? 'clamp(3.5rem, 6vw, 5.5rem)' : 'clamp(3.25rem, 6vw, 5.3rem)',
       }}
     >
