@@ -256,19 +256,19 @@ const floatingToolPills: Array<{
 }> = [
   {
     name: 'Figma', color: '#F24E1E',
-    posClass: 'top-[0%] left-[0%] sm:top-[2%] sm:left-[4%] lg:top-[2%] lg:left-[2%]',
+    posClass: 'top-[0%] left-[0%] sm:top-[2%] sm:left-[4%] lg:top-[2%] lg:left-[5%]',
     anim: { y: [0, -9, 0], duration: 4.2, delay: 0 },
     icon: <FigmaIcon size={22} />,
   },
   {
     name: 'React', color: '#61DAFB',
-    posClass: 'top-[0%] right-[0%] sm:top-[2%] sm:right-[4%] lg:top-[2%] lg:right-[3%]',
+    posClass: 'top-[0%] right-[0%] sm:top-[2%] sm:right-[4%] lg:top-[6%] lg:right-[14%]',
     anim: { y: [0, -7, 0], duration: 3.8, delay: 0.7 },
     icon: <ReactIcon size={23} />,
   },
   {
     name: 'Next.js', color: '#ffffff',
-    posClass: 'top-[15%] right-[0%] sm:top-[26%] sm:right-[2%] lg:top-[31%] lg:right-[0%]',
+    posClass: 'top-[15%] right-[0%] sm:top-[26%] sm:right-[2%] lg:top-[25%] lg:right-[5%]',
     anim: { y: [0, 8, 0], duration: 4.8, delay: 1.3 },
     icon: <NextjsIcon size={22} />,
   },
@@ -292,7 +292,7 @@ const floatingToolPills: Array<{
   },
   {
     name: 'Webflow', color: '#146EF5',
-    posClass: 'bottom-[0%] right-[4%] sm:bottom-[3%] sm:right-[6%] lg:bottom-[4%] lg:right-[3%]',
+    posClass: 'bottom-[0%] right-[4%] sm:bottom-[3%] sm:right-[6%] lg:bottom-[4%] lg:right-[13%]',
     anim: { y: [0, 7, 0], duration: 4.6, delay: 2.1 },
     icon: <WebflowIcon size={23} />,
   },
@@ -347,8 +347,8 @@ const floatingMiniAnts: Array<{
   {
     // 2. Mid-far — higher & further right above the wing (clean gap toward React / Next.js)
     id: 'mini-ant-upper-right',
-    posClass: 'top-[17%] left-[64%] sm:top-[16%] sm:left-[64%] lg:top-[32%] lg:left-[64%]',
-    sizeClass: 'w-[38px] sm:w-[50px] lg:w-[84px]',
+    posClass: 'top-[17%] left-[64%] sm:top-[16%] sm:left-[64%] lg:top-[30%] lg:left-[64%]',
+    sizeClass: 'w-[38px] sm:w-[50px] lg:w-[120px]',
     zClass: 'z-[8]',
     rotate: 9,
     opacity: 1,
@@ -362,7 +362,7 @@ const floatingMiniAnts: Array<{
     sizeClass: 'w-[36px] sm:w-[48px] lg:w-[60px]',
     zClass: 'z-[8]',
     rotate: -7,
-    opacity: 0.74,
+    opacity: 1,
     filter: 'grayscale(100%)  brightness(0.94)',
     anim: { y: [0, -7, 0], duration: 4.9, delay: 0.5 },
   },
@@ -370,10 +370,10 @@ const floatingMiniAnts: Array<{
     // 4. Far background — lower-left below front leg
     id: 'mini-ant-lower-left',
     posClass: 'top-[73%] left-[25%] sm:top-[73%] sm:left-[26%] lg:top-[54%] lg:left-[28%]',
-    sizeClass: 'w-[32px] sm:w-[44px] lg:w-[90px]',
+    sizeClass: 'w-[22px] sm:w-[20px] lg:w-[44px]',
     zClass: 'z-[6]',
     rotate: 12,
-    opacity: 0.8,
+    opacity: 1,
     filter: 'grayscale(100%)  brightness(0.86)',
     anim: { y: [0, 6, 0], duration: 5.8, delay: 1.5 },
   },
@@ -384,7 +384,7 @@ const floatingMiniAnts: Array<{
     sizeClass: 'w-[54px] sm:w-[72px] lg:w-[92px]',
     zClass: 'z-[14]',
     rotate: -6,
-    opacity: 0.96,
+    opacity: 1,
     filter: 'grayscale(100%) contrast(1.06) brightness(1.06) drop-shadow(0 14px 18px rgba(0,0,0,0.55))',
     anim: { y: [0, -11, 0], duration: 4.4, delay: 0 },
   },
