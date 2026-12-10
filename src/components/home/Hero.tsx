@@ -365,7 +365,7 @@ const floatingMiniAnts: Array<{
     posClass: 'top-[73%] left-[25%] sm:top-[73%] sm:left-[26%] lg:top-[54%] lg:left-[28%]',
     sizeClass: 'w-[22px] sm:w-[20px] lg:w-[44px]',
     zClass: 'z-[6]',
-    rotate: 12,
+    rotate: 0,
     opacity: 1,
     filter: 'grayscale(100%)  brightness(0.86)',
     anim: { y: [0, 6, 0], duration: 5.8, delay: 1.5 },
@@ -380,6 +380,28 @@ const floatingMiniAnts: Array<{
     opacity: 1,
     filter: 'grayscale(100%) contrast(1.06) brightness(1.06) drop-shadow(0 14px 18px rgba(0,0,0,0.55))',
     anim: { y: [0, -11, 0], duration: 4.4, delay: 0 },
+  },
+  {
+    // 6. Above WordPress pill (left-mid lower)
+    id: 'mini-ant-above-wp',
+    posClass: 'top-[55%] left-[12%] sm:top-[55%] sm:left-[13%] lg:top-[55%] lg:left-[12%]',
+    sizeClass: 'w-[26px] sm:w-[34px] lg:w-[42px]',
+    zClass: 'z-[8]',
+    rotate: -4,
+    opacity: 1,
+    filter: 'grayscale(100%) brightness(0.92)',
+    anim: { y: [0, 7, 0], duration: 5.2, delay: 0.9 },
+  },
+  {
+    // 7. Left of main ant's front foot (between WordPress/Shopify and bottom-center ant)
+    id: 'mini-ant-front-foot',
+    posClass: 'top-[65%] left-[29%] sm:top-[65%] sm:left-[30%] lg:top-[65%] lg:left-[29%]',
+    sizeClass: 'w-[40px] sm:w-[54px] lg:w-[68px]',
+    zClass: 'z-[12]',
+    rotate: -5,
+    opacity: 1,
+    filter: 'grayscale(100%) brightness(0.98)',
+    anim: { y: [0, -8, 0], duration: 4.7, delay: 1.2 },
   },
 ]
 
