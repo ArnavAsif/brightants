@@ -322,6 +322,74 @@ const floatingToolPills: Array<{
   },
 ]
 
+/* ── Floating mini ants around the main mascot (3D depth-of-field layers: far / mid / near) ── */
+const floatingMiniAnts: Array<{
+  id: string
+  posClass: string
+  sizeClass: string
+  zClass: string
+  rotate: number
+  opacity: number
+  filter: string
+  anim: { y: number[]; duration: number; delay: number }
+}> = [
+  {
+    // 1. Far background — high above thorax (plenty of breathing room)
+    id: 'mini-ant-top',
+    posClass: 'top-[12%] left-[43%] sm:top-[11%] sm:left-[44%] lg:top-[17%] lg:left-[44%]',
+    sizeClass: 'w-[30px] sm:w-[40px] lg:w-[50px]',
+    zClass: 'z-[6]',
+    rotate: -14,
+    opacity: 1,
+    filter: 'grayscale(100%) blur(0.1px) brightness(0.84)',
+    anim: { y: [0, -6, 0], duration: 5.6, delay: 0.2 },
+  },
+  {
+    // 2. Mid-far — higher & further right above the wing (clean gap toward React / Next.js)
+    id: 'mini-ant-upper-right',
+    posClass: 'top-[17%] left-[64%] sm:top-[16%] sm:left-[64%] lg:top-[17%] lg:left-[64%]',
+    sizeClass: 'w-[38px] sm:w-[50px] lg:w-[64px]',
+    zClass: 'z-[8]',
+    rotate: 9,
+    opacity: 0.72,
+    filter: 'grayscale(100%) blur(0.6px) brightness(0.92)',
+    anim: { y: [0, 8, 0], duration: 5.1, delay: 1.0 },
+  },
+  {
+    // 3. Mid-distance — left side, smaller & airy
+    id: 'mini-ant-mid-left',
+    posClass: 'top-[43%] left-[12%] sm:top-[43%] sm:left-[14%] lg:top-[44%] lg:left-[18%]',
+    sizeClass: 'w-[36px] sm:w-[48px] lg:w-[60px]',
+    zClass: 'z-[8]',
+    rotate: -7,
+    opacity: 0.74,
+    filter: 'grayscale(100%) blur(0.5px) brightness(0.94)',
+    anim: { y: [0, -7, 0], duration: 4.9, delay: 0.5 },
+  },
+  {
+    // 4. Far background — lower-left below front leg
+    id: 'mini-ant-lower-left',
+    posClass: 'top-[73%] left-[25%] sm:top-[73%] sm:left-[26%] lg:top-[64%] lg:left-[25%]',
+    sizeClass: 'w-[32px] sm:w-[44px] lg:w-[54px]',
+    zClass: 'z-[6]',
+    rotate: 12,
+    opacity: 0.8,
+    filter: 'grayscale(100%) blur(0.7px) brightness(0.86)',
+    anim: { y: [0, 6, 0], duration: 5.8, delay: 1.5 },
+  },
+  {
+    // 5. Near foreground — sharpest & closest to camera, floating beneath main ant
+    id: 'mini-ant-bottom-center',
+    posClass: 'top-[68%] left-[47%] sm:top-[68%] sm:left-[47%] lg:top-[69%] lg:left-[47%]',
+    sizeClass: 'w-[54px] sm:w-[72px] lg:w-[92px]',
+    zClass: 'z-[14]',
+    rotate: -6,
+    opacity: 0.96,
+    filter: 'grayscale(100%) contrast(1.06) brightness(1.06) drop-shadow(0 14px 18px rgba(0,0,0,0.55))',
+    anim: { y: [0, -11, 0], duration: 4.4, delay: 0.8 },
+  },
+]
+
 /* ── Ant Hero Visual ── */
 function AntHeroVisual({ mascotImage }: { mascotImage: string }) {
   const isDefaultMascot = mascotImage === DEFAULT_MASCOT
@@ -389,6 +457,39 @@ function AntHeroVisual({ mascotImage }: { mascotImage: string }) {
           />
         )}
       </motion.div>
+
+      {/* Floating mini ants around the main mascot */}
+      {floatingMiniAnts.map((mini) => (
+        <motion.div
+          key={mini.id}
+          animate={{ y: mini.anim.y }}
+          transition={{
+            duration: mini.anim.duration,
+            repeat: Infinity,
+            ease: 'easeInOut',
+            delay: mini.anim.delay,
+          }}
+          className={`absolute pointer-events-none select-none ${mini.zClass} ${mini.posClass} ${mini.sizeClass}`}
+          style={{ willChange: 'transform' }}
+          aria-hidden="true"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={mascotImage}
+            alt=""
+            width={96}
+            height={96}
+            style={{
+              width: '100%',
+              height: 'auto',
+              filter: mini.filter,
+              opacity: mini.opacity,
+              transform: `rotate(${mini.rotate}deg)`,
+            }}
+            className="object-contain select-none"
+          />
+        </motion.div>
+      ))}
 
       {/* Floating tool logo pills — 11 tools scattered around the ant image */}
       {floatingToolPills.map((tool) => (

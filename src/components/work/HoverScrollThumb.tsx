@@ -40,10 +40,24 @@ export default function HoverScrollThumb({
   useEffect(() => {
     measure()
     const el = containerRef.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    return () => ro.disconnect()
+    if (!el) return
+
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    ro?.observe(el)
+
+    // Listen to hover on the parent `.group` card so hovering anywhere on the card scrolls the preview
+    const hoverTarget = el.closest('.group') ?? el
+    const onEnter = () => setHovered(true)
+    const onLeave = () => setHovered(false)
+    hoverTarget.addEventListener('mouseenter', onEnter)
+    hoverTarget.addEventListener('mouseleave', onLeave)
+
+    return () => {
+      ro?.disconnect()
+      hoverTarget.removeEventListener('mouseenter', onEnter)
+      hoverTarget.removeEventListener('mouseleave', onLeave)
+    }
   }, [src])
 
   const isTall = overflowPx > 0
@@ -53,8 +67,6 @@ export default function HoverScrollThumb({
   return (
     <div
       ref={containerRef}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
       className="relative w-full h-full overflow-hidden bg-[#151418]"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}

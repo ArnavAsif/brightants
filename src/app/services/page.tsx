@@ -61,7 +61,7 @@ export default async function ServicesPage() {
               <div className="max-w-3xl mx-auto text-center">
                 <span
                   className="type-label mb-5 block"
-                  style={{ color: '#A8A6B8' }}
+                  style={{ color: '#6a6878' }}
                   {...cmsField('services', 'hero', 'eyebrow', 'text', 'Eyebrow')}
                 >
                   {v['hero.eyebrow'] || 'What we offer'}
