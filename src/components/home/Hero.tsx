@@ -180,38 +180,35 @@ export default function Hero({ cms = {} }: { cms?: Record<string, string> }) {
         <Marquee />
       </div>
 
-      {/* ── Stats bar (seamlessly integrated below marquee on same hero canvas) ── */}
+      {/* ── Stats bar (below marquee with subtle translucent frosted background) ── */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.1, duration: 0.8 }}
-        className="relative z-10 w-full"
+        className="relative z-10 w-full border-b"
         style={{
-          paddingTop: 'clamp(2.25rem, 4vw, 3.5rem)',
-          paddingBottom: 'clamp(2.75rem, 5vw, 4.25rem)',
-          borderBottom: '1px solid rgba(255,255,255,0.06)',
+          borderColor: 'rgba(255,255,255,0.07)',
+          background: 'rgba(255,255,255,0.025)',
+          backdropFilter: 'blur(10px)',
         }}
       >
         <div className="container-site">
-          <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-y-8 md:gap-y-0">
+          <div className="grid grid-cols-2 md:grid-cols-4">
             {resolvedStats.map((s, i) => (
               <div
                 key={s.valueKey}
-                className="relative py-2 px-4 sm:px-6 text-center group cursor-default"
+                className={`px-3 sm:px-6 text-center group cursor-default border-white/[0.06] ${
+                  i % 2 === 0 ? 'border-r' : 'md:border-r'
+                } ${i < 2 ? 'border-b md:border-b-0' : ''} ${
+                  i === resolvedStats.length - 1 ? 'md:border-r-0' : ''
+                }`}
+                style={{
+                  paddingTop: 'clamp(2rem, 3.2vw, 2.75rem)',
+                  paddingBottom: 'clamp(1.5rem, 2.5vw, 2rem)',
+                }}
               >
-                {/* Subtle vertical fading divider between stats on desktop */}
-                {i < resolvedStats.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className="hidden md:block absolute right-0 top-1/2 -translate-y-1/2 w-px h-14"
-                    style={{
-                      background:
-                        'linear-gradient(to bottom, transparent, rgba(255,255,255,0.12), transparent)',
-                    }}
-                  />
-                )}
                 <div
-                  className="font-heading font-bold text-white mb-2.5 transition-transform duration-300 group-hover:scale-105"
+                  className="font-heading font-bold text-white mb-2 transition-transform duration-300 group-hover:scale-105"
                   style={{
                     fontSize: 'clamp(2.15rem, 3.6vw, 3.1rem)',
                     lineHeight: 1,

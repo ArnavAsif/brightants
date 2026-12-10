@@ -30,89 +30,64 @@ export default function Marquee() {
   return (
     <div
       aria-label="Platforms and technologies"
-      className="w-full px-3 sm:px-5 lg:px-8 select-none"
+      className="relative w-full overflow-hidden select-none"
+      style={{
+        padding: '24px 0',
+        backgroundColor: 'rgba(255, 255, 255, 0.015)',
+        backdropFilter: 'blur(6px)',
+      }}
     >
-      {/* Full-width glass-pill marquee bar */}
-      <div
-        className="relative w-full overflow-hidden rounded-full"
+      {/* Crisp 1px blue-to-red top & bottom borders — zero glow */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 inset-x-0 h-px"
         style={{
-          padding: '24px 0',
           background:
-            'linear-gradient(90deg, #1c2233 0%, #1d1c22 16%, #1d1c22 84%, #2a1c1f 100%) padding-box, linear-gradient(90deg, rgba(59,130,246,0.55) 0%, rgba(255,255,255,0.11) 22%, rgba(255,255,255,0.11) 78%, rgba(232,35,26,0.55) 100%) border-box',
-          border: '1px solid transparent',
-          backdropFilter: 'blur(12px)',
-          boxShadow:
-            '-16px 0 36px -18px rgba(26,86,200,0.45), 16px 0 36px -18px rgba(232,35,26,0.45), inset 0 1px 0 rgba(255,255,255,0.06)',
+            'linear-gradient(90deg, rgba(26,86,200,0.7) 0%, rgba(255,255,255,0.10) 25%, rgba(255,255,255,0.10) 75%, rgba(232,35,26,0.7) 100%)',
+        }}
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 inset-x-0 h-px"
+        style={{
+          background:
+            'linear-gradient(90deg, rgba(26,86,200,0.55) 0%, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.08) 75%, rgba(232,35,26,0.55) 100%)',
+        }}
+      />
+
+      {/* Edge-masked smooth infinite icon marquee */}
+      <div
+        className="marquee-wrapper"
+        style={{
+          WebkitMaskImage:
+            'linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%)',
+          maskImage:
+            'linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%)',
         }}
       >
-        {/* Subtle left blue & right red top/bottom specular rim highlights */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-10 sm:left-20 h-px w-32 sm:w-48"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent, rgba(74,144,255,0.9), transparent)',
-          }}
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-12 sm:left-24 h-px w-28 sm:w-40"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent, rgba(74,144,255,0.65), transparent)',
-          }}
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 right-10 sm:right-20 h-px w-32 sm:w-48"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent, rgba(240,68,60,0.85), transparent)',
-          }}
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 right-12 sm:right-24 h-px w-28 sm:w-40"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent, rgba(240,68,60,0.6), transparent)',
-          }}
-        />
-
-        {/* Edge-masked smooth infinite icon marquee */}
-        <div
-          className="marquee-wrapper"
-          style={{
-            WebkitMaskImage:
-              'linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%)',
-            maskImage:
-              'linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%)',
-          }}
-        >
-          {[0, 1, 2].map((copyIdx) => (
-            <div
-              key={copyIdx}
-              className="marquee-track"
-              style={{
-                gap: 'clamp(3.25rem, 6vw, 6rem)',
-                paddingRight: 'clamp(3.25rem, 6vw, 6rem)',
-                animationDuration: '32s',
-              }}
-              aria-hidden={copyIdx > 0}
-            >
-              {brandLogos.map((brand) => (
-                <div
-                  key={`${copyIdx}-${brand.name}`}
-                  title={brand.name}
-                  className="inline-flex items-center justify-center flex-shrink-0 transition-transform duration-300 hover:scale-115 opacity-95 hover:opacity-100"
-                  style={{ height: '42px', minWidth: '42px' }}
-                >
-                  {brand.icon}
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
+        {[0, 1, 2].map((copyIdx) => (
+          <div
+            key={copyIdx}
+            className="marquee-track"
+            style={{
+              gap: 'clamp(2.75rem, 4.8vw, 4.75rem)',
+              paddingRight: 'clamp(2.75rem, 4.8vw, 4.75rem)',
+              animationDuration: '31s',
+            }}
+            aria-hidden={copyIdx > 0}
+          >
+            {brandLogos.map((brand) => (
+              <div
+                key={`${copyIdx}-${brand.name}`}
+                title={brand.name}
+                className="inline-flex items-center justify-center flex-shrink-0 transition-transform duration-300 hover:scale-115 opacity-95 hover:opacity-100"
+                style={{ height: '42px', minWidth: '42px' }}
+              >
+                {brand.icon}
+              </div>
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   )
