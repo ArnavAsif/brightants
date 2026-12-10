@@ -126,7 +126,7 @@ export default async function BlogPostPage({ params }: Props) {
                 {post.title}
               </h1>
 
-              <p className="text-base sm:text-lg text-[#D4D2E0] leading-relaxed mb-7 max-w-3xl">
+              <p className="text-base sm:text-lg text-white leading-relaxed mb-7 max-w-3xl">
                 {post.excerpt}
               </p>
 
