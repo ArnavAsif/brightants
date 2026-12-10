@@ -259,6 +259,7 @@ export default function CmsPreviewBridge() {
           if (
             type === 'pricing_features' ||
             type === 'testimonials_list' ||
+            type === 'pills_list' ||
             el.getAttribute('data-cms-live-managed') === 'true'
           ) {
             return
@@ -371,6 +372,8 @@ export default function CmsPreviewBridge() {
               ? 'Edit Features: '
               : hoverBox.fieldType === 'testimonials_list'
               ? 'Manage Testimonials: '
+              : hoverBox.fieldType === 'pills_list'
+              ? 'Edit Pills: '
               : 'Edit: '}
             {hoverBox.label}
           </span>

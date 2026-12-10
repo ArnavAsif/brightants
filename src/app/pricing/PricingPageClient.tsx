@@ -522,6 +522,14 @@ export default function PricingPageClient({
                   </div>
                 ))}
               </div>
+
+              <div className="mt-10 sm:mt-12 flex justify-center">
+                <CTAButton href="/contact" size="lg">
+                  <span {...cmsField('pricing', 'project_pricing', 'cta_text', 'text', 'CTA Button Label')}>
+                    {effectiveCms['project_pricing.cta_text'] || 'Tell Us What You Need →'}
+                  </span>
+                </CTAButton>
+              </div>
             </div>
           </section>
         )

@@ -133,6 +133,22 @@ export function parseTestimonialsList(
   }
 }
 
+export function parsePillsList(
+  raw: string | undefined,
+  fallback: string[]
+): string[] {
+  if (!raw || !raw.trim()) return fallback
+  try {
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return fallback
+    return parsed
+      .map((item) => String(item ?? '').trim())
+      .filter((item) => item.length > 0)
+  } catch {
+    return fallback
+  }
+}
+
 export function parsePriceNumber(raw: string | undefined, fallback: number): number {
   if (!raw) return fallback
   const cleaned = raw.replace(/[^0-9.]/g, '')

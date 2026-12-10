@@ -3,12 +3,13 @@ import Link from 'next/link'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import BottomCtaSection from '@/components/shared/BottomCtaSection'
-import ServicePill from '@/components/services/ServicePill'
+import ServicePillsList from '@/components/services/ServicePillsList'
 import SeeOurWorks from '@/components/services/SeeOurWorks'
 import { getPortfolioItems } from '@/lib/db'
 import { SERVICES_LIST } from '@/lib/services-data'
 import { getCmsPageState } from '@/lib/cms-content'
 import { cmsField, cmsSection } from '@/lib/cms-attrs'
+import { parsePillsList } from '@/lib/cms-structured'
 
 export const revalidate = 60
 
@@ -112,6 +113,10 @@ export default async function ServicesPage() {
                     v[`services_list.svc${n}_desc`] || service.shortDescription
                   const illustration =
                     v[`services_list.svc${n}_image`] || service.illustration
+                  const deliverables = parsePillsList(
+                    v[`services_list.svc${n}_pills`],
+                    service.deliverables
+                  )
 
                   return (
                     <Link
@@ -175,15 +180,15 @@ export default async function ServicesPage() {
                           </p>
 
                           {/* Highlighted Deliverable Pills */}
-                          <div className="flex flex-wrap gap-2.5 sm:gap-3 justify-center md:justify-start mb-8">
-                            {service.deliverables.map((item) => (
-                              <ServicePill
-                                key={item}
-                                label={item}
-                                accent={service.accent}
-                              />
-                            ))}
-                          </div>
+                          <ServicePillsList
+                            pageId="services"
+                            sectionId="services_list"
+                            fieldKey={`svc${n}_pills`}
+                            label={`Service ${n} — Deliverable Pills`}
+                            initialPills={deliverables}
+                            accent={service.accent}
+                            className="flex flex-wrap gap-2.5 sm:gap-3 justify-center md:justify-start mb-8"
+                          />
 
                           {/* View Details Affordance */}
                           <div className="inline-flex items-center gap-2 font-heading font-semibold text-[15px] text-[#8AAFF0] group-hover:text-white transition-colors">

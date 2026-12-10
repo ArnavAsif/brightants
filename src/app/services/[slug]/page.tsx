@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import CTAButton from '@/components/shared/CTAButton'
-import ServicePill from '@/components/services/ServicePill'
+import ServicePillsList from '@/components/services/ServicePillsList'
 import SeeOurWorks from '@/components/services/SeeOurWorks'
 import ToolsWeUse from '@/components/services/ToolsWeUse'
 import ServiceFaqSection from '@/components/services/ServiceFaqSection'
@@ -18,6 +18,7 @@ import {
 import { isAllowedCmsPage, type AllowedCmsPage } from '@/lib/admin-api'
 import { getCmsPageState } from '@/lib/cms-content'
 import { cmsField, cmsSection } from '@/lib/cms-attrs'
+import { parsePillsList } from '@/lib/cms-structured'
 
 export const revalidate = 60
 
@@ -72,6 +73,7 @@ export default async function ServiceDetailPage({
   const heroPara1 = v['hero.paragraph1'] ?? service.detailParagraphs[0] ?? ''
   const heroPara2 = v['hero.paragraph2'] ?? service.detailParagraphs[1] ?? ''
   const heroIllustration = v['hero.illustration'] || service.illustration
+  const heroPills = parsePillsList(v['hero.pills'], service.deliverables)
   const heroCtaPrimary = v['hero.cta_primary'] || 'Get a Quote →'
   const heroCtaSecondary = v['hero.cta_secondary'] || '← All Services'
 
@@ -160,15 +162,15 @@ export default async function ServiceDetailPage({
                   </div>
 
                   {/* Deliverable Pills */}
-                  <div className="flex flex-wrap gap-2.5 sm:gap-3 justify-center lg:justify-start mb-10">
-                    {service.deliverables.map((item) => (
-                      <ServicePill
-                        key={item}
-                        label={item}
-                        accent={service.accent}
-                      />
-                    ))}
-                  </div>
+                  <ServicePillsList
+                    pageId={pageId}
+                    sectionId="hero"
+                    fieldKey="pills"
+                    label="Deliverable Pills"
+                    initialPills={heroPills}
+                    accent={service.accent}
+                    className="flex flex-wrap gap-2.5 sm:gap-3 justify-center lg:justify-start mb-10"
+                  />
 
                   {/* Actions */}
                   <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4">

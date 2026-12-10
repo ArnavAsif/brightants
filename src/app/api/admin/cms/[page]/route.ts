@@ -154,6 +154,26 @@ export async function PUT(req: NextRequest, { params }: Context) {
           })
           continue
         }
+        if (meta.type === 'pills_list') {
+          let parsed: unknown
+          try {
+            parsed = JSON.parse(value)
+          } catch {
+            return adminError(`Invalid pills list format for ${fullKey}`, 400)
+          }
+          if (!Array.isArray(parsed) || parsed.length > 30) {
+            return adminError(`Pills list for ${fullKey} must contain up to 30 items`, 400)
+          }
+          const sanitized = parsed
+            .map((item) => String(item ?? '').trim().slice(0, 120))
+            .filter((item) => item.length > 0)
+          entries.push({
+            section: meta.section,
+            key: meta.key,
+            value: JSON.stringify(sanitized),
+          })
+          continue
+        }
         if (meta.type === 'testimonials_list') {
           let parsed: unknown
           try {

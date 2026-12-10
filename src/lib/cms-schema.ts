@@ -14,6 +14,7 @@ export type CmsFieldType =
   | 'image'
   | 'pricing_features'
   | 'testimonials_list'
+  | 'pills_list'
 
 export interface CmsFieldDefinition {
   /** Key stored in DB as `${sectionId}.${key}` (e.g. "headline_line1") */
@@ -147,6 +148,12 @@ function buildServiceDetailPage(svc: ServiceItem): CmsPageDefinition {
             label: 'Service Illustration',
             type: 'image',
             defaultValue: svc.illustration,
+          },
+          {
+            key: 'pills',
+            label: 'Deliverable Pills',
+            type: 'pills_list',
+            defaultValue: JSON.stringify(svc.deliverables),
           },
           {
             key: 'cta_primary',
@@ -782,6 +789,12 @@ export const CMS_PAGES: CmsPageDefinition[] = [
               type: 'image' as const,
               defaultValue: svc.illustration,
             },
+            {
+              key: `svc${n}_pills`,
+              label: `Service ${n} — Deliverable Pills`,
+              type: 'pills_list' as const,
+              defaultValue: JSON.stringify(svc.deliverables),
+            },
           ]
         }),
       },
@@ -1027,6 +1040,7 @@ export const CMS_PAGES: CmsPageDefinition[] = [
           { key: 'item6_service', label: 'Item 06 — Service', type: 'text', defaultValue: 'CRO test design (per variant)' },
           { key: 'item6_timeline', label: 'Item 06 — Timeline', type: 'text', defaultValue: '24h' },
           { key: 'item6_price', label: 'Item 06 — Starting Price', type: 'text', defaultValue: '$350' },
+          { key: 'cta_text', label: 'CTA Button Label', type: 'text', defaultValue: 'Tell Us What You Need →' },
         ],
       },
       {

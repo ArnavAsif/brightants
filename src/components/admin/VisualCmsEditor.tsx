@@ -34,7 +34,23 @@ function fieldTypeLabel(type: CmsFieldDefinition['type']): string {
   if (type === 'image') return 'Image'
   if (type === 'pricing_features') return 'Bullets'
   if (type === 'testimonials_list') return 'Testimonials'
+  if (type === 'pills_list') return 'Pills'
   return 'Text'
+}
+
+function parseDraftPills(raw: string, fallbackRaw: string): string[] {
+  for (const candidate of [raw, fallbackRaw]) {
+    if (!candidate) continue
+    try {
+      const parsed = JSON.parse(candidate)
+      if (Array.isArray(parsed)) {
+        return parsed.map((i) => String(i ?? ''))
+      }
+    } catch {
+      // try fallback
+    }
+  }
+  return []
 }
 
 function parseDraftPricingFeatures(
@@ -728,6 +744,152 @@ function VisualCmsEditorInner({
               </AdminButton>
             </div>
           )}
+        </div>
+      )
+    }
+
+    if (field.type === 'pills_list') {
+      const items = parseDraftPills(value, field.defaultValue)
+      const updateItems = (next: string[]) => {
+        handleFieldChange(fullKey, JSON.stringify(next), 'pills_list')
+      }
+
+      return (
+        <div
+          key={fullKey}
+          className={cn(
+            'rounded-xl border p-3.5 space-y-3 transition-colors',
+            isFocused
+              ? 'bg-blue/[0.08] border-blue-light/40'
+              : 'bg-[#18171b] border-white/[0.08]'
+          )}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => focusField(sec.id, fullKey)}
+              className="text-left text-xs font-semibold text-text hover:text-blue-pale transition-colors"
+            >
+              {field.label}
+            </button>
+            <div className="flex items-center gap-1.5">
+              {isDirty && (
+                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">
+                  Unsaved
+                </span>
+              )}
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.06] text-[#8E8C9E]">
+                {items.length} {items.length === 1 ? 'pill' : 'pills'}
+              </span>
+            </div>
+          </div>
+
+          <p className="text-[11px] text-[#8E8C9E]">
+            Add, edit, reorder, or remove deliverable pills shown for this service.
+          </p>
+
+          <div className="space-y-2">
+            {items.length === 0 && (
+              <p className="text-[11px] text-[#6A6878] py-2 text-center rounded-lg border border-dashed border-white/[0.08]">
+                No pills — click &quot;+ Add pill&quot; to add one.
+              </p>
+            )}
+            {items.map((item, idx) => (
+              <div
+                key={`${fullKey}-pill-${idx}`}
+                className="flex items-center gap-1.5 rounded-lg bg-[#141317] border border-white/[0.08] p-1.5"
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-1.5 rounded-full bg-blue-light shrink-0 ml-1"
+                />
+
+                <input
+                  type="text"
+                  value={item}
+                  onFocus={() => setSelectedFieldKey(fullKey)}
+                  onChange={(e) => {
+                    const next = items.map((row, i) =>
+                      i === idx ? e.target.value : row
+                    )
+                    updateItems(next)
+                  }}
+                  placeholder="Pill label"
+                  className={cn(
+                    adminInputClass,
+                    'py-1.5 px-2 text-xs flex-1 min-w-0'
+                  )}
+                />
+
+                <div className="flex items-center shrink-0">
+                  <button
+                    type="button"
+                    disabled={idx === 0}
+                    onClick={() => {
+                      if (idx === 0) return
+                      const next = [...items]
+                      const [moved] = next.splice(idx, 1)
+                      next.splice(idx - 1, 0, moved)
+                      updateItems(next)
+                    }}
+                    title="Move up"
+                    className="px-1 py-1 text-[11px] text-[#8E8C9E] hover:text-text disabled:opacity-25"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === items.length - 1}
+                    onClick={() => {
+                      if (idx === items.length - 1) return
+                      const next = [...items]
+                      const [moved] = next.splice(idx, 1)
+                      next.splice(idx + 1, 0, moved)
+                      updateItems(next)
+                    }}
+                    title="Move down"
+                    className="px-1 py-1 text-[11px] text-[#8E8C9E] hover:text-text disabled:opacity-25"
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = items.filter((_, i) => i !== idx)
+                      updateItems(next)
+                    }}
+                    title="Remove pill"
+                    className="px-1.5 py-1 text-xs text-[#8E8C9E] hover:text-red-pale"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <button
+              type="button"
+              disabled={items.length >= 30}
+              onClick={() => {
+                updateItems([...items, 'New deliverable'])
+              }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue/20 text-blue-pale border border-blue-light/30 hover:bg-blue/30 transition-colors disabled:opacity-40"
+            >
+              + Add pill
+            </button>
+
+            {isDirty && (
+              <button
+                type="button"
+                onClick={() => handleFieldChange(fullKey, savedValue, 'pills_list')}
+                className="text-[11px] text-[#8E8C9E] hover:text-text"
+              >
+                Revert
+              </button>
+            )}
+          </div>
         </div>
       )
     }
