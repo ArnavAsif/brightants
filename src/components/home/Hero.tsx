@@ -4,6 +4,7 @@ import { useRef } from 'react'
 import Image from 'next/image'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import CTAButton from '@/components/shared/CTAButton'
+import Marquee from '@/components/home/Marquee'
 import { cmsField, cmsSection } from '@/lib/cms-attrs'
 import {
   FigmaIcon,
@@ -38,12 +39,6 @@ const stats = [
   { value: '100%', label: 'Expert team' },
   { value: '50+', label: 'Projects' },
   { value: '98%', label: 'Retention' },
-]
-
-const marqueeItems = [
-  'Web Design', 'Shopify Development', 'CRO Test Design', 'UX Research',
-  'WordPress Development', 'Landing Pages', 'Design Systems', 'SaaS Product Design',
-  'UI Design', 'White-label Delivery', 'Expert Retainers', 'Global Time Zones',
 ]
 
 const DEFAULT_MASCOT = 'https://brightants.com/assets/hero-ant-CJ4ECHM-.png'
@@ -178,37 +173,62 @@ export default function Hero({ cms = {} }: { cms?: Record<string, string> }) {
       </motion.div>
 
       {/* ── Breathing space ── */}
-      <div className="h-12 md:h-14" />
+      <div className="h-6 md:h-8" />
 
-      {/* ── Stats bar ── */}
+      {/* ── Brand logo glass-pill marquee (seamlessly integrated in hero) ── */}
+      <div className="relative z-10 w-full">
+        <Marquee />
+      </div>
+
+      {/* ── Stats bar (seamlessly integrated below marquee on same hero canvas) ── */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.1, duration: 0.8 }}
-        className="relative z-10 w-full border-y"
-        style={{ borderColor: 'rgba(255,255,255,0.07)', background: 'rgba(255,255,255,0.02)' }}
+        className="relative z-10 w-full"
+        style={{
+          paddingTop: 'clamp(2.25rem, 4vw, 3.5rem)',
+          paddingBottom: 'clamp(2.75rem, 5vw, 4.25rem)',
+          borderBottom: '1px solid rgba(255,255,255,0.06)',
+        }}
       >
         <div className="container-site">
-          <div className="grid grid-cols-2 md:grid-cols-4">
+          <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-y-8 md:gap-y-0">
             {resolvedStats.map((s, i) => (
               <div
                 key={s.valueKey}
-                className={`py-6 px-3 sm:py-8 sm:px-6 text-center group cursor-default border-white/[0.06] ${
-                  i % 2 === 0 ? 'border-r' : 'md:border-r'
-                } ${i < 2 ? 'border-b md:border-b-0' : ''} ${
-                  i === resolvedStats.length - 1 ? 'md:border-r-0' : ''
-                }`}
+                className="relative py-2 px-4 sm:px-6 text-center group cursor-default"
               >
+                {/* Subtle vertical fading divider between stats on desktop */}
+                {i < resolvedStats.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="hidden md:block absolute right-0 top-1/2 -translate-y-1/2 w-px h-14"
+                    style={{
+                      background:
+                        'linear-gradient(to bottom, transparent, rgba(255,255,255,0.12), transparent)',
+                    }}
+                  />
+                )}
                 <div
-                  className="font-heading font-black text-white mb-2 transition-transform duration-300 group-hover:scale-105 text-[36px] md:text-[48px] lg:text-[60px]"
-                  style={{ lineHeight: 1, letterSpacing: '-0.04em' }}
+                  className="font-heading font-bold text-white mb-2.5 transition-transform duration-300 group-hover:scale-105"
+                  style={{
+                    fontSize: 'clamp(2.15rem, 3.6vw, 3.1rem)',
+                    lineHeight: 1,
+                    letterSpacing: '-0.03em',
+                  }}
                   {...cmsField('home', 'hero', s.valueKey, 'text', `Stat ${i + 1} — Value`)}
                 >
                   {s.value}
                 </div>
                 <div
-                  className="text-[12px] sm:text-[14px] font-semibold uppercase tracking-widest"
-                  style={{ color: i % 2 === 0 ? '#8AAFF0' : '#F78880', fontFamily: 'var(--font-figtree)' }}
+                  className="font-semibold uppercase"
+                  style={{
+                    fontSize: '12px',
+                    letterSpacing: '0.14em',
+                    color: i % 2 === 0 ? '#5B92F5' : '#F25F58',
+                    fontFamily: 'var(--font-figtree)',
+                  }}
                   {...cmsField('home', 'hero', s.labelKey, 'text', `Stat ${i + 1} — Label`)}
                 >
                   {s.label}
@@ -218,30 +238,6 @@ export default function Hero({ cms = {} }: { cms?: Record<string, string> }) {
           </div>
         </div>
       </motion.div>
-
-      {/* ── Breathing space ── */}
-      <div className="h-10 md:h-14" style={{ background: '#1a191c' }} />
-
-      {/* ── Single marquee ribbon ── */}
-      <div className="relative overflow-hidden select-none" style={{ background: '#201f23', borderTop: '1px solid rgba(255,255,255,0.06)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-        <div className="absolute left-0 top-0 bottom-0 w-24 z-10 pointer-events-none" style={{ background: 'linear-gradient(to right, #201f23, transparent)' }} />
-        <div className="absolute right-0 top-0 bottom-0 w-24 z-10 pointer-events-none" style={{ background: 'linear-gradient(to left, #201f23, transparent)' }} />
-        <div className="marquee-wrapper py-4">
-          {[0, 1, 2].map((copyIdx) => (
-            <div key={copyIdx} className="marquee-track" aria-hidden={copyIdx > 0}>
-              {marqueeItems.map((item, i) => (
-                <span key={`${copyIdx}-${i}`} className="inline-flex items-center">
-                  <span className="type-label text-[#5A5868] px-6">{item}</span>
-                  <span className="inline-block flex-shrink-0 opacity-40" style={{ width: 2, height: 14, background: i % 2 === 0 ? 'linear-gradient(to bottom, #1A56C8, #4A7DE8)' : 'linear-gradient(to bottom, #E8231A, #F04840)', transform: 'skewX(-12deg)', borderRadius: 1 }} />
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ── Breathing space ── */}
-      <div className="h-1" style={{ background: '#1a191c' }} />
     </section>
   )
 }
