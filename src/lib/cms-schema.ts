@@ -1092,6 +1092,7 @@ export const CMS_PAGES: CmsPageDefinition[] = [
         hideable: true,
         deletable: true,
         fields: [
+          { key: 'badge', label: 'Top Badge Label', type: 'text', defaultValue: "Let's Collaborate" },
           { key: 'heading', label: 'Heading', type: 'text', defaultValue: 'Ready to get started?' },
           {
             key: 'lead',
@@ -1101,7 +1102,8 @@ export const CMS_PAGES: CmsPageDefinition[] = [
               "Tell us about your agency and what you need. We'll confirm which plan fits and kick off within 24 hours.",
           },
           { key: 'cta1_text', label: 'Primary Button Label', type: 'text', defaultValue: 'Start a conversation →' },
-          { key: 'cta2_text', label: 'Secondary Button Label', type: 'text', defaultValue: 'See our work first' },
+          { key: 'cta2_text', label: 'Secondary Link Label', type: 'text', defaultValue: 'See our work first' },
+          { key: 'reply_note', label: 'Card Footer Note', type: 'text', defaultValue: 'Usually reply within 24 hours' },
         ],
       },
     ],
