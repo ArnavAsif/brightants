@@ -4,13 +4,14 @@ import Link from 'next/link'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import BottomCtaSection from '@/components/shared/BottomCtaSection'
+import { BlogTableOfContents, MobileBlogToc } from '@/components/blog/BlogTableOfContents'
 import {
   getBlogPostBySlug,
   getPublishedBlogSlugs,
   getRelatedBlogPosts,
 } from '@/lib/db'
 import { formatDate } from '@/lib/utils'
-import { sanitizeBlogHtml } from '@/lib/sanitize'
+import { prepareBlogContentWithToc } from '@/lib/sanitize'
 
 export const revalidate = 60
 
@@ -54,6 +55,8 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound()
 
   const related = await getRelatedPosts(post.category, post.slug)
+  const { html: articleHtml, headings } = prepareBlogContentWithToc(post.content)
+  const hasToc = headings.length > 0
 
   return (
     <>
@@ -144,7 +147,7 @@ export default async function BlogPostPage({ params }: Props) {
           </div>
         </section>
 
-        {/* Article body */}
+        {/* Article body + sticky "On this page" TOC */}
         <section
           className="bg-surface"
           style={{
@@ -153,12 +156,32 @@ export default async function BlogPostPage({ params }: Props) {
           }}
         >
           <div className="container-site">
-            <article className="max-w-4xl mx-auto rounded-2xl bg-[#1a191c] border border-white/[0.07] px-5 py-8 sm:px-10 sm:py-12 lg:px-14 lg:py-14 shadow-[0_24px_64px_rgba(0,0,0,0.3)]">
-              <div
-                className="prose-brightants"
-                dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(post.content) }}
-              />
-            </article>
+            {hasToc ? (
+              <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+                {/* Desktop Sticky Left TOC */}
+                <aside className="hidden lg:block lg:col-span-3 pt-2">
+                  <BlogTableOfContents headings={headings} />
+                </aside>
+
+                {/* Main Article Column */}
+                <div className="lg:col-span-9">
+                  <MobileBlogToc headings={headings} />
+                  <article className="rounded-2xl bg-[#1a191c] border border-white/[0.07] px-5 py-8 sm:px-10 sm:py-12 lg:px-14 lg:py-14 shadow-[0_24px_64px_rgba(0,0,0,0.3)]">
+                    <div
+                      className="prose-brightants"
+                      dangerouslySetInnerHTML={{ __html: articleHtml }}
+                    />
+                  </article>
+                </div>
+              </div>
+            ) : (
+              <article className="max-w-4xl mx-auto rounded-2xl bg-[#1a191c] border border-white/[0.07] px-5 py-8 sm:px-10 sm:py-12 lg:px-14 lg:py-14 shadow-[0_24px_64px_rgba(0,0,0,0.3)]">
+                <div
+                  className="prose-brightants"
+                  dangerouslySetInnerHTML={{ __html: articleHtml }}
+                />
+              </article>
+            )}
           </div>
         </section>
 

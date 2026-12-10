@@ -471,6 +471,7 @@
     margin-top: 2.75rem;
     margin-bottom: 1rem;
     color: var(--text);
+    scroll-margin-top: 112px;
   }
   .prose-brightants h3 {
     font-family: var(--font-figtree), system-ui, sans-serif;
@@ -480,6 +481,7 @@
     margin-top: 2.25rem;
     margin-bottom: 0.75rem;
     color: var(--text);
+    scroll-margin-top: 112px;
   }
   .prose-brightants h4 {
     font-family: var(--font-figtree), system-ui, sans-serif;
