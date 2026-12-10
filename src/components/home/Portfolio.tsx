@@ -70,7 +70,7 @@ export default function Portfolio({ items, cms = {} }: PortfolioSectionProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="md:col-span-4 md:col-start-9 flex items-end"
+            className="md:col-span-4 md:col-start-9 flex items-end md:justify-end"
           >
             <Link
               href="/work"
