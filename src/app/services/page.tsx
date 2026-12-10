@@ -105,7 +105,6 @@ export default async function ServicesPage() {
               <div className="flex flex-col gap-8 md:gap-10">
                 {SERVICES_LIST.map((service, index) => {
                   const n = index + 1
-                  const isReversed = index % 2 !== 0
                   const accentHex =
                     service.accent === 'blue' ? '#1A56C8' : '#E8231A'
                   const title = v[`services_list.svc${n}_title`] || service.title
@@ -144,11 +143,7 @@ export default async function ServicesPage() {
                         }}
                       />
 
-                      <div
-                        className={`relative z-10 flex flex-col md:flex-row items-center gap-8 lg:gap-14 ${
-                          isReversed ? 'md:flex-row-reverse' : ''
-                        }`}
-                      >
+                      <div className="relative z-10 flex flex-col md:flex-row items-center gap-8 lg:gap-14">
                         {/* Service Illustration */}
                         <div className="w-full md:w-[240px] lg:w-[320px] xl:w-[350px] shrink-0 flex items-center justify-center">
                           {/* eslint-disable-next-line @next/next/no-img-element */}

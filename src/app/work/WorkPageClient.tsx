@@ -170,7 +170,10 @@ export default function WorkPageClient({
             </div>
 
             {/* Portfolio grid */}
-            <section className="section bg-[#201f23]">
+            <section
+              className="section bg-[#201f23]"
+              style={{ paddingTop: 'clamp(2.1rem, 5.4vw, 5.4rem)' }}
+            >
               <div className="container-site">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   <AnimatePresence mode="popLayout">
