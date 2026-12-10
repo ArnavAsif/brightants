@@ -8,6 +8,7 @@ interface BottomCtaSectionProps {
   buttonHref?: string
   replyNote?: string
   showTrustRow?: boolean
+  boxed?: boolean
   surface?: 'base' | 'surface'
   sectionCmsAttrs?: Record<string, string>
   badgeCmsAttrs?: Record<string, string>
@@ -25,6 +26,7 @@ export default function BottomCtaSection({
   buttonHref = '/contact',
   replyNote = 'Usually reply within 24 hours',
   showTrustRow = false,
+  boxed = false,
   surface = 'surface',
   sectionCmsAttrs,
   badgeCmsAttrs,
@@ -39,25 +41,16 @@ export default function BottomCtaSection({
   const isExternal = /^https?:\/\//i.test(buttonHref)
 
   const isSurface = surface === 'surface'
-  const sectionBg = isSurface ? '#201f23' : '#1a191c'
-  const badgeBg = isSurface ? 'rgba(26,25,28,0.65)' : 'rgba(32,31,35,0.85)'
-  const cardFill = isSurface
-    ? 'linear-gradient(125deg, #1c1f2b 0%, #1a191c 28%, #1a191c 72%, #251a1d 100%)'
-    : 'linear-gradient(125deg, #212432 0%, #201f23 28%, #201f23 72%, #2a1f23 100%)'
-  const lockHoleColor = isSurface ? '#1a191c' : '#201f23'
+  const sectionBg = boxed ? '#1a191c' : isSurface ? '#201f23' : '#1a191c'
+  const badgeBg = boxed || isSurface ? 'rgba(26,25,28,0.65)' : 'rgba(32,31,35,0.85)'
+  const cardFill =
+    boxed || isSurface
+      ? 'linear-gradient(125deg, #1c1f2b 0%, #1a191c 28%, #1a191c 72%, #251a1d 100%)'
+      : 'linear-gradient(125deg, #212432 0%, #201f23 28%, #201f23 72%, #2a1f23 100%)'
+  const lockHoleColor = boxed || isSurface ? '#1a191c' : '#201f23'
 
-  return (
-    <section
-      {...(sectionCmsAttrs ?? {})}
-      className="relative"
-      style={{
-        backgroundColor: sectionBg,
-        borderTop: '1px solid rgba(255,255,255,0.06)',
-        paddingBlock: 'clamp(3.25rem, 6vw, 5.3rem)',
-      }}
-    >
-      <div className="container-site">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+  const gridContent = (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Column — Pill Badge, Bold Display Heading & Lead */}
           <div className="lg:col-span-7 text-left">
             {/* Brand Slash Pill Badge */}
@@ -511,6 +504,35 @@ export default function BottomCtaSection({
             )}
           </div>
         </div>
+  )
+
+  return (
+    <section
+      {...(sectionCmsAttrs ?? {})}
+      className="relative"
+      style={{
+        backgroundColor: sectionBg,
+        borderTop: boxed ? 'none' : '1px solid rgba(255,255,255,0.06)',
+        paddingTop: boxed ? 'clamp(1.25rem, 2.5vw, 2.25rem)' : 'clamp(3.25rem, 6vw, 5.3rem)',
+        paddingBottom: boxed ? 'clamp(3.5rem, 6vw, 5.5rem)' : 'clamp(3.25rem, 6vw, 5.3rem)',
+      }}
+    >
+      <div className="container-site">
+        {boxed ? (
+          <div
+            style={{
+              backgroundColor: '#201f23',
+              border: '1px solid rgba(255,255,255,0.07)',
+              borderRadius: '24px',
+              padding: 'clamp(2rem, 4.5vw, 3.75rem) clamp(1.5rem, 4.5vw, 4rem)',
+              boxShadow: '0 16px 48px rgba(0,0,0,0.28)',
+            }}
+          >
+            {gridContent}
+          </div>
+        ) : (
+          gridContent
+        )}
       </div>
     </section>
   )

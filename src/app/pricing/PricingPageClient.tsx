@@ -573,6 +573,7 @@ export default function PricingPageClient({
             key="cta"
             surface="surface"
             showTrustRow
+            boxed
             badge={effectiveCms['cta.badge'] || "Let's Collaborate"}
             heading={effectiveCms['cta.heading'] || 'Ready to get started?'}
             subtitle={
