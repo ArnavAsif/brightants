@@ -146,7 +146,7 @@ export default function WorkPageClient({
         return (
           <div key="portfolio_grid" {...cmsSection('work', 'portfolio_grid', 'Portfolio Grid')}>
             {/* Filter bar */}
-            <div className="sticky top-16 z-30 bg-base/95 backdrop-blur-md border-b border-white/[0.07]">
+            <div className="sticky top-16 z-30 bg-[#201f23]/95 backdrop-blur-md border-y border-white/[0.06]">
               <div className="container-site py-4 overflow-x-auto">
                 <div className="flex items-center gap-2 min-w-max">
                   {categories.map((cat) => (
@@ -169,7 +169,7 @@ export default function WorkPageClient({
             </div>
 
             {/* Portfolio grid */}
-            <section className="section bg-base">
+            <section className="section bg-[#201f23]">
               <div className="container-site">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   <AnimatePresence mode="popLayout">
@@ -260,7 +260,6 @@ export default function WorkPageClient({
         return (
           <BottomCtaSection
             key="cta"
-            seamlessTop
             heading={cms['cta.heading'] || 'Interested in working together?'}
             subtitle={
               cms['cta.subtitle'] ||
