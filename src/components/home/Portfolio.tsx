@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { PortfolioThumb } from '@/components/shared/AbstractArt'
 import CTAButton from '@/components/shared/CTAButton'
+import HoverScrollThumb from '@/components/work/HoverScrollThumb'
 import { cmsField, cmsSection } from '@/lib/cms-attrs'
 
 const THUMB_COLORS: Record<number, string[]> = {
@@ -104,20 +105,16 @@ export default function Portfolio({ items, cms = {} }: PortfolioSectionProps) {
                       {/* Accent border reveal on hover */}
                       <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#1A56C8] scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left z-10" />
                       {item.coverImage ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
+                        <HoverScrollThumb
                           src={item.coverImage}
                           alt={item.title}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                       ) : (
                         <PortfolioThumb colors={colors} index={i} />
                       )}
-                      {/* Overlay on hover */}
-                      <div className="absolute inset-0 bg-base/60 opacity-0 group-hover:opacity-100 transition-opacity duration-400 flex items-center justify-center">
-                        <div className="w-10 h-10 rounded-full bg-[#1A56C8] flex items-center justify-center">
-                          <span className="text-white text-[16px] font-bold">↗</span>
-                        </div>
+                      {/* Corner arrow badge on hover (does not block scrolling preview) */}
+                      <div className="pointer-events-none absolute top-3 right-3 w-9 h-9 rounded-full bg-[#1A56C8] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-lg z-10">
+                        <span className="text-[15px] font-bold">↗</span>
                       </div>
                     </div>
 

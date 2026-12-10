@@ -79,6 +79,9 @@ export default function PortfolioForm({
   const [slugTouched, setSlugTouched] = useState(isEditing)
   const [saving, setSaving] = useState(false)
   const [uploadingGallery, setUploadingGallery] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState<string | null>(null)
+  const [galleryUrlInput, setGalleryUrlInput] = useState('')
+  const [dragOverGallery, setDragOverGallery] = useState(false)
   const galleryInputRef = useRef<HTMLInputElement>(null)
   const [deleting, setDeleting] = useState(false)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
@@ -98,6 +101,76 @@ export default function PortfolioForm({
       }
       return next
     })
+  }
+
+  const handleGalleryFiles = async (fileList: FileList | File[]) => {
+    const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'))
+    if (files.length === 0) return
+
+    const existingCount = (form.images ?? []).length
+    const remainingSlots = Math.max(0, 20 - existingCount)
+    if (remainingSlots === 0) {
+      setFeedback({ tone: 'error', message: 'Maximum 20 gallery images reached.' })
+      return
+    }
+    const batch = files.slice(0, remainingSlots)
+
+    setUploadingGallery(true)
+    setFeedback(null)
+    const uploadedUrls: string[] = []
+    try {
+      for (let i = 0; i < batch.length; i++) {
+        setUploadProgress(`Uploading ${i + 1} of ${batch.length}...`)
+        const url = await uploadAdminImage(batch[i])
+        uploadedUrls.push(url)
+      }
+      if (uploadedUrls.length > 0) {
+        setForm((prev) => ({
+          ...prev,
+          coverImage: prev.coverImage || uploadedUrls[0],
+          images: [...(prev.images ?? []), ...uploadedUrls],
+        }))
+      }
+    } catch (err) {
+      if (uploadedUrls.length > 0) {
+        setForm((prev) => ({
+          ...prev,
+          coverImage: prev.coverImage || uploadedUrls[0],
+          images: [...(prev.images ?? []), ...uploadedUrls],
+        }))
+      }
+      setFeedback({
+        tone: 'error',
+        message: err instanceof Error ? err.message : 'Gallery upload failed',
+      })
+    } finally {
+      setUploadingGallery(false)
+      setUploadProgress(null)
+      if (galleryInputRef.current) galleryInputRef.current.value = ''
+    }
+  }
+
+  const moveGalleryImage = (fromIndex: number, toIndex: number) => {
+    const current = [...(form.images ?? [])]
+    if (toIndex < 0 || toIndex >= current.length) return
+    const [moved] = current.splice(fromIndex, 1)
+    current.splice(toIndex, 0, moved)
+    update('images', current)
+  }
+
+  const addGalleryImageUrl = () => {
+    const trimmed = galleryUrlInput.trim()
+    if (!trimmed) return
+    if ((form.images ?? []).length >= 20) {
+      setFeedback({ tone: 'error', message: 'Maximum 20 gallery images reached.' })
+      return
+    }
+    setForm((prev) => ({
+      ...prev,
+      coverImage: prev.coverImage || trimmed,
+      images: [...(prev.images ?? []), trimmed],
+    }))
+    setGalleryUrlInput('')
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -346,6 +419,170 @@ export default function PortfolioForm({
           </AdminCard>
 
           <AdminCard className="p-5 sm:p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
+              <div>
+                <h2 className="text-sm font-heading font-semibold text-text">
+                  Project Showcase Gallery ({(form.images ?? []).length} / 20)
+                </h2>
+                <p className="text-xs text-[#8E8C9E] mt-0.5">
+                  Upload 2, 3, or up to 20 project screenshots. Shown in the interactive showcase slider &amp; full-screen viewer.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={uploadingGallery || (form.images ?? []).length >= 20}
+                onClick={() => galleryInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#1A56C8] hover:bg-[#1244A0] text-white disabled:opacity-50 transition-colors"
+              >
+                {uploadProgress || '+ Upload images'}
+              </button>
+              <input
+                ref={galleryInputRef}
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                className="hidden"
+                onChange={(e) => {
+                  if (e.target.files && e.target.files.length > 0) {
+                    void handleGalleryFiles(e.target.files)
+                  }
+                }}
+              />
+            </div>
+
+            {/* Drag-and-drop multi-upload zone */}
+            <div
+              onDragOver={(e) => {
+                e.preventDefault()
+                setDragOverGallery(true)
+              }}
+              onDragLeave={() => setDragOverGallery(false)}
+              onDrop={(e) => {
+                e.preventDefault()
+                setDragOverGallery(false)
+                if (e.dataTransfer.files?.length) {
+                  void handleGalleryFiles(e.dataTransfer.files)
+                }
+              }}
+              onClick={() => !uploadingGallery && galleryInputRef.current?.click()}
+              className={cn(
+                'rounded-xl border border-dashed p-5 text-center cursor-pointer transition-colors',
+                dragOverGallery
+                  ? 'border-[#4A7DE8] bg-[#1A56C8]/10'
+                  : 'border-white/[0.14] bg-white/[0.02] hover:border-white/[0.26]'
+              )}
+            >
+              <p className="text-sm font-medium text-text">
+                {uploadProgress || 'Drop multiple images here, or click to browse'}
+              </p>
+              <p className="text-xs text-[#8E8C9E] mt-1">
+                Select multiple JPG, PNG, WebP, or GIF files at once
+              </p>
+            </div>
+
+            {/* Optional URL paste */}
+            <div className="flex gap-2">
+              <input
+                type="url"
+                value={galleryUrlInput}
+                onChange={(e) => setGalleryUrlInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    addGalleryImageUrl()
+                  }
+                }}
+                placeholder="Or paste an image URL (https://...) and click Add"
+                className={adminInputClass}
+              />
+              <AdminButton
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={addGalleryImageUrl}
+                className="flex-shrink-0"
+              >
+                Add URL
+              </AdminButton>
+            </div>
+
+            {(form.images ?? []).length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+                {(form.images ?? []).map((imgUrl, idx) => {
+                  const isCover = form.coverImage === imgUrl
+                  return (
+                    <div
+                      key={`${imgUrl}-${idx}`}
+                      className="group relative rounded-xl overflow-hidden border border-white/[0.10] bg-[#18171b]"
+                    >
+                      <div className="aspect-[16/10] relative overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={imgUrl}
+                          alt={`Gallery image ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute top-1.5 left-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/75 text-white tabular-nums">
+                          #{idx + 1}
+                        </span>
+                        {isCover && (
+                          <span className="absolute bottom-1.5 left-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#1A56C8] text-white">
+                            Cover
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          aria-label="Remove gallery image"
+                          onClick={() =>
+                            update(
+                              'images',
+                              (form.images ?? []).filter((_, i) => i !== idx)
+                            )
+                          }
+                          className="absolute top-1.5 right-1.5 size-6 rounded-md bg-black/80 text-white text-xs flex items-center justify-center hover:bg-red transition-colors"
+                        >
+                          ×
+                        </button>
+                      </div>
+                      <div className="flex items-center justify-between gap-1 px-2 py-1.5 bg-[#141317] border-t border-white/[0.06]">
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => moveGalleryImage(idx, idx - 1)}
+                            aria-label="Move image left"
+                            className="px-1.5 py-0.5 rounded text-xs text-[#A8A6B8] hover:text-white hover:bg-white/[0.08] disabled:opacity-30"
+                          >
+                            ←
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === (form.images ?? []).length - 1}
+                            onClick={() => moveGalleryImage(idx, idx + 1)}
+                            aria-label="Move image right"
+                            className="px-1.5 py-0.5 rounded text-xs text-[#A8A6B8] hover:text-white hover:bg-white/[0.08] disabled:opacity-30"
+                          >
+                            →
+                          </button>
+                        </div>
+                        {!isCover && (
+                          <button
+                            type="button"
+                            onClick={() => update('coverImage', imgUrl)}
+                            className="text-[11px] font-medium text-[#8AAFF0] hover:text-white"
+                          >
+                            Set cover
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </AdminCard>
+
+          <AdminCard className="p-5 sm:p-6 space-y-5">
             <h2 className="text-sm font-heading font-semibold text-text pb-3 border-b border-white/[0.08]">
               Case Study Narrative
             </h2>
@@ -425,86 +662,10 @@ export default function PortfolioForm({
               Cover Image
             </h2>
             <ImageUploadField
-              label="Project thumbnail"
+              label="Project card thumbnail"
               value={form.coverImage}
               onChange={(url) => update('coverImage', url)}
             />
-          </AdminCard>
-
-          <AdminCard className="p-5 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold uppercase text-[#8E8C9E]">
-                Project Gallery ({(form.images ?? []).length})
-              </h2>
-              <button
-                type="button"
-                disabled={uploadingGallery}
-                onClick={() => galleryInputRef.current?.click()}
-                className="text-xs font-medium text-blue-pale hover:text-text disabled:opacity-50"
-              >
-                {uploadingGallery ? 'Uploading...' : '+ Add image'}
-              </button>
-              <input
-                ref={galleryInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
-                className="hidden"
-                onChange={async (e) => {
-                  const file = e.target.files?.[0]
-                  if (!file) return
-                  setUploadingGallery(true)
-                  setFeedback(null)
-                  try {
-                    const url = await uploadAdminImage(file)
-                    update('images', [...(form.images ?? []), url])
-                  } catch (err) {
-                    setFeedback({
-                      tone: 'error',
-                      message:
-                        err instanceof Error ? err.message : 'Gallery upload failed',
-                    })
-                  } finally {
-                    setUploadingGallery(false)
-                    if (galleryInputRef.current) galleryInputRef.current.value = ''
-                  }
-                }}
-              />
-            </div>
-
-            {(form.images ?? []).length === 0 ? (
-              <p className="text-xs text-[#8E8C9E]">
-                Optional showcase screenshots displayed on the case study page.
-              </p>
-            ) : (
-              <div className="grid grid-cols-2 gap-2.5">
-                {(form.images ?? []).map((imgUrl, idx) => (
-                  <div
-                    key={`${imgUrl}-${idx}`}
-                    className="relative group rounded-lg overflow-hidden border border-white/[0.10] bg-[#18171b] aspect-[16/10]"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={imgUrl}
-                      alt={`Gallery image ${idx + 1}`}
-                      className="w-full h-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      aria-label="Remove gallery image"
-                      onClick={() =>
-                        update(
-                          'images',
-                          (form.images ?? []).filter((_, i) => i !== idx)
-                        )
-                      }
-                      className="absolute top-1.5 right-1.5 size-6 rounded-md bg-black/75 text-white text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-red transition-all"
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
           </AdminCard>
 
           {isEditing && (

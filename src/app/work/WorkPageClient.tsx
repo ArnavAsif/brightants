@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { PortfolioThumb } from '@/components/shared/AbstractArt'
 import BottomCtaSection from '@/components/shared/BottomCtaSection'
+import HoverScrollThumb from '@/components/work/HoverScrollThumb'
 import { cmsField, cmsSection } from '@/lib/cms-attrs'
 
 const THUMB_COLORS: Record<number, string[]> = {
@@ -191,24 +192,19 @@ export default function WorkPageClient({
                           <Link href={`/work/${item.slug}`} className="group block">
                             <div className="bg-card rounded-xl overflow-hidden border border-white/[0.07] transition-all duration-500 group-hover:border-[#1A56C8]/20 group-hover:shadow-[0_20px_60px_rgba(0,0,0,0.4)] group-hover:-translate-y-1">
 
-                              {/* Thumbnail with hover overlay */}
+                              {/* Thumbnail with hover-scroll preview for full-page screenshots */}
                               <div className="aspect-[16/10] relative overflow-hidden">
                                 {item.coverImage ? (
-                                  /* eslint-disable-next-line @next/next/no-img-element */
-                                  <img
+                                  <HoverScrollThumb
                                     src={item.coverImage}
                                     alt={item.title}
-                                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                   />
                                 ) : (
                                   <PortfolioThumb colors={colors} index={colorIdx} />
                                 )}
-                                {/* Overlay */}
-                                <div className="absolute inset-0 bg-base/70 opacity-0 group-hover:opacity-100 transition-opacity duration-400 flex flex-col items-center justify-center gap-3">
-                                  <span className="type-label text-[#8AAFF0]">{item.category}</span>
-                                  <div className="w-10 h-10 rounded-full bg-[#1A56C8] flex items-center justify-center">
-                                    <span className="text-white text-[16px] font-bold">↗</span>
-                                  </div>
+                                {/* Corner arrow badge on hover (does not block scrolling preview) */}
+                                <div className="pointer-events-none absolute top-3 right-3 w-9 h-9 rounded-full bg-[#1A56C8] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-lg">
+                                  <span className="text-[15px] font-bold">↗</span>
                                 </div>
                               </div>
 
